@@ -1,5 +1,8 @@
 import { clearAccessToken, setAccessToken } from "@/features/auth/utils/tokenManager";
 
+// Single-flight refresh: if five requests 401 at once we must not fire five
+// refreshes (each would rotate the session and four would be rejected). The
+// first one refreshes and the rest wait in the queue.
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -22,6 +25,8 @@ export const setupResponseInterceptor = (client) => {
     async (error) => {
       const originalRequest = error.config;
 
+      // `_retry` stops a request from looping forever, and the refresh route is
+      // excluded so a failed refresh doesn't try to refresh itself.
       if (
         error.response?.status !== 401 ||
         originalRequest?._retry ||

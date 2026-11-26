@@ -80,12 +80,12 @@ export const SearchDialog = ({
       open={open}
       onClose={onClose}
       size="md"
-      className="!rounded-3xl"
+      className="!rounded-[14px]"
       showClose={false}
     >
       <div className="-mx-6 -my-5">
         <div className="flex items-center gap-3 border-b border-border-subtle px-5 py-4">
-          <Search size={18} className="shrink-0 text-primary" aria-hidden="true" />
+          <Search size={18} className="shrink-0 text-primary-strong" aria-hidden="true" />
 
           <input
             ref={inputRef}
@@ -98,7 +98,7 @@ export const SearchDialog = ({
             className="w-full border-0 bg-transparent text-[15px] text-text-primary placeholder:text-text-muted focus:outline-none"
           />
 
-          <kbd className="hidden shrink-0 rounded-md border border-[color:var(--color-line)] bg-white px-1.5 py-0.5 text-[10px] font-medium text-text-muted sm:block">
+          <kbd className="hidden shrink-0 rounded-md border border-[color:var(--color-line)] bg-surface px-1.5 py-0.5 text-[10.5px] font-medium text-text-muted sm:block">
             ESC
           </kbd>
         </div>
@@ -124,12 +124,12 @@ export const SearchDialog = ({
                       className={[
                         "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
                         index === activeIndex
-                          ? "bg-sage text-primary"
+                          ? "bg-sage text-primary-strong"
                           : "text-text-secondary hover:bg-sage/60",
                       ].join(" ")}
                     >
                       {Icon ? (
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface text-primary-strong">
                           <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                         </span>
                       ) : (
@@ -168,7 +168,7 @@ export const SearchDialog = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border-subtle px-4 py-2.5 text-[11px] text-text-muted">
+        <div className="flex items-center justify-between border-t border-border-subtle px-4 py-2.5 text-[11.5px] text-text-muted">
           <span>Arrow keys to move, Enter to open</span>
           <span>SkillHub search</span>
         </div>

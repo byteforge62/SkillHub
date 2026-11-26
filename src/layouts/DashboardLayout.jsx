@@ -13,14 +13,14 @@ export const DashboardLayout = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-canvas">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="app-main min-h-screen lg:pl-[264px]">
+      <div className="app-main min-h-screen lg:pl-[248px]">
         <Header onMenuClick={() => setSidebarOpen((prev) => !prev)} />
 
-        <main className="px-4 pb-20 pt-6 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-[1200px]">
+        <main className="px-4 pb-20 pt-8 sm:px-6 lg:px-10">
+          <div className="mx-auto w-full max-w-[1160px]">
             <Outlet />
           </div>
         </main>

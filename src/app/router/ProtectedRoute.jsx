@@ -3,6 +3,9 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import { PreferencesProvider } from "@/app/providers/PreferencesProvider";
 
+// Preferences are mounted inside the guard, not at the app root: they read the
+// signed-in user's settings, so mounting them for logged-out pages would fetch
+// (and 401) for no reason.
 const ProtectedRoute = () => {
   const location = useLocation();
 

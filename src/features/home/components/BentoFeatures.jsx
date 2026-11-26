@@ -29,7 +29,7 @@ const dateParts = (value) => {
 const PanelLink = ({ to, children }) => (
   <Link
     to={to}
-    className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13px] font-medium text-primary"
+    className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13px] font-medium text-primary-strong"
   >
     {children}
     <ArrowUpRight size={13} aria-hidden="true" />
@@ -64,10 +64,10 @@ export const BentoFeatures = ({
         {/* 1 — Interactive course tracks */}
         <motion.article
           variants={fadeUp}
-          className="flex flex-col rounded-[24px] border border-line bg-white p-7 shadow-[var(--shadow-card)] lg:col-span-7"
+          className="flex flex-col rounded-[24px] border border-line bg-surface p-7 shadow-[var(--shadow-card)] lg:col-span-7"
         >
           <div className="flex items-start justify-between gap-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-sage text-primary">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-sage text-primary-strong">
               <BookOpen size={18} strokeWidth={1.7} aria-hidden="true" />
             </span>
 
@@ -99,7 +99,7 @@ export const BentoFeatures = ({
                     <p className="truncate text-[13.5px] font-medium text-text-primary">
                       {course.title}
                     </p>
-                    <p className="mt-0.5 truncate text-[11.5px] text-text-muted">
+                    <p className="mt-0.5 truncate text-[12px] text-text-muted">
                       {sections > 0 ? `${sections} sections` : "Guided path"}
                       {lessons > 0 ? ` · ${lessons} lessons` : ""}
                       {course.createdBy?.fullname
@@ -108,13 +108,13 @@ export const BentoFeatures = ({
                     </p>
                   </div>
 
-                  <span className="hidden shrink-0 text-[11.5px] text-text-muted sm:block">
+                  <span className="hidden shrink-0 text-[12px] text-text-muted sm:block">
                     {lessons > 0 ? `${lessons} lessons` : "Self-paced"}
                   </span>
 
                   <ArrowUpRight
                     size={14}
-                    className="shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-primary"
+                    className="shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-primary-strong"
                     aria-hidden="true"
                   />
                 </Link>
@@ -122,7 +122,7 @@ export const BentoFeatures = ({
             })}
 
             {courses.length === 0 && (
-              <p className="py-4 text-[12.5px] text-text-muted">
+              <p className="py-4 text-[13px] text-text-muted">
                 Published tracks appear here as soon as they go live.
               </p>
             )}
@@ -140,7 +140,7 @@ export const BentoFeatures = ({
             <MessagesSquare
               size={20}
               strokeWidth={1.7}
-              className="text-primary"
+              className="text-primary-strong"
               aria-hidden="true"
             />
             {communities.length > 0 && (
@@ -162,7 +162,7 @@ export const BentoFeatures = ({
               <Link
                 key={community._id}
                 to={`/communities/${community._id}`}
-                className="block rounded-[12px] bg-white/70 px-3.5 py-3 transition-colors hover:bg-white"
+                className="block rounded-[12px] bg-white/70 px-3.5 py-3 transition-colors hover:bg-surface"
               >
                 <p className="truncate text-[13px] font-medium text-text-primary">
                   #{community.name.toLowerCase().replace(/\s+/g, "-")}
@@ -174,7 +174,7 @@ export const BentoFeatures = ({
                     max={3}
                     size="xs"
                   />
-                  <span className="text-[11px] text-text-muted">
+                  <span className="text-[11.5px] text-text-muted">
                     {community.memberCount ?? community.members?.length ?? 0} members
                     {community.postCount > 0 ? ` · ${community.postCount} posts` : ""}
                   </span>
@@ -183,7 +183,7 @@ export const BentoFeatures = ({
             ))}
 
             {communities.length === 0 && (
-              <p className="text-[12.5px] text-text-muted">
+              <p className="text-[13px] text-text-muted">
                 Rooms open as soon as the first cohort joins.
               </p>
             )}
@@ -195,13 +195,13 @@ export const BentoFeatures = ({
         {/* 3 — Browser tools */}
         <motion.article
           variants={fadeUp}
-          className="flex flex-col rounded-[24px] border border-line bg-white p-7 shadow-[var(--shadow-card)] lg:col-span-5"
+          className="flex flex-col rounded-[24px] border border-line bg-surface p-7 shadow-[var(--shadow-card)] lg:col-span-5"
         >
           <div className="flex items-start justify-between gap-4">
             <Wrench
               size={20}
               strokeWidth={1.7}
-              className="text-primary"
+              className="text-primary-strong"
               aria-hidden="true"
             />
             <Badge variant="outline" size="sm">
@@ -222,7 +222,7 @@ export const BentoFeatures = ({
               <Link
                 key={tool.id}
                 to={`/tools/${tool.id}`}
-                className="flex items-center justify-between gap-2 rounded-[12px] border border-line px-3 py-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-primary/30 hover:bg-sage/60 hover:text-primary"
+                className="flex items-center justify-between gap-2 rounded-[12px] border border-line px-3 py-2.5 text-[12.5px] font-medium text-text-secondary transition-colors hover:border-primary/30 hover:bg-sage/60 hover:text-primary-strong"
               >
                 <span className="truncate">{tool.name}</span>
                 <ArrowUpRight size={12} aria-hidden="true" />
@@ -230,9 +230,9 @@ export const BentoFeatures = ({
             ))}
           </div>
 
-          <p className="mt-auto pt-6 text-[11.5px] text-text-muted">
+          <p className="mt-auto pt-6 text-[12px] text-text-muted">
             Press{" "}
-            <kbd className="rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px]">
+            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10.5px]">
               ⌘K
             </kbd>{" "}
             anywhere
@@ -242,10 +242,10 @@ export const BentoFeatures = ({
         {/* 4 — Live events */}
         <motion.article
           variants={fadeUp}
-          className="flex flex-col rounded-[24px] border border-line bg-white p-7 shadow-[var(--shadow-card)] lg:col-span-7"
+          className="flex flex-col rounded-[24px] border border-line bg-surface p-7 shadow-[var(--shadow-card)] lg:col-span-7"
         >
           <div className="flex items-start justify-between gap-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-sage text-primary">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-sage text-primary-strong">
               <CalendarDays size={18} strokeWidth={1.7} aria-hidden="true" />
             </span>
 
@@ -272,7 +272,7 @@ export const BentoFeatures = ({
                   to={`/events/${event._id}`}
                   className="group flex items-center gap-4 py-3.5 transition-colors hover:bg-sage/60"
                 >
-                  <span className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded-[12px] bg-sage text-primary">
+                  <span className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded-[12px] bg-sage text-primary-strong">
                     <span className="text-[9.5px] font-medium leading-none">
                       {date.month}
                     </span>
@@ -285,14 +285,14 @@ export const BentoFeatures = ({
                     <p className="truncate text-[13.5px] font-medium text-text-primary">
                       {event.title}
                     </p>
-                    <p className="mt-0.5 truncate text-[11.5px] text-text-muted">
+                    <p className="mt-0.5 truncate text-[12px] text-text-muted">
                       {formatEventDate(event.date)}
                       {event.host?.fullname ? ` · ${event.host.fullname}` : ""}
                       {event.duration ? ` · ${event.duration} min` : ""}
                     </p>
                   </div>
 
-                  <span className="shrink-0 text-[12px] font-medium text-primary">
+                  <span className="shrink-0 text-[12.5px] font-medium text-primary-strong">
                     {event.isRegistered ? "Registered" : "RSVP"}
                   </span>
                 </Link>
@@ -300,7 +300,7 @@ export const BentoFeatures = ({
             })}
 
             {events.length === 0 && (
-              <p className="py-4 text-[12.5px] text-text-muted">
+              <p className="py-4 text-[13px] text-text-muted">
                 Sessions appear here once a host schedules them.
               </p>
             )}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ArrowUpRight, BookOpen, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, RefreshCw, Sparkles } from "lucide-react";
 
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -10,6 +10,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Skeleton from "@/components/ui/Skeleton";
+import Tabs from "@/components/ui/Tabs";
 
 import { getMyEnrollments } from "../api/enrollmentApi";
 
@@ -56,9 +57,8 @@ export const MyLearningPage = () => {
   return (
     <div>
       <PageHeader
-        eyebrow="Workspace"
         title="My learning"
-        description="Every track you have joined, with the progress the platform has recorded."
+        description="Every course you have joined, with the progress SkillHub has recorded."
         action={
           <Button as={Link} to="/courses" variant="secondary" size="sm">
             Find a course
@@ -66,44 +66,38 @@ export const MyLearningPage = () => {
         }
       />
 
-      <div className="editorial-split mt-7">
+      <div className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1fr)_248px] lg:gap-12">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-1 rounded-full border border-line bg-white p-1">
-              {FILTERS.map((item) => {
-                const isActive = filter === item.value;
-
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setFilter(item.value)}
-                    className={[
-                      "h-8 rounded-full px-3.5 text-[12.5px] font-medium transition-colors",
-                      isActive
-                        ? "bg-primary text-white"
-                        : "text-text-secondary hover:bg-sage hover:text-primary",
-                    ].join(" ")}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+            <Tabs
+              items={FILTERS.map((item) => ({
+                ...item,
+                count:
+                  item.value === "all"
+                    ? enrollments.length
+                    : enrollments.filter((entry) => entry.status === item.value)
+                        .length,
+              }))}
+              value={filter}
+              onChange={setFilter}
+              size="sm"
+              ariaLabel="Filter enrollments"
+            />
 
             {!isLoading && !isError && (
-              <span className="text-[11.5px] text-text-muted">
-                {activeCount} in progress · {completedCount} completed
-              </span>
+              <p className="text-[12.5px] text-text-muted">
+                {lessonsComplete} lessons finished
+              </p>
             )}
           </div>
 
-          <div className="mt-5">
+          <div className="mt-1">
             {isLoading && (
-              <div className="space-y-2" role="status">
+              <div className="divide-y divide-line" role="status">
                 {[0, 1, 2, 3].map((item) => (
-                  <Skeleton key={item} className="h-20 rounded-[16px]" />
+                  <div key={item} className="py-4">
+                    <Skeleton className="h-[72px] rounded-[10px]" />
+                  </div>
                 ))}
                 <span className="sr-only">Loading your enrollments...</span>
               </div>
@@ -116,7 +110,7 @@ export const MyLearningPage = () => {
                 title="Your courses couldn't be loaded"
                 description="We could not reach your enrollments. Try again in a moment."
                 action={
-                  <Button variant="secondary" onClick={() => refetch()}>
+                  <Button variant="secondary" size="sm" onClick={() => refetch()}>
                     Try again
                   </Button>
                 }
@@ -129,7 +123,7 @@ export const MyLearningPage = () => {
                 title="You haven't enrolled yet"
                 description="Pick a course from the catalog and your progress will be tracked here, lesson by lesson."
                 action={
-                  <Button as={Link} to="/courses">
+                  <Button as={Link} to="/courses" size="sm">
                     Explore courses
                   </Button>
                 }
@@ -142,7 +136,7 @@ export const MyLearningPage = () => {
                 title="Nothing in this view"
                 description="No course matches this filter yet."
                 action={
-                  <Button variant="secondary" onClick={() => setFilter("all")}>
+                  <Button variant="secondary" size="sm" onClick={() => setFilter("all")}>
                     Show all courses
                   </Button>
                 }
@@ -150,141 +144,126 @@ export const MyLearningPage = () => {
             )}
 
             {!isLoading && !isError && visible.length > 0 && (
-              <div className="overflow-hidden rounded-[16px] border border-line bg-white">
-                <div className="divide-y divide-line">
-                  {visible.map((enrollment) => {
-                    const course =
-                      typeof enrollment.courseId === "object"
-                        ? enrollment.courseId
-                        : null;
-                    const progress = Math.min(
-                      100,
-                      Math.max(0, enrollment.progress || 0),
-                    );
-                    const badge = statusBadge(enrollment.status);
-                    const isDropped = enrollment.status === "dropped";
-                    const total =
-                      enrollment.totalLessons ?? course?.lessonCount ?? 0;
-                    const done = enrollment.completedLessonsCount ?? 0;
-                    const current = enrollment.currentLesson;
+              <ul className="divide-y divide-line border-b border-line">
+                {visible.map((enrollment) => {
+                  const course =
+                    typeof enrollment.courseId === "object"
+                      ? enrollment.courseId
+                      : null;
+                  const progress = Math.min(
+                    100,
+                    Math.max(0, enrollment.progress || 0),
+                  );
+                  const badge = statusBadge(enrollment.status);
+                  const isDropped = enrollment.status === "dropped";
+                  const total = enrollment.totalLessons ?? course?.lessonCount ?? 0;
+                  const done = enrollment.completedLessonsCount ?? 0;
+                  const current = enrollment.currentLesson;
 
-                    return (
-                      <div
-                        key={enrollment._id}
-                        className="course-row flex flex-col gap-4 px-4 py-4 transition-colors hover:bg-sage/60 sm:flex-row sm:items-center sm:px-5"
+                  return (
+                    <li
+                      key={enrollment._id}
+                      className="course-row flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-2"
+                    >
+                      <CourseThumbnail
+                        imageUrl={course?.imageUrl}
+                        title={course?.title || "Course"}
+                        categoryName={
+                          typeof course?.category === "object"
+                            ? course.category?.name
+                            : course?.category
+                        }
+                        className="h-20 w-full shrink-0 sm:h-16 sm:w-24"
+                        rounded="rounded-[8px]"
                       >
-                        <CourseThumbnail
-                          imageUrl={course?.imageUrl}
-                          title={course?.title || "Course"}
-                          categoryName={
-                            typeof course?.category === "object"
-                              ? course.category?.name
-                              : course?.category
-                          }
-                          className="h-20 w-full shrink-0 sm:h-16 sm:w-24"
-                          rounded="rounded-xl"
-                        >
-                          {!isDropped && (
-                            <span className="absolute inset-x-0 bottom-0 h-1 bg-black/20">
-                              <span
-                                className="block h-full bg-white/85"
-                                style={{ width: `${progress}%` }}
-                              />
-                            </span>
-                          )}
-                        </CourseThumbnail>
+                        {!isDropped && (
+                          <span className="absolute inset-x-0 bottom-0 h-[3px] bg-black/25">
+                            <span
+                              className="block h-full bg-primary"
+                              style={{ width: `${progress}%` }}
+                            />
+                          </span>
+                        )}
+                      </CourseThumbnail>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="truncate text-[14px] font-semibold tracking-[-0.01em] text-text-primary">
-                              {course?.title || "Course unavailable"}
-                            </h2>
-                            <Badge variant={badge.variant} size="sm">
-                              {badge.label}
-                            </Badge>
-                          </div>
-
-                          <p className="mt-1 truncate text-[11.5px] text-text-muted">
-                            {[
-                              course?.createdBy?.fullname,
-                              course?.level,
-                              current?.sectionTitle
-                                ? `Chapter ${current.index} · ${current.sectionTitle}`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ") || "Course record"}
-                          </p>
-
-                          {!isDropped && (
-                            <div className="mt-3 flex items-center gap-3 sm:max-w-md">
-                              <ProgressBar value={progress} size="sm" className="flex-1" />
-                              <span className="shrink-0 text-[11.5px] tabular-nums text-text-muted">
-                                {done}/{total || "—"}
-                              </span>
-                            </div>
-                          )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-text-primary">
+                            {course?.title || "Course unavailable"}
+                          </h2>
+                          <Badge variant={badge.variant} size="sm">
+                            {badge.label}
+                          </Badge>
                         </div>
 
-                        {course?._id && !isDropped && (
-                          <Button
-                            as={Link}
-                            to={`/learning/${course._id}`}
-                            variant="secondary"
-                            size="sm"
-                            className="w-fit shrink-0"
-                            iconRight={ArrowRight}
-                          >
-                            {enrollment.status === "completed"
-                              ? "Review"
-                              : "Continue"}
-                          </Button>
+                        <p className="mt-1 truncate text-[12px] text-text-muted">
+                          {[
+                            course?.createdBy?.fullname,
+                            course?.level,
+                            current?.title ? `Next: ${current.title}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "Course record"}
+                        </p>
+
+                        {!isDropped && (
+                          <div className="mt-2.5 flex items-center gap-3 sm:max-w-sm">
+                            <ProgressBar value={progress} size="sm" className="flex-1" />
+                            <span className="shrink-0 text-[12px] tabular-nums text-text-muted">
+                              {done}/{total || "—"}
+                            </span>
+                          </div>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
+
+                      {course?._id && !isDropped && (
+                        <Button
+                          as={Link}
+                          to={`/learning/${course._id}`}
+                          variant="secondary"
+                          size="sm"
+                          className="w-fit shrink-0"
+                          iconRight={ArrowRight}
+                        >
+                          {enrollment.status === "completed" ? "Review" : "Continue"}
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
         </div>
 
-        <aside className="space-y-8">
-          <section className="rounded-[16px] border border-line bg-white px-5 py-5">
-            <h2 className="section-label">This workspace</h2>
+        <aside className="min-w-0">
+          <section aria-labelledby="activity-heading">
+            <h2 id="activity-heading" className="section-title">
+              Your activity
+            </h2>
 
-            <dl className="mt-4 space-y-3">
+            <dl className="mt-3 divide-y divide-line border-y border-line">
               {[
-                { label: "Active tracks", value: activeCount },
-                { label: "Completed tracks", value: completedCount },
+                { label: "In progress", value: activeCount },
+                { label: "Completed", value: completedCount },
                 { label: "Lessons finished", value: lessonsComplete },
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="flex items-baseline justify-between gap-3 border-b border-line pb-2.5 last:border-0 last:pb-0"
+                  className="flex items-baseline justify-between gap-3 py-2.5"
                 >
-                  <dt className="text-[12.5px] text-text-secondary">{stat.label}</dt>
+                  <dt className="text-[13px] text-text-secondary">{stat.label}</dt>
                   <dd className="text-[15px] font-semibold tabular-nums text-text-primary">
                     {stat.value}
                   </dd>
                 </div>
               ))}
             </dl>
-          </section>
 
-          <section className="rounded-[16px] bg-sage px-5 py-5">
-            <h2 className="section-label">Keep the rhythm</h2>
-            <p className="mt-2 text-[13px] leading-[1.55] text-text-secondary">
-              Short sittings beat long gaps. Finish one chapter, then step into a
-              tool to put the idea to work.
+            <p className="mt-4 text-[13px] leading-6 text-text-muted">
+              Progress is recorded as you finish lessons and quizzes inside each
+              course.
             </p>
-            <Link
-              to="/courses"
-              className="mt-4 inline-flex items-center gap-1 text-[12px] font-medium text-primary"
-            >
-              Browse the catalogue
-              <ArrowUpRight size={12} aria-hidden="true" />
-            </Link>
           </section>
         </aside>
       </div>

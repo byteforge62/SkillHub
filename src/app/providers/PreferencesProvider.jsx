@@ -1,53 +1,15 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { shallowEqual } from "react-redux";
 
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
-  getProfileSettings,
-  resetProfileSettings,
-  updateProfileSettings,
-} from "@/features/profile/api/profileApi";
+  fetchPreferences,
+  preferencesCleared,
+  selectAppearancePreferences,
+} from "@/store/slices/preferencesSlice";
 
-import { useTheme } from "./ThemeProvider";
-
-export const DEFAULT_SETTINGS = {
-  profilePublic: false,
-  showActivity: true,
-  showProgress: true,
-  showInLeaderboard: true,
-  allowCommunityMessages: true,
-  theme: "light",
-  animationsEnabled: true,
-  compactMode: false,
-  fontScale: "md",
-  sidebarCompact: false,
-  defaultHome: "dashboard",
-  weeklyGoalMinutes: 180,
-  autoplayNextLesson: true,
-  notesAutosave: true,
-  showLessonNotes: true,
-  language: "English",
-  timezone: "GMT",
-  startWeekOnMonday: true,
-  emailNotifications: true,
-  pushNotifications: true,
-  courseUpdates: true,
-  achievementAlerts: true,
-  weeklyDigest: true,
-  dailyReminder: false,
-  reminderTime: "18:00",
-  communityReplies: true,
-  marketingEmails: false,
-};
-
-const PreferencesContext = createContext(null);
+import { useTheme } from "./useTheme";
 
 const applyDomPreferences = (settings) => {
   if (typeof document === "undefined") return;
@@ -69,142 +31,42 @@ const applyDomPreferences = (settings) => {
 };
 
 /**
- * Loads the account preferences once per session and applies the ones that
- * change the interface (theme, type scale, density, motion, sidebar) globally.
- * Every screen reads the same cached settings, so nothing drifts out of sync.
+ * Bridges the signed-in account to the preferences slice: loads once per user,
+ * clears on sign-out, and mirrors the appearance subset onto <html>.
+ *
+ * There is no context here. Components read the store directly (or through
+ * usePreferences), which is what keeps one setting change from re-rendering
+ * every screen that reads any preference.
  */
 export const PreferencesProvider = ({ children }) => {
+  const dispatch = useAppDispatch();
   const { data: user } = useCurrentUser();
-  const userId = user?._id;
+  // Login responses identify the account as `id`; /user/me uses `_id`.
+  const userId = user?._id || user?.id;
   const { theme, setTheme } = useTheme();
-  const queryClient = useQueryClient();
-  const [savedAt, setSavedAt] = useState(null);
+  const appearance = useAppSelector(selectAppearancePreferences, shallowEqual);
 
-  const settingsQuery = useQuery({
-    queryKey: ["user-settings", userId],
-    queryFn: () => getProfileSettings(userId),
-    enabled: Boolean(userId),
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const settings = useMemo(
-    () => ({ ...DEFAULT_SETTINGS, ...(settingsQuery.data?.data || {}) }),
-    [settingsQuery.data],
-  );
+  useEffect(() => {
+    if (userId) {
+      dispatch(fetchPreferences(userId));
+    } else {
+      // Signing out must not leave the previous account's preferences (or the
+      // cached "saved" state) visible to the next user in the same tab.
+      dispatch(preferencesCleared());
+    }
+  }, [dispatch, userId]);
 
   useEffect(() => {
     if (!userId) return;
-    applyDomPreferences(settings);
 
-    if (settings.theme && settings.theme !== theme) {
-      setTheme(settings.theme);
+    applyDomPreferences(appearance);
+
+    if (appearance.theme && appearance.theme !== theme) {
+      setTheme(appearance.theme);
     }
-  }, [
-    userId,
-    settings.fontScale,
-    settings.compactMode,
-    settings.animationsEnabled,
-    settings.sidebarCompact,
-    settings.theme,
-    theme,
-    setTheme,
-  ]);
+  }, [userId, appearance, theme, setTheme]);
 
-  const updateMutation = useMutation({
-    mutationFn: (patch) => updateProfileSettings({ userId, settings: patch }),
-    onMutate: async (patch) => {
-      await queryClient.cancelQueries({ queryKey: ["user-settings", userId] });
-      const previous = queryClient.getQueryData(["user-settings", userId]);
-      queryClient.setQueryData(["user-settings", userId], (old) => ({
-        ...old,
-        data: { ...old?.data, ...patch },
-      }));
-      return { previous };
-    },
-    onError: (_error, _patch, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(["user-settings", userId], context.previous);
-      }
-    },
-    onSuccess: (response) => {
-      queryClient.setQueryData(["user-settings", userId], response);
-      setSavedAt(Date.now());
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-settings", userId] });
-    },
-  });
-
-  const resetMutation = useMutation({
-    mutationFn: () => resetProfileSettings(userId),
-    onSuccess: (response) => {
-      queryClient.setQueryData(["user-settings", userId], response);
-      setSavedAt(Date.now());
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-settings", userId] });
-    },
-  });
-
-  const updateSetting = useCallback(
-    (key, value) => updateMutation.mutate({ [key]: value }),
-    [updateMutation],
-  );
-
-  const updateTheme = useCallback(
-    (nextTheme) => {
-      setTheme(nextTheme);
-      updateMutation.mutate({ theme: nextTheme });
-    },
-    [setTheme, updateMutation],
-  );
-
-  const resetSettings = useCallback(() => resetMutation.mutate(), [resetMutation]);
-
-  const value = useMemo(
-    () => ({
-      settings,
-      isLoading: settingsQuery.isLoading,
-      isError: settingsQuery.isError,
-      error: settingsQuery.error,
-      updateSetting,
-      updateTheme,
-      resetSettings,
-      isSaving: updateMutation.isPending || resetMutation.isPending,
-      saveError: updateMutation.error || resetMutation.error,
-      savedAt,
-      refetch: settingsQuery.refetch,
-    }),
-    [
-      settings,
-      settingsQuery.isLoading,
-      settingsQuery.isError,
-      settingsQuery.error,
-      updateSetting,
-      updateTheme,
-      resetSettings,
-      updateMutation.isPending,
-      resetMutation.isPending,
-      updateMutation.error,
-      resetMutation.error,
-      savedAt,
-      settingsQuery.refetch,
-    ],
-  );
-
-  return (
-    <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
-  );
-};
-
-export const usePreferences = () => {
-  const context = useContext(PreferencesContext);
-
-  if (!context) {
-    throw new Error("usePreferences must be used within a PreferencesProvider");
-  }
-
-  return context;
+  return children;
 };
 
 export default PreferencesProvider;

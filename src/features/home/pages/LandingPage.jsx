@@ -1,24 +1,44 @@
-import { useQuery } from "@tanstack/react-query";
-import { BookOpen, CalendarDays, Users, Wrench } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { HeroSection } from "../components/HeroSection";
-import { LandingBackdrop } from "../components/LandingBackdrop";
 import { MetricsStrip } from "../components/MetricsStrip";
-import { BentoFeatures } from "../components/BentoFeatures";
-import {
-  CatalogInvite,
-  TrendingCourses,
-} from "../components/TrendingCourses";
+import { ExplorerSection } from "../components/ExplorerSection";
 import { EventsPreview } from "../components/EventsPreview";
 
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import { getCourses, getFeaturedCourses } from "@/features/courses/api/courseApi";
-import { getEvents } from "@/features/events/api/eventsApi";
+import { getEvents, rsvpEvent } from "@/features/events/api/eventsApi";
 import { getCommunities } from "@/features/community/api/communityApi";
+import {
+  getLearnerSummary,
+  getPlatformStats,
+  getTools,
+  toggleSprintTask,
+} from "@/features/platform/api/platformApi";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 export const LandingPage = () => {
   const { data: user } = useCurrentUser();
+  const queryClient = useQueryClient();
+
+  const statsQuery = useQuery({
+    queryKey: ["platform-stats"],
+    queryFn: getPlatformStats,
+    staleTime: 60 * 1000,
+  });
+
+  const toolsQuery = useQuery({
+    queryKey: ["platform-tools"],
+    queryFn: () => getTools(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const learnerQuery = useQuery({
+    queryKey: ["learner-summary"],
+    queryFn: getLearnerSummary,
+    enabled: Boolean(user),
+    retry: false,
+  });
 
   const eventsQuery = useQuery({
     queryKey: ["events", "upcoming", 1],
@@ -30,87 +50,93 @@ export const LandingPage = () => {
     queryFn: getCommunities,
   });
 
-  const featuredQuery = useQuery({
-    queryKey: ["courses", "featured"],
-    queryFn: () => getFeaturedCourses({ limit: 3 }),
-  });
-
   const coursesQuery = useQuery({
-    queryKey: ["courses", { page: 1, limit: 4, sort: "newest" }],
-    queryFn: () => getCourses({ page: 1, limit: 4, sort: "newest" }),
-    enabled: Boolean(user),
+    queryKey: ["landing-courses", Boolean(user)],
+    queryFn: () =>
+      user
+        ? getCourses({ page: 1, limit: 12, sort: "newest" })
+        : getFeaturedCourses({ limit: 12 }),
+    staleTime: 60 * 1000,
   });
 
-  const courseList = coursesQuery.data?.data?.courses ?? [];
-  const featured = featuredQuery.data?.data ?? [];
+  const sprintMutation = useMutation({
+    mutationFn: toggleSprintTask,
+    onSuccess: (data) => {
+      queryClient.setQueryData(["learner-summary"], (current) =>
+        current ? { ...current, sprintTasks: data.sprintTasks } : current,
+      );
+    },
+  });
+
+  const rsvpMutation = useMutation({
+    mutationFn: rsvpEvent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+    },
+  });
+
+  const courseList = user
+    ? coursesQuery.data?.data?.courses ?? []
+    : coursesQuery.data?.data ?? [];
   const events = eventsQuery.data?.data ?? [];
   const communities = communitiesQuery.data?.data ?? [];
+  const tools = toolsQuery.data ?? [];
+  const stats = statsQuery.data;
 
   const metrics = [
     {
-      label: "Courses & resources",
-      value: user
-        ? coursesQuery.data?.meta?.total ?? courseList.length
-        : featured.length,
-      icon: BookOpen,
+      label: "Courses published",
+      value: stats?.coursesCount ?? "—",
     },
     {
-      label: "Events & workshops",
-      value: eventsQuery.data?.meta?.total ?? events.length,
-      icon: CalendarDays,
+      label: "Members learning",
+      value: stats?.learnersCount ?? "—",
     },
     {
-      label: "Tools in the browser",
-      value: toolRegistry.length,
-      icon: Wrench,
+      label: "Browser tools",
+      value: stats?.toolsCount ?? toolRegistry.length,
     },
     {
-      label: "Learning communities",
-      value: communities.length,
-      icon: Users,
+      label: "Scheduled events",
+      value: stats?.eventsCount ?? "—",
     },
   ];
 
   return (
-    <div className="relative isolate">
-      <LandingBackdrop />
+    <div className="bg-canvas">
+      <HeroSection
+        course={courseList[0] ?? null}
+        event={events[0] ?? null}
+        community={communities[0] ?? null}
+        toolCount={stats?.toolsCount ?? toolRegistry.length}
+        learner={user ? learnerQuery.data ?? null : null}
+        onToggleSprintTask={
+          user ? (index) => sprintMutation.mutate(index) : undefined
+        }
+        sprintPending={sprintMutation.isPending}
+      />
 
-      <div className="relative z-10">
-        <HeroSection
-          course={featured[0] ?? courseList[0] ?? null}
-          event={events[0] ?? null}
-          community={communities[0] ?? null}
-          toolCount={toolRegistry.length}
-        />
-
-        <div className="container-wide relative z-20 -mt-8 pb-4">
-          <MetricsStrip items={metrics} />
-        </div>
-
-        <BentoFeatures
-          courses={featured.length > 0 ? featured : courseList}
-          events={events}
-          communities={communities}
-        />
-
-        {user ? (
-          <TrendingCourses
-            courses={courseList}
-            isLoading={coursesQuery.isLoading}
-            isError={coursesQuery.isError}
-            refetch={coursesQuery.refetch}
-          />
-        ) : (
-          <CatalogInvite toolCount={toolRegistry.length} />
-        )}
-
-        <EventsPreview
-          events={events}
-          isLoading={eventsQuery.isLoading}
-          isError={eventsQuery.isError}
-          refetch={eventsQuery.refetch}
-        />
+      <div className="container-wide pt-8">
+        <MetricsStrip items={metrics} isLoading={statsQuery.isLoading} />
       </div>
+
+      <ExplorerSection
+        courses={courseList}
+        isLoading={coursesQuery.isLoading}
+        isError={coursesQuery.isError}
+        refetch={coursesQuery.refetch}
+        tools={tools}
+        toolCount={stats?.toolsCount ?? toolRegistry.length}
+      />
+
+      <EventsPreview
+        events={events}
+        isLoading={eventsQuery.isLoading}
+        isError={eventsQuery.isError}
+        refetch={eventsQuery.refetch}
+        onRsvp={user ? (eventId) => rsvpMutation.mutate(eventId) : undefined}
+        rsvpPendingId={rsvpMutation.isPending ? rsvpMutation.variables : null}
+      />
     </div>
   );
 };

@@ -3,12 +3,10 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Bell,
   BookOpen,
   CalendarDays,
   ChevronDown,
   LayoutDashboard,
-  LayoutGrid,
   LogOut,
   Menu,
   Search,
@@ -29,7 +27,7 @@ import useLogout from "@/features/auth/hooks/useLogout";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 const menus = {
-  Resources: [
+  Learn: [
     {
       label: "Course catalog",
       description: "Structured courses with lessons and quizzes",
@@ -37,73 +35,53 @@ const menus = {
       icon: BookOpen,
     },
     {
+      label: "My learning",
+      description: "Courses you are enrolled in",
+      to: "/learning",
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Events",
+      description: "Scheduled workshops with a host",
+      to: "/events",
+      icon: CalendarDays,
+    },
+  ],
+  Explore: [
+    {
       label: "Developer tools",
-      description: "Seven browser tools for everyday practice",
+      description: "Utilities that run in the browser",
       to: "/tools",
       icon: Wrench,
     },
     {
       label: "Communities",
-      description: "Learn alongside other SkillHub members",
+      description: "Discussion rooms for each discipline",
       to: "/communities",
       icon: Users,
     },
-  ],
-  Learning: [
-    {
-      label: "My learning",
-      description: "Continue the courses you are enrolled in",
-      to: "/learning",
-      icon: BookOpen,
-    },
-    {
-      label: "Events & workshops",
-      description: "Live sessions hosted by the community",
-      to: "/events",
-      icon: CalendarDays,
-    },
     {
       label: "Dashboard",
-      description: "Progress, events and next steps",
+      description: "Your progress and next lesson",
       to: "/dashboard",
       icon: LayoutDashboard,
     },
   ],
-  Workspace: [
-    {
-      label: "Workspace",
-      description: "Your learning overview and activity",
-      to: "/dashboard",
-      icon: LayoutGrid,
-    },
-    {
-      label: "Profile",
-      description: "Your public profile and links",
-      to: "/profile",
-      icon: User,
-    },
-    {
-      label: "Settings",
-      description: "Preferences, theme and motion",
-      to: "/profile/settings",
-      icon: Settings,
-    },
-  ],
 };
 
-const primaryLinks = [
-  { label: "Events", to: "/events" },
-  { label: "Tools", to: "/tools" },
-];
-
 const navTriggerClass =
-  "relative inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium text-text-secondary transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30";
+  "inline-flex h-9 items-center gap-1.5 rounded-[6px] px-2.5 text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-sage hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30";
+
+const isActive = (pathname, to) =>
+  pathname === to || (to !== "/" && pathname.startsWith(`${to}/`));
+
+const groupActive = (pathname, items) =>
+  items.some((item) => isActive(pathname, item.to));
 
 export const SiteHeader = () => {
   const location = useLocation();
   const prefersReduced = useReducedMotion();
 
-  const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -125,13 +103,6 @@ export const SiteHeader = () => {
   useEffect(() => {
     closeAll();
   }, [location.pathname]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const onPointerDown = (event) => {
@@ -163,11 +134,13 @@ export const SiteHeader = () => {
       ...Object.values(menus)
         .flat()
         .map((item) => ({ ...item, group: "Pages" })),
-      ...primaryLinks.map((item) => ({
-        ...item,
+      {
+        label: "Profile",
+        description: "Your public profile",
+        to: "/profile",
         group: "Pages",
-        description: "Browse the SkillHub platform",
-      })),
+        icon: User,
+      },
       ...toolRegistry.map((tool) => ({
         label: tool.name,
         description: tool.description,
@@ -185,409 +158,320 @@ export const SiteHeader = () => {
     logoutMutation.mutate();
   };
 
-  const isActive = (to) => location.pathname.startsWith(to);
-
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6"
+      className="sticky top-0 z-50 border-b border-line bg-surface shadow-[var(--shadow-xs)]"
     >
-      <div className="mx-auto max-w-[1240px]">
-        <motion.div
-          animate={{
-            boxShadow: scrolled
-              ? "0 18px 46px rgba(20, 46, 33, 0.10)"
-              : "0 4px 18px rgba(20, 46, 33, 0.045)",
-          }}
-          transition={{ duration: 0.25 }}
-          className={cn(
-            "relative rounded-[26px] border backdrop-blur-xl transition-colors duration-300 sm:rounded-full",
-            scrolled || mobileOpen || openMenu
-              ? "border-[color:var(--color-line)] bg-white/90"
-              : "border-white/70 bg-white/75",
-          )}
-        >
-          <div className="flex h-[64px] items-center gap-2 px-3 sm:px-4">
-            <Link
-              to="/"
-              aria-label="SkillHub home"
-              onClick={closeAll}
-              className="flex shrink-0 items-center rounded-full pr-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-            >
-              <Logo markClassName="h-9 w-9" />
-            </Link>
+      <div className="container-wide">
+        <div className="flex h-16 items-center gap-2">
+          <Link
+            to="/"
+            aria-label="SkillHub home"
+            onClick={closeAll}
+            className="flex shrink-0 items-center rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+          >
+            <Logo markClassName="h-8 w-8" />
+          </Link>
 
-            <span
-              className="mx-1 hidden h-6 w-px bg-[color:var(--color-line)] lg:block"
-              aria-hidden="true"
-            />
+          <span
+            className="mx-2 hidden h-5 w-px bg-line lg:block"
+            aria-hidden="true"
+          />
 
-            <nav
-              aria-label="Main navigation"
-              className="hidden items-center gap-0.5 lg:flex"
-            >
-              {Object.entries(menus).map(([label, items]) => (
-                <div key={label} className="relative">
-                  <button
-                    type="button"
-                    aria-expanded={openMenu === label}
-                    aria-haspopup="true"
-                    onClick={() =>
-                      setOpenMenu((current) => (current === label ? null : label))
-                    }
-                    className={cn(
-                      navTriggerClass,
-                      openMenu === label && "text-primary",
-                    )}
-                  >
-                    {label}
-                    <ChevronDown
-                      size={13}
-                      strokeWidth={2.2}
-                      aria-hidden="true"
-                      className={cn(
-                        "transition-transform duration-200",
-                        openMenu === label && "rotate-180",
-                      )}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {openMenu === label && (
-                      <motion.div
-                        variants={dropdownMotion}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        className="absolute left-1/2 top-full z-50 mt-2 w-[320px] -translate-x-1/2 overflow-hidden rounded-3xl border border-[color:var(--color-line)] bg-white p-2 shadow-[0_28px_70px_rgba(18,40,29,0.14)]"
-                      >
-                        <p className="px-3 pb-1.5 pt-2 text-[11.5px] font-medium text-text-muted">
-                          {label}
-                        </p>
-
-                        {items.map((item) => {
-                          const Icon = item.icon;
-
-                          return (
-                            <Link
-                              key={item.label}
-                              to={item.to}
-                              onClick={closeAll}
-                              className="group flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-sage/70"
-                            >
-                              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sage text-primary transition-colors group-hover:bg-white">
-                                <Icon
-                                  size={15}
-                                  strokeWidth={1.8}
-                                  aria-hidden="true"
-                                />
-                              </span>
-
-                              <span className="min-w-0">
-                                <span className="block text-[13.5px] font-semibold text-text-primary">
-                                  {item.label}
-                                </span>
-                                <span className="mt-0.5 block text-xs leading-5 text-text-muted">
-                                  {item.description}
-                                </span>
-                              </span>
-                            </Link>
-                          );
-                        })}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ))}
-
-              {primaryLinks.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={closeAll}
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-0.5 lg:flex"
+          >
+            {Object.entries(menus).map(([label, items]) => (
+              <div key={label} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={openMenu === label}
+                  aria-haspopup="true"
+                  onClick={() =>
+                    setOpenMenu((current) => (current === label ? null : label))
+                  }
                   className={cn(
                     navTriggerClass,
-                    isActive(link.to) && "text-primary",
+                    (openMenu === label ||
+                      groupActive(location.pathname, items)) &&
+                      "bg-mint/70 text-primary-strong",
                   )}
                 >
-                  {isActive(link.to) && (
-                    <motion.span
-                      layoutId="header-active-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-sage"
-                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                    />
-                  )}
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
+                  {label}
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    className={cn(
+                      "text-text-muted transition-transform duration-150",
+                      openMenu === label && "rotate-180",
+                    )}
+                  />
+                </button>
 
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Search SkillHub"
-                className="group flex h-9 items-center gap-2 rounded-[8px] px-2.5 text-text-secondary transition-colors hover:bg-sage hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 sm:border sm:border-[color:var(--color-line)] sm:bg-white/60 sm:pr-2"
-              >
-                <Search size={17} strokeWidth={1.9} aria-hidden="true" />
-                <span className="hidden text-[12.5px] font-medium xl:block">
-                  Search
-                </span>
-                <kbd className="hidden rounded-md border border-[color:var(--color-line)] bg-white px-1.5 py-0.5 text-[10px] font-medium text-text-muted xl:block">
-                  Ctrl K
-                </kbd>
-              </button>
-
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    to="/dashboard"
-                    aria-label="Workspace"
-                    className="hidden h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-sage hover:text-primary sm:flex"
-                  >
-                    <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
-                  </Link>
-
-                  <Link
-                    to="/dashboard"
-                    aria-label="Notifications"
-                    className="relative hidden h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-sage hover:text-primary sm:flex"
-                  >
-                    <Bell size={17} strokeWidth={1.9} aria-hidden="true" />
-                    <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary" />
-                  </Link>
-
-                  <div className="relative ml-1">
-                    <button
-                      type="button"
-                      onClick={() => setUserMenuOpen((current) => !current)}
-                      aria-expanded={userMenuOpen}
-                      aria-haspopup="true"
-                      aria-label="Account menu"
-                      className="flex items-center gap-1 rounded-[10px] p-0.5 transition-colors hover:bg-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                <AnimatePresence>
+                  {openMenu === label && (
+                    <motion.div
+                      variants={dropdownMotion}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      className="absolute left-0 top-full z-50 mt-2 w-[286px] overflow-hidden rounded-[12px] border border-line bg-surface p-1.5 shadow-[var(--shadow-lg)]"
                     >
-                      <Avatar
-                        src={user?.avatar}
-                        name={user?.fullname}
-                        email={user?.email}
-                        size="sm"
-                      />
-                      <ChevronDown
-                        size={13}
-                        className="mr-0.5 text-text-muted"
-                        aria-hidden="true"
-                      />
-                    </button>
+                      {items.map((item) => {
+                        const Icon = item.icon;
 
-                    <AnimatePresence>
-                      {userMenuOpen && (
-                        <motion.div
-                          variants={dropdownMotion}
-                          initial="hidden"
-                          animate="visible"
-                          exit="exit"
-                          className="absolute right-0 top-full z-50 mt-3 w-[248px] overflow-hidden rounded-3xl border border-[color:var(--color-line)] bg-white p-2 shadow-[0_28px_70px_rgba(18,40,29,0.16)]"
-                        >
-                          <div className="px-3 pb-2 pt-2">
-                            <p className="truncate text-sm font-semibold text-text-primary">
-                              {user?.fullname || "SkillHub member"}
-                            </p>
-                            <p className="truncate text-xs text-text-muted">
-                              {user?.email}
-                            </p>
-                          </div>
-
-                          <div className="h-px bg-border-subtle" />
-
-                          {[
-                            {
-                              label: "Workspace",
-                              to: "/dashboard",
-                              icon: LayoutDashboard,
-                            },
-                            {
-                              label: "My learning",
-                              to: "/learning",
-                              icon: BookOpen,
-                            },
-                            { label: "Profile", to: "/profile", icon: User },
-                            {
-                              label: "Settings",
-                              to: "/profile/settings",
-                              icon: Settings,
-                            },
-                          ].map((item) => (
-                            <Link
-                              key={item.to}
-                              to={item.to}
-                              onClick={closeAll}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-sage/70 hover:text-primary"
-                            >
-                              <item.icon
-                                size={15}
-                                strokeWidth={1.8}
-                                aria-hidden="true"
-                              />
-                              {item.label}
-                            </Link>
-                          ))}
-
-                          <div className="my-1 h-px bg-border-subtle" />
-
-                          <button
-                            type="button"
-                            onClick={handleLogout}
-                            disabled={logoutMutation.isPending}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-error-soft hover:text-error disabled:opacity-60"
+                        return (
+                          <Link
+                            key={item.label}
+                            to={item.to}
+                            onClick={closeAll}
+                            className="flex items-start gap-2.5 rounded-[8px] px-2.5 py-2 transition-colors hover:bg-mint-soft"
                           >
-                            <LogOut
+                            <Icon
                               size={15}
                               strokeWidth={1.8}
                               aria-hidden="true"
+                              className="mt-0.5 shrink-0 text-text-muted"
                             />
-                            {logoutMutation.isPending
-                              ? "Signing out..."
-                              : "Sign out"}
-                          </button>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    onClick={closeAll}
-                    className="hidden h-9 items-center justify-center rounded-full px-4 text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-sage hover:text-text-primary sm:inline-flex"
-                  >
-                    Sign in
-                  </Link>
 
-                  <Link
-                    to="/register"
-                    onClick={closeAll}
-                    className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-primary-hover"
-                  >
-                    <span className="hidden sm:inline">Get started</span>
-                    <span className="sm:hidden">Join</span>
-                    <ArrowRight
-                      size={14}
-                      strokeWidth={2.2}
-                      className={cn(
-                        "transition-transform",
-                        !prefersReduced && "group-hover:translate-x-0.5",
-                      )}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </>
+                            <span className="min-w-0">
+                              <span className="block text-[13.5px] font-medium text-text-primary">
+                                {item.label}
+                              </span>
+                              <span className="mt-0.5 block text-[12.5px] leading-5 text-text-muted">
+                                {item.description}
+                              </span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
+
+            <Link
+              to="/tools"
+              onClick={closeAll}
+              className={cn(
+                navTriggerClass,
+                isActive(location.pathname, "/tools") &&
+                  "bg-mint/70 text-primary-strong",
               )}
+            >
+              Tools
+            </Link>
+          </nav>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen((current) => !current);
-                  setOpenMenu(null);
-                  setUserMenuOpen(false);
-                }}
-                aria-label={mobileOpen ? "Close menu" : "Open menu"}
-                aria-expanded={mobileOpen}
-                className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-line)] bg-white/70 text-text-primary transition-colors hover:bg-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 lg:hidden"
-              >
-                {mobileOpen ? (
-                  <X size={17} aria-hidden="true" />
-                ) : (
-                  <Menu size={17} aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search SkillHub"
+              className="flex h-9 items-center gap-2 rounded-[6px] px-2 text-text-secondary transition-colors hover:bg-sage hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 sm:border sm:border-line"
+            >
+              <Search size={16} strokeWidth={1.9} aria-hidden="true" />
+              <span className="hidden text-[13px] font-medium xl:block">
+                Search
+              </span>
+              <kbd className="hidden rounded-[4px] border border-line bg-canvas px-1 py-0.5 text-[10.5px] text-text-muted xl:block">
+                ⌘K
+              </kbd>
+            </button>
 
-          <AnimatePresence initial={false}>
-            {mobileOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: prefersReduced ? 0 : 0.24 }}
-                className="overflow-hidden lg:hidden"
-              >
-                <nav
-                  aria-label="Mobile navigation"
-                  className="border-t border-border-subtle px-3 pb-3 pt-2"
+            {isAuthenticated ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((current) => !current)}
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="true"
+                  aria-label="Account menu"
+                  className="flex items-center gap-1.5 rounded-[6px] py-1 pl-1 pr-1.5 transition-colors hover:bg-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 >
-                  {Object.entries(menus).map(([label, items]) => (
-                    <div key={label} className="py-1">
-                      <p className="px-2 py-1 text-[11.5px] font-medium text-text-muted">
-                        {label}
-                      </p>
-                      {items.map((item) => (
+                  <Avatar
+                    src={user?.avatar}
+                    name={user?.fullname}
+                    email={user?.email}
+                    size="sm"
+                  />
+                  <ChevronDown size={13} className="text-text-muted" aria-hidden="true" />
+                </button>
+
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      variants={dropdownMotion}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      className="absolute right-0 top-full z-50 mt-2 w-[236px] overflow-hidden rounded-[12px] border border-line bg-surface p-1.5 shadow-[var(--shadow-lg)]"
+                    >
+                      <div className="px-2.5 pb-2 pt-1.5">
+                        <p className="truncate text-[13px] font-semibold text-text-primary">
+                          {user?.fullname || "SkillHub member"}
+                        </p>
+                        <p className="truncate text-[12px] text-text-muted">
+                          {user?.email}
+                        </p>
+                      </div>
+
+                      <div className="mb-1 h-px bg-border-subtle" />
+
+                      {[
+                        { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+                        { label: "My learning", to: "/learning", icon: BookOpen },
+                        { label: "Profile", to: "/profile", icon: User },
+                        { label: "Settings", to: "/profile/settings", icon: Settings },
+                      ].map((item) => (
                         <Link
-                          key={label + item.to + item.label}
+                          key={item.to}
                           to={item.to}
                           onClick={closeAll}
-                          className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-[13.5px] font-medium text-text-secondary hover:bg-sage/70 hover:text-primary"
+                          className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
                         >
-                          <item.icon
-                            size={15}
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                          />
+                          <item.icon size={15} strokeWidth={1.8} aria-hidden="true" />
                           {item.label}
                         </Link>
                       ))}
-                    </div>
-                  ))}
 
-                  <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border-subtle pt-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        setSearchOpen(true);
-                      }}
-                      className="flex h-10 items-center justify-center gap-2 rounded-full border border-[color:var(--color-line)] text-[13px] font-medium text-text-primary"
-                    >
-                      <Search size={15} aria-hidden="true" />
-                      Search
-                    </button>
+                      <div className="my-1 h-px bg-border-subtle" />
 
-                    {isAuthenticated ? (
-                      <Link
-                        to="/dashboard"
-                        onClick={closeAll}
-                        className="flex h-10 items-center justify-center gap-2 rounded-full bg-primary text-[13px] font-semibold text-white"
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={logoutMutation.isPending}
+                        className="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-[13px] text-text-secondary transition-colors hover:bg-error-soft hover:text-error disabled:opacity-60"
                       >
-                        Workspace
-                      </Link>
-                    ) : (
-                      <Link
-                        to="/register"
-                        onClick={closeAll}
-                        className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-primary text-[13px] font-semibold text-white"
-                      >
-                        Get started
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
-
-                  {!isAuthenticated && (
-                    <Link
-                      to="/login"
-                      onClick={closeAll}
-                      className="mt-2 flex h-10 items-center justify-center rounded-full border border-[color:var(--color-line)] text-[13px] font-medium text-text-primary"
-                    >
-                      Sign in
-                    </Link>
+                        <LogOut size={15} strokeWidth={1.8} aria-hidden="true" />
+                        {logoutMutation.isPending ? "Signing out..." : "Sign out"}
+                      </button>
+                    </motion.div>
                   )}
-                </nav>
-              </motion.div>
+                </AnimatePresence>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/login"
+                  onClick={closeAll}
+                  className="hidden h-9 items-center rounded-[8px] px-3 text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-mint-soft hover:text-text-primary sm:inline-flex"
+                >
+                  Sign in
+                </Link>
+
+                <Link
+                  to="/register"
+                  onClick={closeAll}
+                  className="group inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-primary px-3.5 text-[13.5px] font-medium text-on-primary shadow-[var(--shadow-xs)] transition-[background-color,box-shadow] hover:bg-primary-hover hover:shadow-[var(--shadow-brand)]"
+                >
+                  Create account
+                  <ArrowRight
+                    size={14}
+                    strokeWidth={2}
+                    className={cn(
+                      "transition-transform",
+                      !prefersReduced && "group-hover:translate-x-0.5",
+                    )}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
             )}
-          </AnimatePresence>
-        </motion.div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen((current) => !current);
+                setOpenMenu(null);
+                setUserMenuOpen(false);
+              }}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-[6px] border border-line text-text-primary transition-colors hover:bg-sage lg:hidden"
+            >
+              {mobileOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
       </div>
+
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: prefersReduced ? 0 : 0.2 }}
+            className="overflow-hidden border-t border-line bg-surface lg:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="container-wide py-3">
+              {Object.entries(menus).map(([label, items]) => (
+                <div key={label} className="py-1">
+                  <p className="px-1 py-1 text-[12px] text-text-muted">{label}</p>
+                  {items.map((item) => (
+                    <Link
+                      key={`${label}-${item.to}`}
+                      to={item.to}
+                      onClick={closeAll}
+                      className="flex items-center gap-2.5 rounded-[6px] px-1 py-2 text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
+                    >
+                      <item.icon size={15} strokeWidth={1.8} aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setSearchOpen(true);
+                  }}
+                  className="flex h-10 items-center justify-center gap-2 rounded-[8px] border border-line text-[13px] font-medium text-text-primary"
+                >
+                  <Search size={15} aria-hidden="true" />
+                  Search
+                </button>
+
+                {isAuthenticated ? (
+                  <Link
+                    to="/dashboard"
+                    onClick={closeAll}
+                    className="flex h-10 items-center justify-center rounded-[8px] bg-primary text-[13px] font-semibold text-on-primary"
+                  >
+                    Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    to="/register"
+                    onClick={closeAll}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] bg-primary text-[13px] font-semibold text-on-primary"
+                  >
+                    Create account
+                  </Link>
+                )}
+              </div>
+
+              {!isAuthenticated && (
+                <Link
+                  to="/login"
+                  onClick={closeAll}
+                  className="mt-2 flex h-10 items-center justify-center rounded-[8px] border border-line text-[13px] font-medium text-text-primary"
+                >
+                  Sign in
+                </Link>
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <SearchDialog
         open={searchOpen}

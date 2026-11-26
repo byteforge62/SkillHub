@@ -17,13 +17,9 @@ const PasswordInput = forwardRef(function PasswordInput(
       {label && (
         <label
           htmlFor={inputId}
-          className="flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted"
+          className="text-[13px] font-medium text-text-secondary"
         >
-          <span>{label}</span>
-          <span
-            className="h-px flex-1 bg-[color:var(--color-line)]"
-            aria-hidden="true"
-          />
+          {label}
         </label>
       )}
 
@@ -49,7 +45,7 @@ const PasswordInput = forwardRef(function PasswordInput(
           onClick={() => setVisible((current) => !current)}
           className={cn(
             "absolute inset-y-0 right-0 my-auto flex h-8 w-8 items-center justify-center rounded-[6px]",
-            "text-text-muted transition-colors duration-200 hover:bg-sage hover:text-primary",
+            "text-text-muted transition-colors duration-150 hover:bg-sage hover:text-text-primary",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}
@@ -65,7 +61,7 @@ const PasswordInput = forwardRef(function PasswordInput(
       {error ? (
         <p
           id={`${inputId}-error`}
-          className="text-[12px] leading-snug text-error"
+          className="text-[12.5px] leading-snug text-error"
           role="alert"
         >
           {error}
@@ -74,7 +70,7 @@ const PasswordInput = forwardRef(function PasswordInput(
         hint && (
           <p
             id={`${inputId}-hint`}
-            className="text-[12px] leading-snug text-text-muted"
+            className="text-[12.5px] leading-snug text-text-muted"
           >
             {hint}
           </p>

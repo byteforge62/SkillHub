@@ -45,7 +45,6 @@ export const ProfileOverview = ({ user }) => {
   return (
     <div>
       <PageHeader
-        eyebrow="Account"
         title="Profile"
         description="How you appear across communities, events and course discussions."
         action={
@@ -68,7 +67,7 @@ export const ProfileOverview = ({ user }) => {
 
       <div className="editorial-split mt-7">
         <div className="min-w-0 space-y-5">
-          <section className="rounded-[24px] border border-line bg-white px-6 py-6">
+          <section className="rounded-[24px] border border-line bg-surface px-6 py-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <Avatar
                 src={user?.avatar}
@@ -99,7 +98,7 @@ export const ProfileOverview = ({ user }) => {
                   {user?.email}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-text-secondary">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-text-secondary">
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen size={12} strokeWidth={1.9} aria-hidden="true" />
                     Learner
@@ -118,8 +117,8 @@ export const ProfileOverview = ({ user }) => {
             </div>
           </section>
 
-          <section className="rounded-[16px] border border-line bg-white px-6 py-5">
-            <h2 className="section-label">About</h2>
+          <section className="rounded-[16px] border border-line bg-surface px-6 py-5">
+            <h2 className="section-title">About</h2>
 
             {profile.bio ? (
               <p className="mt-3 whitespace-pre-wrap text-[14px] leading-[1.55] text-text-secondary">
@@ -143,7 +142,7 @@ export const ProfileOverview = ({ user }) => {
                       href={socialHref(profile[social.field], social.prefix)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-primary/35 hover:bg-sage hover:text-primary"
+                      className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-text-secondary transition-colors hover:border-primary/35 hover:bg-sage hover:text-primary-strong"
                     >
                       <Icon size={13} strokeWidth={1.9} aria-hidden="true" />
                       <span className="sr-only">{social.label}</span>
@@ -162,7 +161,7 @@ export const ProfileOverview = ({ user }) => {
             ) : (
               <Link
                 to="/profile/edit"
-                className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary hover:underline"
+                className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-strong hover:underline"
               >
                 Add links to your work
                 <ArrowUpRight size={12} aria-hidden="true" />
@@ -171,10 +170,10 @@ export const ProfileOverview = ({ user }) => {
           </section>
 
           {achievements.length > 0 && (
-            <section className="rounded-[16px] border border-line bg-white px-6 py-5">
+            <section className="rounded-[16px] border border-line bg-surface px-6 py-5">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="section-label">Achievements</h2>
-                <span className="text-[11.5px] text-text-muted">
+                <h2 className="section-title">Achievements</h2>
+                <span className="text-[12px] text-text-muted">
                   {achievements.length} earned
                 </span>
               </div>
@@ -194,7 +193,7 @@ export const ProfileOverview = ({ user }) => {
               </ul>
 
               {achievements.length > 8 && (
-                <p className="mt-2 text-[11.5px] text-text-muted">
+                <p className="mt-2 text-[12px] text-text-muted">
                   +{achievements.length - 8} more
                 </p>
               )}
@@ -203,8 +202,8 @@ export const ProfileOverview = ({ user }) => {
         </div>
 
         <aside className="space-y-5">
-          <section className="rounded-[16px] border border-line bg-white px-5 py-5">
-            <h2 className="section-label">Account</h2>
+          <section className="rounded-[16px] border border-line bg-surface px-5 py-5">
+            <h2 className="section-title">Account</h2>
 
             <dl className="mt-4 space-y-3">
               {[
@@ -216,7 +215,7 @@ export const ProfileOverview = ({ user }) => {
                   key={stat.label}
                   className="flex items-baseline justify-between gap-3 border-b border-line pb-2.5 last:border-0 last:pb-0"
                 >
-                  <dt className="text-[12.5px] capitalize text-text-secondary">
+                  <dt className="text-[13px] capitalize text-text-secondary">
                     {stat.label}
                   </dt>
                   <dd className="text-[14px] font-semibold capitalize tabular-nums text-text-primary">
@@ -228,7 +227,7 @@ export const ProfileOverview = ({ user }) => {
           </section>
 
           <section className="rounded-[16px] bg-sage px-5 py-5">
-            <h2 className="section-label">Your learning</h2>
+            <h2 className="section-title">Your learning</h2>
             <p className="mt-2 text-[13px] leading-[1.55] text-text-secondary">
               Pick up where you left off and keep your progress moving.
             </p>

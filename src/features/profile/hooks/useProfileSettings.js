@@ -1,9 +1,9 @@
-import { usePreferences } from "@/app/providers/PreferencesProvider";
+import { usePreferences } from "@/app/providers/usePreferences";
 
 /**
- * Thin adapter over the global PreferencesProvider. The provider loads the
- * signed-in account settings once and applies them across the app, so every
- * screen that reads this hook stays in sync.
+ * Thin adapter over the preferences slice for the settings form, which needs
+ * the whole object at once. Screens that read one value should use
+ * `useAppSelector(selectPreference("key"))` directly instead of this hook.
  */
 export const useProfileSettings = () => {
   const {

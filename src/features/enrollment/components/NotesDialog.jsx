@@ -10,7 +10,8 @@ import {
   getLessonNote,
   saveLessonNote,
 } from "@/features/enrollment/api/enrollmentApi";
-import { usePreferences } from "@/app/providers/PreferencesProvider";
+import { useAppSelector } from "@/store/hooks";
+import { selectPreference } from "@/store/slices/preferencesSlice";
 
 const MAX_LENGTH = 5000;
 
@@ -27,10 +28,12 @@ export const NotesDialog = ({
 }) => {
   const lessonId = lesson?._id;
   const queryClient = useQueryClient();
-  const { settings } = usePreferences();
+  // Single-field subscription: writing a note must not re-render for an
+  // unrelated preference change elsewhere in the app.
+  const autosaveEnabled =
+    useAppSelector(selectPreference("notesAutosave")) !== false;
   const [content, setContent] = useState("");
   const lastSavedRef = useRef("");
-  const autosaveEnabled = settings.notesAutosave !== false;
 
   const noteQuery = useQuery({
     queryKey: ["lesson-note", enrollmentId, lessonId],
@@ -114,7 +117,7 @@ export const NotesDialog = ({
             aria-label="Lesson note"
           />
 
-          <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-text-muted">
+          <div className="mt-2 flex items-center justify-between gap-3 text-[11.5px] text-text-muted">
             <span>
               {saveMutation.isError
                 ? saveMutation.error?.response?.data?.message ||
@@ -131,7 +134,7 @@ export const NotesDialog = ({
           </div>
 
           {saveMutation.isSuccess && (
-            <p className="mt-2 text-[11.5px] text-success" role="status">
+            <p className="mt-2 text-[12px] text-success" role="status">
               Note saved.
             </p>
           )}

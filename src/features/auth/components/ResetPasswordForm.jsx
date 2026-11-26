@@ -67,7 +67,7 @@ const ResetPasswordForm = () => {
           />
 
           {errors.otp?.message && (
-            <p className="mt-2 text-[12.5px] text-error" role="alert">
+            <p className="mt-2 text-[13px] text-error" role="alert">
               {errors.otp.message}
             </p>
           )}

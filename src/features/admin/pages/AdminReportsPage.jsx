@@ -35,7 +35,7 @@ export const AdminReportsPage = () => {
     <div className="mx-auto max-w-5xl">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+          <p className="text-[12.5px] font-mediumr text-primary-strong">
             Administration
           </p>
           <h1 className="mt-2 text-[26px] font-bold tracking-[-0.03em]">

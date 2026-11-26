@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, RefreshCw, Search } from "lucide-react";
 
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import CourseThumbnail from "@/components/ui/CourseThumbnail";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
+import Tabs from "@/components/ui/Tabs";
 
 import useCourses from "../hooks/useCourses";
 
@@ -51,26 +51,33 @@ export const CoursesPage = () => {
 
   const isFiltered = level !== "All levels" || search.trim().length > 0;
 
+  const clearFilters = () => {
+    setSearch("");
+    setLevel("All levels");
+  };
+
   return (
     <div>
       <PageHeader
-        eyebrow="Catalog"
-        title="Course tracks"
-        description="Structured tracks with sections, lessons, quizzes and saved progress — built to be finished, not skimmed."
+        title="Course catalog"
+        description="Structured tracks with sections, lessons and quizzes. Your progress is saved lesson by lesson."
         action={
-          <Badge variant="outline" size="md">
-            {courses.length} {courses.length === 1 ? "track" : "tracks"}
-          </Badge>
+          <p className="text-[13px] text-text-muted">
+            <span className="font-semibold tabular-nums text-text-primary">
+              {courses.length}
+            </span>{" "}
+            {courses.length === 1 ? "course" : "courses"} published
+          </p>
         }
       />
 
-      <div className="mt-6 flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
+      <div className="mt-7 flex flex-col gap-3 border-y border-line py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-sm">
           <Search
             size={15}
-            strokeWidth={1.9}
+            strokeWidth={2}
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
           />
           <label className="sr-only" htmlFor="course-search">
             Search courses
@@ -82,39 +89,38 @@ export const CoursesPage = () => {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by title, topic or instructor"
             maxLength={100}
-            className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[13.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+            className="h-9 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-[13.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
-        <div className="flex flex-wrap gap-1 rounded-full bg-white p-1 ring-1 ring-line">
-          {levels.map((item) => {
-            const isActive = level === item;
+        <div className="flex items-center gap-3 overflow-x-auto">
+          <Tabs
+            items={levels.map((item) => ({ value: item, label: item }))}
+            value={level}
+            onChange={setLevel}
+            size="sm"
+            ariaLabel="Filter by level"
+          />
 
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setLevel(item)}
-                aria-pressed={isActive}
-                className={[
-                  "h-8 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors",
-                  isActive
-                    ? "bg-primary text-white"
-                    : "text-text-secondary hover:bg-sage hover:text-primary",
-                ].join(" ")}
-              >
-                {item}
-              </button>
-            );
-          })}
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="shrink-0 text-[13px] font-medium text-primary-strong hover:underline"
+            >
+              Clear
+            </button>
+          )}
         </div>
       </div>
 
       <div className="mt-4">
         {isLoading && (
-          <div className="space-y-2" role="status">
+          <div className="divide-y divide-line border-b border-line" role="status">
             {[0, 1, 2, 3, 4].map((item) => (
-              <Skeleton key={item} className="h-20 rounded-[16px]" />
+              <div key={item} className="py-4">
+                <Skeleton className="h-[72px] rounded-[10px]" />
+              </div>
             ))}
             <span className="sr-only">Loading courses...</span>
           </div>
@@ -131,7 +137,7 @@ export const CoursesPage = () => {
               "Something went wrong while loading the catalog."
             }
             action={
-              <Button variant="secondary" onClick={() => refetch()}>
+              <Button variant="secondary" size="sm" onClick={() => refetch()}>
                 Try again
               </Button>
             }
@@ -140,64 +146,52 @@ export const CoursesPage = () => {
 
         {!isLoading && !isError && (
           <>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="text-[11.5px] text-text-muted">
+            <div className="flex items-center justify-between gap-3 pb-1">
+              <p className="text-[13px] text-text-muted">
                 Showing{" "}
-                <span className="font-medium text-text-secondary">
+                <span className="font-medium text-text-primary">
                   {visibleCourses.length}
                 </span>{" "}
                 of {courses.length}
               </p>
 
-              {isFiltered && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setLevel("All levels");
-                  }}
-                  className="text-[12px] font-medium text-primary hover:underline"
-                >
-                  Clear filters
-                </button>
+              {level !== "All levels" && (
+                <p className="text-[13px] text-text-muted">{level}</p>
               )}
             </div>
 
             {visibleCourses.length === 0 ? (
               <EmptyState
                 icon={Search}
-                title={isFiltered ? "No tracks match those filters" : "No tracks published yet"}
+                title={
+                  isFiltered
+                    ? "No courses match those filters"
+                    : "No courses published yet"
+                }
                 description={
                   isFiltered
                     ? "Try a different level or a shorter search term."
-                    : "New tracks appear here as soon as they are published."
+                    : "New courses appear here as soon as they are published."
                 }
                 action={
                   isFiltered ? (
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setSearch("");
-                        setLevel("All levels");
-                      }}
-                    >
+                    <Button variant="secondary" size="sm" onClick={clearFilters}>
                       Reset filters
                     </Button>
                   ) : (
-                    <Button as={Link} to="/events" variant="secondary">
+                    <Button as={Link} to="/events" variant="secondary" size="sm">
                       Browse events instead
                     </Button>
                   )
                 }
               />
             ) : (
-              <div className="overflow-hidden rounded-[16px] border border-line bg-white">
-                <div className="divide-y divide-line">
-                  {visibleCourses.map((course) => (
+              <ul className="divide-y divide-line border-y border-line">
+                {visibleCourses.map((course) => (
+                  <li key={course._id}>
                     <Link
-                      key={course._id}
                       to={`/courses/${course._id}`}
-                      className="course-row group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-sage/60 sm:px-5"
+                      className="course-row group flex items-center gap-4 py-4 transition-colors hover:bg-sage/40 sm:gap-5 sm:px-2"
                     >
                       <CourseThumbnail
                         imageUrl={course.imageUrl}
@@ -208,56 +202,58 @@ export const CoursesPage = () => {
                             : course.category
                         }
                         className="h-14 w-20 shrink-0 sm:h-16 sm:w-24"
-                        rounded="rounded-xl"
-                      >
-                        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f221a]/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                      </CourseThumbnail>
+                        rounded="rounded-[8px]"
+                      />
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="truncate text-[14px] font-semibold tracking-[-0.01em] text-text-primary">
-                            {course.title}
-                          </h2>
-                          {course.level && (
-                            <Badge variant="sage" size="sm">
-                              {course.level}
-                            </Badge>
-                          )}
-                        </div>
+                        <h2 className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-text-primary group-hover:text-primary-strong">
+                          {course.title}
+                        </h2>
 
-                        <p className="mt-1 line-clamp-1 text-[12.5px] text-text-secondary">
+                        <p className="mt-0.5 line-clamp-1 text-[13px] text-text-secondary">
                           {course.description}
                         </p>
 
-                        <p className="mt-1 truncate text-[11.5px] text-text-muted">
+                        <p className="mt-1 truncate text-[12px] text-text-muted">
                           {[
                             course.createdBy?.fullname,
-                            course.category?.name,
-                            course.duration ? `${course.duration} min` : null,
-                            course.lessonCount ? `${course.lessonCount} lessons` : null,
+                            typeof course.category === "object"
+                              ? course.category?.name
+                              : course.category,
+                            course.level,
                           ]
                             .filter(Boolean)
                             .join(" · ") || "Self-paced"}
                         </p>
                       </div>
 
-                      <div className="hidden shrink-0 items-center gap-6 text-right sm:flex">
-                        <span className="text-[11.5px] text-text-muted">
-                          {course.sectionCount ?? 0} sections
+                      <div className="hidden w-[132px] shrink-0 flex-col items-end gap-0.5 sm:flex">
+                        <span className="text-[13px] tabular-nums text-text-primary">
+                          {course.lessonCount
+                            ? `${course.lessonCount} lessons`
+                            : "Self-paced"}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[12px] font-medium text-primary">
-                          View
-                          <ArrowUpRight
-                            size={12}
-                            className="transition-transform group-hover:-translate-y-0.5"
-                            aria-hidden="true"
-                          />
+                        <span className="text-[12px] tabular-nums text-text-muted">
+                          {[
+                            course.sectionCount
+                              ? `${course.sectionCount} sections`
+                              : null,
+                            course.duration ? `${course.duration} min` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                       </div>
+
+                      <ArrowUpRight
+                        size={15}
+                        className="hidden shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-primary-strong sm:block"
+                        aria-hidden="true"
+                      />
                     </Link>
-                  ))}
-                </div>
-              </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </>
         )}

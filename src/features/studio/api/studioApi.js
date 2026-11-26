@@ -69,6 +69,16 @@ export const createSection = async (courseId, payload) => {
   return response.data;
 };
 
+export const reorderSections = async (courseId, ids) => {
+  const response = await apiClient.patch(`/courses/${courseId}/sections/reorder`, { ids });
+  return response.data;
+};
+
+export const reorderLessons = async (sectionId, ids) => {
+  const response = await apiClient.patch(`/sections/${sectionId}/lessons/reorder`, { ids });
+  return response.data;
+};
+
 export const updateSection = async (sectionId, payload) => {
   const response = await apiClient.patch(`/sections/${sectionId}`, payload);
   return response.data;
@@ -80,7 +90,9 @@ export const deleteSection = async (sectionId) => {
 };
 
 export const getSectionLessons = async (sectionId) => {
-  const response = await apiClient.get(`/sections/${sectionId}/lessons`);
+  const response = await apiClient.get(`/sections/${sectionId}/lessons`, {
+    params: { includeDrafts: true },
+  });
   return response.data;
 };
 
@@ -116,6 +128,8 @@ export default {
   uploadCourseThumbnail,
   getCourseSections,
   createSection,
+  reorderSections,
+  reorderLessons,
   updateSection,
   deleteSection,
   getSectionLessons,

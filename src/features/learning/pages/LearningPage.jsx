@@ -19,7 +19,8 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import Skeleton from "@/components/ui/Skeleton";
 
 import { LessonContent } from "../components/LessonContent";
-import { usePreferences } from "@/app/providers/PreferencesProvider";
+import { useAppSelector } from "@/store/hooks";
+import { selectPreference } from "@/store/slices/preferencesSlice";
 
 import { getCourseById } from "@/features/courses/api/courseApi";
 import { getMyEnrollments } from "@/features/enrollment/api/enrollmentApi";
@@ -40,7 +41,9 @@ const LearningWorkspace = ({ courseId }) => {
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [selectedSection, setSelectedSection] = useState(null);
   const completeLessonMutation = useCompleteLesson();
-  const { settings } = usePreferences();
+  const autoplayNextLesson = useAppSelector(
+    selectPreference("autoplayNextLesson"),
+  );
 
   const {
     data: courseData,
@@ -117,11 +120,13 @@ const LearningWorkspace = ({ courseId }) => {
     ? sectionLessons.findIndex((lesson) => lesson._id === selectedLesson._id)
     : -1;
   const nextLesson = currentLessonIndex >= 0 ? sectionLessons[currentLessonIndex + 1] : null;
+  const previousLesson =
+    currentLessonIndex > 0 ? sectionLessons[currentLessonIndex - 1] : null;
 
   if (courseLoading || enrollmentLoading || sectionsLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="border-b border-[color:var(--color-line)] bg-white/80 px-5 py-5">
+      <div className="min-h-screen bg-canvas">
+        <div className="border-b border-line bg-surface px-5 py-5">
           <div className="mx-auto max-w-[1320px]">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="mt-3 h-6 w-72" />
@@ -129,8 +134,8 @@ const LearningWorkspace = ({ courseId }) => {
         </div>
 
         <div className="mx-auto grid max-w-[1320px] gap-5 px-5 py-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <Skeleton className="h-[520px] rounded-3xl" />
-          <Skeleton className="h-[520px] rounded-3xl" />
+          <Skeleton className="h-[520px] rounded-[14px]" />
+          <Skeleton className="h-[520px] rounded-[14px]" />
         </div>
       </div>
     );
@@ -166,7 +171,7 @@ const LearningWorkspace = ({ courseId }) => {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-5 py-16">
         <Card className="w-full max-w-md text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sage text-primary">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sage text-primary-strong">
             <BookOpen size={22} strokeWidth={1.8} aria-hidden="true" />
           </span>
 
@@ -189,13 +194,13 @@ const LearningWorkspace = ({ courseId }) => {
   const progress = Math.min(Math.max(enrollment.progress || 0, 0), 100);
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-[color:var(--color-line)] bg-white/85 backdrop-blur-xl">
+    <div className="min-h-screen bg-canvas">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-[1320px] items-center gap-4 px-4 py-3.5 sm:px-6">
           <Link
             to="/learning"
             aria-label="Back to my learning"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-line)] text-text-secondary transition-colors hover:bg-sage hover:text-primary"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-line)] text-text-secondary transition-colors hover:bg-sage hover:text-primary-strong"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </Link>
@@ -213,10 +218,8 @@ const LearningWorkspace = ({ courseId }) => {
           />
 
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">
-              Lesson workspace
-            </p>
-            <h1 className="truncate text-[13.5px] font-semibold tracking-[-0.02em] text-text-primary">
+            <p className="text-[12px] text-text-muted">Lesson workspace</p>
+            <h1 className="truncate text-[13.5px] font-semibold tracking-[-0.01em] text-text-primary">
               {course.title}
             </h1>
           </div>
@@ -255,9 +258,7 @@ const LearningWorkspace = ({ courseId }) => {
               />
 
               <div className="border-b border-border-subtle px-5 py-5">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
-                  Course content
-                </p>
+                <p className="text-[12.5px] text-text-muted">Course content</p>
 
                 <h2 className="mt-2 line-clamp-2 text-[15px] font-bold tracking-[-0.025em]">
                   {course.title}
@@ -271,7 +272,7 @@ const LearningWorkspace = ({ courseId }) => {
               <div className="p-3">
                 {!selectedSection ? (
                   sections.length === 0 ? (
-                    <p className="rounded-2xl bg-background p-4 text-[12.5px] leading-6 text-text-muted">
+                    <p className="rounded-2xl bg-background p-4 text-[13px] leading-6 text-text-muted">
                       No sections are available for this course yet.
                     </p>
                   ) : (
@@ -286,7 +287,7 @@ const LearningWorkspace = ({ courseId }) => {
                             }}
                             className="group flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-sage/60"
                           >
-                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-[10.5px] font-semibold text-primary">
+                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-[11px] font-semibold text-primary-strong">
                               {section.order}
                             </span>
 
@@ -296,7 +297,7 @@ const LearningWorkspace = ({ courseId }) => {
                               </span>
 
                               {section.description && (
-                                <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-5 text-text-muted">
+                                <span className="mt-0.5 block line-clamp-2 text-[12px] leading-5 text-text-muted">
                                   {section.description}
                                 </span>
                               )}
@@ -314,14 +315,14 @@ const LearningWorkspace = ({ courseId }) => {
                         setSelectedSection(null);
                         setSelectedLesson(null);
                       }}
-                      className="mb-3 inline-flex items-center gap-1 px-2 text-[11.5px] font-medium text-text-muted transition-colors hover:text-primary"
+                      className="mb-3 inline-flex items-center gap-1 px-2 text-[12px] font-medium text-text-muted transition-colors hover:text-primary-strong"
                     >
                       <ChevronLeft size={12} aria-hidden="true" />
                       All sections
                     </button>
 
                     <div className="px-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
+                      <p className="text-[12px] text-text-muted">
                         Section {selectedSection.order}
                       </p>
                       <h3 className="mt-1 text-[14px] font-semibold tracking-[-0.02em]">
@@ -331,24 +332,24 @@ const LearningWorkspace = ({ courseId }) => {
 
                     <div className="mt-3">
                       {lessonsLoading ? (
-                        <p className="px-2 py-3 text-[12px] text-text-muted" role="status">
+                        <p className="px-2 py-3 text-[12.5px] text-text-muted" role="status">
                           Loading lessons...
                         </p>
                       ) : lessonsError ? (
                         <div className="px-2 py-3">
-                          <p className="text-[12px] text-error">
+                          <p className="text-[12.5px] text-error">
                             Unable to load lessons.
                           </p>
                           <button
                             type="button"
                             onClick={() => refetchLessons()}
-                            className="mt-2 text-[12px] font-semibold text-primary hover:underline"
+                            className="mt-2 text-[12.5px] font-semibold text-primary-strong hover:underline"
                           >
                             Retry
                           </button>
                         </div>
                       ) : (lessonsData?.data || []).length === 0 ? (
-                        <p className="px-2 py-3 text-[12px] text-text-muted">
+                        <p className="px-2 py-3 text-[12.5px] text-text-muted">
                           No lessons available.
                         </p>
                       ) : (
@@ -361,9 +362,9 @@ const LearningWorkspace = ({ courseId }) => {
                                   completeLessonMutation.reset();
                                   setSelectedLesson(lesson);
                                 }}
-                                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[12.5px] text-text-secondary transition-colors hover:bg-sage/60 hover:text-primary"
+                                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] text-text-secondary transition-colors hover:bg-sage/60 hover:text-primary-strong"
                               >
-                                <span className="w-4 shrink-0 text-[10.5px] text-text-muted">
+                                <span className="w-4 shrink-0 text-[11px] text-text-muted">
                                   {index + 1}
                                 </span>
                                 <span className="min-w-0 truncate">{lesson.title}</span>
@@ -385,28 +386,38 @@ const LearningWorkspace = ({ courseId }) => {
                 type="button"
                 onClick={() => setSelectedLesson(null)}
                 aria-label="Open course outline"
-                className="inline-flex items-center gap-2 rounded-full border border-[color:var(--color-line)] bg-white px-3.5 py-2 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-primary/30 hover:text-primary"
+                className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
               >
                 <Layers size={13} aria-hidden="true" />
                 {selectedSection ? `Section ${selectedSection.order}` : "Course sections"}
               </button>
 
               {selectedLesson && (
-                <Badge variant="sage" size="sm">
-                  Lesson {selectedLesson.order}
-                </Badge>
+                <>
+                  <Badge variant="sage" size="sm">
+                    Lesson {selectedLesson.order}
+                  </Badge>
+                  {selectedSection?.title && (
+                    <span className="truncate text-[12.5px] text-text-muted">
+                      {selectedSection.title}
+                    </span>
+                  )}
+                </>
               )}
             </div>
 
             <Card className="min-h-[560px]">
               {!selectedLesson ? (
-                <div className="flex min-h-[520px] items-center justify-center px-6 text-center">
+                <div className="flex min-h-[520px] items-center justify-center px-6">
                   <div className="max-w-sm">
-                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-primary">
-                      <BookOpen size={24} strokeWidth={1.7} aria-hidden="true" />
-                    </span>
+                    <BookOpen
+                      size={22}
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                      className="text-primary-strong"
+                    />
 
-                    <h2 className="mt-5 text-[20px] font-bold tracking-[-0.03em]">
+                    <h2 className="mt-3 text-[18px] font-semibold tracking-[-0.02em]">
                       {selectedSection ? "Choose a lesson" : "Choose a section"}
                     </h2>
 
@@ -438,14 +449,27 @@ const LearningWorkspace = ({ courseId }) => {
                         strokeWidth={1.9}
                         aria-hidden="true"
                       />
-                      <p className="text-[12.5px] leading-6 text-text-muted">
+                      <p className="text-[13px] leading-6 text-text-muted">
                         {isLessonCompleted
                           ? "Progress for this lesson is saved."
                           : "Mark this lesson complete when you finish it."}
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconLeft={ChevronLeft}
+                      disabled={!previousLesson}
+                      onClick={() => {
+                        completeLessonMutation.reset();
+                        setSelectedLesson(previousLesson);
+                      }}
+                    >
+                      Previous
+                    </Button>
+
                     <Button
                       size="sm"
                       variant={isLessonCompleted ? "secondary" : "primary"}
@@ -459,10 +483,24 @@ const LearningWorkspace = ({ courseId }) => {
                         enrollment.status !== "active"
                       }
                       onClick={() =>
-                        completeLessonMutation.mutate({
-                          enrollmentId: enrollment._id,
-                          lessonId: currentLessonId,
-                        })
+                        completeLessonMutation.mutate(
+                          {
+                            enrollmentId: enrollment._id,
+                            lessonId: currentLessonId,
+                          },
+                          {
+                            // The "continue to the next lesson" preference
+                            // decides whether saving progress advances.
+                            onSuccess: () => {
+                              if (
+                                autoplayNextLesson !== false &&
+                                nextLesson
+                              ) {
+                                setSelectedLesson(nextLesson);
+                              }
+                            },
+                          },
+                        )
                       }
                     >
                       {isLessonCompleted
@@ -474,30 +512,29 @@ const LearningWorkspace = ({ courseId }) => {
                             : "Mark lesson complete"}
                     </Button>
 
-                    {nextLesson && settings.autoplayNextLesson !== false && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        iconRight={ArrowRight}
-                        onClick={() => {
-                          completeLessonMutation.reset();
-                          setSelectedLesson(nextLesson);
-                        }}
-                      >
-                        Next
-                      </Button>
-                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconRight={ArrowRight}
+                      disabled={!nextLesson}
+                      onClick={() => {
+                        completeLessonMutation.reset();
+                        setSelectedLesson(nextLesson);
+                      }}
+                    >
+                      Next
+                    </Button>
                     </div>
                   </div>
 
                   {completionMutationIsCurrent && completeLessonMutation.isError && (
-                    <p className="mt-4 text-[12.5px] text-error" role="alert">
+                    <p className="mt-4 text-[13px] text-error" role="alert">
                       Unable to save lesson progress. Please try again.
                     </p>
                   )}
 
                   {completionMutationIsCurrent && completeLessonMutation.isSuccess && (
-                    <p className="mt-4 text-[12.5px] text-success" role="status">
+                    <p className="mt-4 text-[13px] text-success" role="status">
                       Lesson progress saved.
                     </p>
                   )}

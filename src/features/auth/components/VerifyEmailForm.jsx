@@ -46,7 +46,7 @@ const VerifyEmailForm = () => {
       subtitle="We sent a six-digit code. Enter it below to activate your account."
       footer={
         <div className="flex flex-col items-center gap-2 border-t border-border-subtle pt-4">
-          <p className="text-[12.5px] text-text-muted">
+          <p className="text-[13px] text-text-muted">
             Didn't get the code? Check spam, or send another.
           </p>
 
@@ -90,7 +90,7 @@ const VerifyEmailForm = () => {
           />
 
           {errors.otp?.message && (
-            <p className="mt-2 text-[12.5px] text-error" role="alert">
+            <p className="mt-2 text-[13px] text-error" role="alert">
               {errors.otp.message}
             </p>
           )}

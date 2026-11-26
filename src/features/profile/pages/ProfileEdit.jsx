@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Camera, RefreshCw } from "lucide-react";
 
@@ -11,6 +11,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 import Input, { Textarea } from "@/components/ui/Input";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
+import { useAppDispatch } from "@/store/hooks";
+import { userUpdated } from "@/store/slices/authSlice";
 
 import { updateProfile, uploadProfileAvatar } from "../api/profileApi";
 
@@ -21,7 +23,7 @@ const profileFromUser = (user) =>
 
 export const ProfileEdit = () => {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   const { data: user, isLoading } = useCurrentUser();
 
   const [profile, setProfile] = useState(null);
@@ -37,7 +39,7 @@ export const ProfileEdit = () => {
   const updateMutation = useMutation({
     mutationFn: updateProfile,
     onSuccess: (updatedUser) => {
-      queryClient.setQueryData(["current-user"], updatedUser);
+      dispatch(userUpdated(updatedUser));
       setProfile(null);
       navigate("/profile");
     },
@@ -46,7 +48,7 @@ export const ProfileEdit = () => {
   const avatarMutation = useMutation({
     mutationFn: uploadProfileAvatar,
     onSuccess: (updatedUser) => {
-      queryClient.setQueryData(["current-user"], updatedUser);
+      dispatch(userUpdated(updatedUser));
       if (fileInputRef.current) fileInputRef.current.value = "";
     },
   });
@@ -57,7 +59,7 @@ export const ProfileEdit = () => {
     return (
       <div className="mx-auto max-w-3xl space-y-5" role="status">
         <Skeleton className="h-9 w-56" />
-        <Skeleton className="h-96 w-full rounded-3xl" />
+        <Skeleton className="h-96 w-full rounded-[14px]" />
         <span className="sr-only">Loading your profile...</span>
       </div>
     );
@@ -162,7 +164,7 @@ export const ProfileEdit = () => {
                   className="sr-only"
                   onChange={handleAvatarChange}
                 />
-                <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[color:var(--color-line)] bg-white px-4 text-[13px] font-semibold text-text-primary transition-colors hover:border-primary/40 hover:bg-sage/50">
+                <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[color:var(--color-line)] bg-surface px-4 text-[13px] font-semibold text-text-primary transition-colors hover:border-primary/40 hover:bg-sage/50">
                   <Camera size={15} strokeWidth={1.9} aria-hidden="true" />
                   {avatarMutation.isPending ? "Uploading..." : "Change photo"}
                 </span>
@@ -171,7 +173,7 @@ export const ProfileEdit = () => {
           </div>
 
           {(avatarError || avatarMutation.isError) && (
-            <p className="mt-4 text-[12.5px] text-error" role="alert">
+            <p className="mt-4 text-[13px] text-error" role="alert">
               {avatarError ||
                 avatarMutation.error?.response?.data?.message ||
                 "Your profile photo could not be uploaded."}
@@ -179,7 +181,7 @@ export const ProfileEdit = () => {
           )}
 
           {avatarMutation.isSuccess && (
-            <p className="mt-4 text-[12.5px] text-success" role="status">
+            <p className="mt-4 text-[13px] text-success" role="status">
               Profile photo updated.
             </p>
           )}
@@ -243,7 +245,7 @@ export const ProfileEdit = () => {
           </div>
 
           {updateMutation.isError && (
-            <p className="mt-4 text-[12.5px] text-error" role="alert">
+            <p className="mt-4 text-[13px] text-error" role="alert">
               {updateMutation.error?.response?.data?.message ||
                 "Your profile could not be saved."}
             </p>
@@ -264,7 +266,7 @@ export const ProfileEdit = () => {
           </Button>
 
           {hasUnsavedChanges && (
-            <span className="text-[12.5px] text-text-muted">Unsaved changes</span>
+            <span className="text-[13px] text-text-muted">Unsaved changes</span>
           )}
         </div>
       </form>

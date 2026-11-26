@@ -5,11 +5,11 @@ export const QuizAttemptDetails = ({ attempt, onClose }) => {
   if (!attempt) return null;
 
   return (
-    <div className="mt-6 rounded-2xl border border-[color:var(--color-line)] bg-white p-6">
+    <div className="mt-6 rounded-2xl border border-[color:var(--color-line)] bg-surface p-6">
       {/* Header */}
       <div className="flex items-start justify-between gap-4 border-b border-[color:var(--color-line)] pb-5">
         <div>
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+          <p className="text-[12.5px] font-medium text-primary-strong">
             Attempt Details
           </p>
 

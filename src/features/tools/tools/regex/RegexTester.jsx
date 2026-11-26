@@ -110,7 +110,7 @@ export const RegexTester = () => {
         >
             <div className="space-y-6">
 {/* Pattern + Flags */}
-                <div className="mb-6 rounded-2xl border border-[color:var(--color-line)] bg-white p-5">
+                <div className="mb-6 rounded-2xl border border-[color:var(--color-line)] bg-surface p-5">
                     <div className="grid gap-5 md:grid-cols-[1fr_180px]">
                         <Input
                             id="regex-pattern"
@@ -211,7 +211,7 @@ export const RegexTester = () => {
 
 {/* Results */}
                 <div className="grid gap-6 lg:grid-cols-2">
-                    <div className="rounded-2xl border border-[color:var(--color-line)] bg-white p-5">
+                    <div className="rounded-2xl border border-[color:var(--color-line)] bg-surface p-5">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="font-semibold">Match Results</h2>
 
@@ -256,14 +256,14 @@ export const RegexTester = () => {
                     </div>
 
                     {/* Regex Info */}
-                    <div className="rounded-2xl border border-[color:var(--color-line)] bg-white p-5">
+                    <div className="rounded-2xl border border-[color:var(--color-line)] bg-surface p-5">
                         <h2 className="mb-4 font-semibold">
                             Regex Information
                         </h2>
 
                         <div className="space-y-4 text-sm">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+                                <p className="text-[12.5px] font-medium text-text-muted">
                                     Pattern
                                 </p>
 
@@ -273,7 +273,7 @@ export const RegexTester = () => {
                             </div>
 
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+                                <p className="text-[12.5px] font-medium text-text-muted">
                                     Flags
                                 </p>
 
@@ -283,7 +283,7 @@ export const RegexTester = () => {
                             </div>
 
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+                                <p className="text-[12.5px] font-medium text-text-muted">
                                     Status
                                 </p>
 

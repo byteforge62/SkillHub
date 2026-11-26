@@ -1,9 +1,9 @@
 import { cn } from "@/lib/cn";
 
 const sizes = {
-  xs: "h-6 w-6 text-[9px]",
-  sm: "h-7 w-7 text-[10px]",
-  md: "h-9 w-9 text-[12px]",
+  xs: "h-6 w-6 text-[10px]",
+  sm: "h-7 w-7 text-[10.5px]",
+  md: "h-9 w-9 text-[12.5px]",
   lg: "h-14 w-14 text-lg",
   xl: "h-20 w-20 text-2xl",
 };
@@ -46,7 +46,7 @@ export const Avatar = ({
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-sage font-semibold text-primary",
+        "flex shrink-0 items-center justify-center rounded-full bg-sage font-semibold text-primary-strong",
         sizeClass,
         ring && "ring-2 ring-white",
         className,
@@ -72,7 +72,7 @@ export const AvatarStack = ({
   const visible = members.slice(0, max);
   const overflow = Math.max(members.length - visible.length, 0);
   const sizeClass = sizes[size] ?? sizes.sm;
-  const counterSize = size === "xs" ? "h-6 min-w-6 text-[9px]" : "h-7 min-w-7 text-[10px]";
+  const counterSize = size === "xs" ? "h-6 min-w-6 text-[10px]" : "h-7 min-w-7 text-[10.5px]";
 
   if (visible.length === 0 && overflow === 0) return null;
 
@@ -98,7 +98,7 @@ export const AvatarStack = ({
         {overflow > 0 && (
           <span
             className={cn(
-              "-ml-2 flex items-center justify-center rounded-full border-2 border-white bg-sage px-1.5 font-semibold text-primary",
+              "-ml-2 flex items-center justify-center rounded-full border-2 border-white bg-sage px-1.5 font-semibold text-primary-strong",
               counterSize,
             )}
           >
@@ -108,7 +108,7 @@ export const AvatarStack = ({
       </div>
 
       {label && (
-        <span className="truncate text-[11.5px] text-text-muted">{label}</span>
+        <span className="truncate text-[12px] text-text-muted">{label}</span>
       )}
     </div>
   );

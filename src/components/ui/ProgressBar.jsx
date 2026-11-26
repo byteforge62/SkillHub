@@ -27,12 +27,12 @@ export const ProgressBar = ({
       {(label || showValue) && (
         <div className="mb-2 flex items-baseline justify-between gap-3">
           {label && (
-            <span className="text-[12.5px] font-medium text-text-secondary">
+            <span className="text-[13px] font-medium text-text-secondary">
               {label}
             </span>
           )}
           {showValue && (
-            <span className="text-[12.5px] font-semibold tabular-nums text-text-primary">
+            <span className="text-[13px] font-semibold tabular-nums text-text-primary">
               {clamped}%
             </span>
           )}

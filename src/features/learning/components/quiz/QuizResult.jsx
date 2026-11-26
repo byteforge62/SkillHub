@@ -24,7 +24,7 @@ export const QuizResult = ({
         <div className="space-y-6">
             {/* Result Header */}
             <div className="border-b border-[color:var(--color-line)] pb-5">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                <p className="text-[12.5px] font-medium text-primary-strong">
                     Quiz Completed
                 </p>
 
@@ -40,7 +40,7 @@ export const QuizResult = ({
             {/* Result Summary */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-[color:var(--color-line)] bg-sage p-5 text-center">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+                    <p className="text-[12.5px] font-medium text-text-muted">
                         Score
                     </p>
 
@@ -50,7 +50,7 @@ export const QuizResult = ({
                 </div>
 
                 <div className="rounded-2xl border border-[color:var(--color-line)] bg-sage p-5 text-center">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+                    <p className="text-[12.5px] font-medium text-text-muted">
                         Percentage
                     </p>
 
@@ -60,7 +60,7 @@ export const QuizResult = ({
                 </div>
 
                 <div className="rounded-2xl border border-[color:var(--color-line)] bg-sage p-5 text-center">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+                    <p className="text-[12.5px] font-medium text-text-muted">
                         Result
                     </p>
 
@@ -105,7 +105,7 @@ export const QuizResult = ({
             {selectedAttemptId ? (
                 <div className="mt-6">
                     {savedAttemptLoading && (
-                        <div className="rounded-2xl border border-[color:var(--color-line)] bg-white p-6">
+                        <div className="rounded-2xl border border-[color:var(--color-line)] bg-surface p-6">
                             <p className="text-sm text-text-muted">
                                 Loading attempt details...
                             </p>

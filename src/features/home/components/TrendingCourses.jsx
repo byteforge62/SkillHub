@@ -18,7 +18,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { fadeUp, stagger } from "@/lib/motion";
 
 const RowSkeleton = () => (
-  <div className="flex items-center gap-4 rounded-3xl border border-[color:var(--color-line)] bg-white p-4">
+  <div className="flex items-center gap-4 rounded-[14px] border border-[color:var(--color-line)] bg-surface p-4">
     <Skeleton className="h-16 w-24 shrink-0 rounded-2xl" />
     <div className="flex-1 space-y-2">
       <Skeleton className="h-3 w-20" />
@@ -100,7 +100,7 @@ export const TrendingCourses = ({
                 <motion.li key={course._id} variants={fadeUp}>
                   <Link
                     to={`/courses/${course._id}`}
-                    className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border border-[color:var(--color-line)] bg-white p-3.5 shadow-[var(--shadow-xs)] transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-[var(--shadow-card)] sm:gap-5 sm:p-4"
+                    className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] border border-[color:var(--color-line)] bg-surface p-3.5 shadow-[var(--shadow-xs)] transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-[var(--shadow-card)] sm:gap-5 sm:p-4"
                   >
                     <div className="h-16 w-24 shrink-0 overflow-hidden rounded-2xl bg-sage sm:h-[72px] sm:w-32">
                       {course.imageUrl ? (
@@ -111,7 +111,7 @@ export const TrendingCourses = ({
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                       ) : (
-                        <span className="flex h-full items-center justify-center text-primary">
+                        <span className="flex h-full items-center justify-center text-primary-strong">
                           <BookOpen size={20} strokeWidth={1.6} aria-hidden="true" />
                         </span>
                       )}
@@ -120,7 +120,7 @@ export const TrendingCourses = ({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         {categoryName && (
-                          <span className="text-[11.5px] font-medium text-primary">
+                          <span className="text-[12px] font-medium text-primary-strong">
                             {categoryName}
                           </span>
                         )}
@@ -135,7 +135,7 @@ export const TrendingCourses = ({
                         {course.title}
                       </h3>
 
-                      <p className="mt-0.5 hidden truncate text-[12.5px] text-text-muted sm:block">
+                      <p className="mt-0.5 hidden truncate text-[13px] text-text-muted sm:block">
                         {course.description}
                       </p>
                     </div>
@@ -143,7 +143,7 @@ export const TrendingCourses = ({
                     <div className="flex items-center gap-4 pr-1.5">
                       <div className="hidden text-right sm:block">
                         {course.duration != null && (
-                          <p className="inline-flex items-center gap-1 text-[12px] text-text-secondary">
+                          <p className="inline-flex items-center gap-1 text-[12.5px] text-text-secondary">
                             <Clock3 size={12} aria-hidden="true" />
                             {course.duration} min
                           </p>
@@ -153,7 +153,7 @@ export const TrendingCourses = ({
                         </p>
                       </div>
 
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-line)] text-text-muted transition-colors group-hover:border-primary/30 group-hover:bg-sage group-hover:text-primary">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-line)] text-text-muted transition-colors group-hover:border-primary/30 group-hover:bg-sage group-hover:text-primary-strong">
                         <ArrowUpRight size={15} aria-hidden="true" />
                       </span>
                     </div>
@@ -192,7 +192,7 @@ const catalogSteps = [
 export const CatalogInvite = ({ toolCount }) => (
   <Section tone="transparent" className="py-20 lg:py-24">
     <div className="container-wide">
-      <div className="grid gap-10 rounded-[36px] border border-[color:var(--color-line)] bg-white p-7 shadow-[var(--shadow-card)] sm:p-10 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-16 lg:p-12">
+      <div className="grid gap-10 rounded-[36px] border border-[color:var(--color-line)] bg-surface p-7 shadow-[var(--shadow-card)] sm:p-10 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-16 lg:p-12">
         <div>
           <Badge variant="soft">Inside the catalog</Badge>
 
@@ -219,20 +219,20 @@ export const CatalogInvite = ({ toolCount }) => (
           {catalogSteps.map((step, index) => (
             <li
               key={step.title}
-              className="flex gap-3.5 rounded-3xl bg-sage/60 p-4 sm:p-5"
+              className="flex gap-3.5 rounded-[14px] bg-sage/60 p-4 sm:p-5"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-white text-primary">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-surface text-primary-strong">
                 <step.icon size={16} strokeWidth={1.8} aria-hidden="true" />
               </span>
 
               <div>
-                <p className="text-[10.5px] font-medium text-primary">
+                <p className="text-[11px] font-medium text-primary-strong">
                   Step {index + 1}
                 </p>
                 <h3 className="mt-0.5 text-[14px] font-semibold tracking-[-0.02em] text-text-primary">
                   {step.title}
                 </h3>
-                <p className="mt-1 text-[12.5px] leading-6 text-text-secondary">
+                <p className="mt-1 text-[13px] leading-6 text-text-secondary">
                   {step.description}
                 </p>
               </div>

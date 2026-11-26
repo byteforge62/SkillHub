@@ -67,7 +67,6 @@ export const EventsPage = () => {
   return (
     <div>
       <PageHeader
-        eyebrow="Cohort"
         title="Events & workshops"
         description="Sessions hosted by the SkillHub community — a time, a place and a subject, published by the person running it."
         action={
@@ -98,7 +97,7 @@ export const EventsPage = () => {
           <input
             id="event-search"
             type="search"
-            className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[13.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+            className="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-[13.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             placeholder="Search workshops and sessions"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
@@ -168,17 +167,17 @@ export const EventsPage = () => {
         {!isLoading && !isError && events.length > 0 && (
           <>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="section-label">
+              <h2 className="section-title">
                 {searchTerm ? `Results for "${searchTerm}"` : "Upcoming"}
               </h2>
               {meta?.total !== undefined && (
-                <span className="text-[11.5px] text-text-muted">
+                <span className="text-[12px] text-text-muted">
                   {meta.total} {meta.total === 1 ? "event" : "events"}
                 </span>
               )}
             </div>
 
-            <div className="overflow-hidden rounded-[16px] border border-line bg-white">
+            <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
               <div className="divide-y divide-line">
                 {events.map((event) => {
                   const date = dateParts(event.date);
@@ -192,14 +191,14 @@ export const EventsPage = () => {
                       key={event._id}
                       className="flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-sage/60 sm:flex-row sm:items-center"
                     >
-                      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[12px] bg-sage text-primary">
+                      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[12px] bg-sage text-primary-strong">
                         <span className="text-[9.5px] font-medium leading-none">
                           {date.weekday}
                         </span>
                         <span className="mt-1 text-[16px] font-semibold leading-none tracking-[-0.02em]">
                           {date.day}
                         </span>
-                        <span className="mt-0.5 text-[9px] leading-none text-text-muted">
+                        <span className="mt-0.5 text-[10px] leading-none text-text-muted">
                           {date.month}
                         </span>
                       </span>
@@ -207,16 +206,16 @@ export const EventsPage = () => {
                       <div className="min-w-0 flex-1">
                         <Link
                           to={`/events/${event._id}`}
-                          className="truncate text-[14px] font-semibold tracking-[-0.01em] text-text-primary hover:text-primary"
+                          className="truncate text-[14px] font-semibold tracking-[-0.01em] text-text-primary hover:text-primary-strong"
                         >
                           {event.title}
                         </Link>
 
-                        <p className="mt-1 line-clamp-1 text-[12.5px] text-text-secondary">
+                        <p className="mt-1 line-clamp-1 text-[13px] text-text-secondary">
                           {event.description}
                         </p>
 
-                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-text-muted">
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-text-muted">
                           <span className="inline-flex items-center gap-1">
                             <CalendarDays size={11} aria-hidden="true" />
                             {date.time}
@@ -234,7 +233,7 @@ export const EventsPage = () => {
 
                       <div className="flex shrink-0 items-center gap-3">
                         {event.attendeeCount > 0 && (
-                          <span className="text-[11.5px] text-text-muted">
+                          <span className="text-[12px] text-text-muted">
                             {event.attendeeCount} going
                           </span>
                         )}
@@ -244,7 +243,7 @@ export const EventsPage = () => {
                           onClick={() => rsvpMutation.mutate(event._id)}
                           disabled={rsvpMutation.isPending}
                           className={[
-                            "rounded-full px-3 py-1.5 text-[11.5px] font-medium transition-colors disabled:opacity-60",
+                            "rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-60",
                             isGoing
                               ? "bg-success-soft text-success"
                               : "bg-primary text-white hover:bg-primary-hover",
@@ -260,7 +259,7 @@ export const EventsPage = () => {
             </div>
 
             {rsvpMutation.isError && (
-              <p className="mt-3 text-[11.5px] text-error" role="alert">
+              <p className="mt-3 text-[12px] text-error" role="alert">
                 {rsvpMutation.error?.response?.data?.message ||
                   "Could not update your RSVP. Sign in and try again."}
               </p>

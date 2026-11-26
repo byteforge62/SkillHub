@@ -1,36 +1,44 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { logoutRequest } from "../api/authApi";
-import { clearAccessToken } from "../utils/tokenManager";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { logoutUser, selectAuthPending } from "@/store/slices/authSlice";
+import { preferencesCleared } from "@/store/slices/preferencesSlice";
 
 const useLogout = () => {
-    const queryClient = useQueryClient();
-    const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const isPending = useAppSelector(selectAuthPending);
 
-    return useMutation({
-        mutationFn: logoutRequest,
+  const finish = useCallback(
+    (message, tone) => {
+      // Everything cached is account-scoped. Clearing it here stops the next
+      // account in this tab from seeing the previous one's courses or drafts.
+      queryClient.clear();
+      dispatch(preferencesCleared());
 
-        onSuccess: (response) => {
-            clearAccessToken();
-            queryClient.removeQueries({
-                queryKey:["current-user"],
-            });
+      if (tone === "error") {
+        toast.error(message || "Logout failed. Please try again.");
+      } else {
+        toast.success(message || "Logged out successfully.");
+      }
 
-            toast.success(response.message || "Logged out successfully.");
-            navigate("/login",{replace: true});
-        },
+      navigate("/login", { replace: true });
+    },
+    [dispatch, navigate, queryClient],
+  );
 
-        onError: (error) => {
-            clearAccessToken();
-            queryClient.removeQueries({
-                queryKey:["current-user"],
-            });
-            toast.error(error.response?.data?.message || "Logout failed.Please try again.");
-            navigate("/login", {replace: true});
-        }
-    })
-}
+  const mutate = useCallback(() => {
+    dispatch(logoutUser())
+      .unwrap()
+      .then((message) => finish(message, "success"))
+      .catch((message) => finish(message, "error"));
+  }, [dispatch, finish]);
+
+  return { mutate, isPending };
+};
 
 export default useLogout;

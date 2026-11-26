@@ -22,7 +22,7 @@ export const SkeletonText = ({ lines = 3, className }) => (
 export const SkeletonCard = ({ className }) => (
   <div
     className={cn(
-      "rounded-3xl border border-[color:var(--color-line)] bg-white p-6",
+      "rounded-[14px] border border-[color:var(--color-line)] bg-surface p-6",
       className,
     )}
   >

@@ -33,11 +33,11 @@ export const ForgotPasswordForm = () => {
       title="Reset your password"
       subtitle="Enter the email on your account. We'll send a six-digit code to confirm it's you."
       footer={
-        <p className="text-center text-[12.5px] text-text-secondary">
+        <p className="text-center text-[13px] text-text-secondary">
           Remembered it?{" "}
           <Link
             to="/login"
-            className="font-semibold text-primary transition-colors hover:text-primary-hover"
+            className="font-semibold text-primary-strong transition-colors hover:text-primary-hover"
           >
             Back to sign in
           </Link>

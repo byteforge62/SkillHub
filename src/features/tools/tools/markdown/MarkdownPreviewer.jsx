@@ -142,7 +142,7 @@ export const MarkdownPreviewer = () => {
                             <span className="code-field-label">Preview</span>
                         </div>
 
-                        <div className="min-h-[600px] rounded-2xl border border-[color:var(--color-line)] bg-white p-6">
+                        <div className="min-h-[600px] rounded-2xl border border-[color:var(--color-line)] bg-surface p-6">
                             {markdown ? (
                                 <div className="prose max-w-none prose-headings:font-bold prose-pre:overflow-x-auto prose-pre:rounded-2xl prose-code:break-words">
                                     <ReactMarkdown

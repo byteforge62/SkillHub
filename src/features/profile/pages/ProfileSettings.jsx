@@ -19,6 +19,7 @@ import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
+import Tabs from "@/components/ui/Tabs";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import { cn } from "@/lib/cn";
 
@@ -33,7 +34,7 @@ const TABS = [
 ];
 
 const selectClass =
-  "h-10 rounded-[12px] border border-line bg-white px-3 text-[13px] font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
+  "h-9 rounded-[8px] border border-line bg-surface px-2.5 text-[13px] font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 const SettingRow = ({ title, description, control }) => (
   <div className="flex flex-col gap-3 border-b border-border-subtle py-5 first:pt-0 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
@@ -65,7 +66,7 @@ const Toggle = ({ checked, onChange, label, disabled }) => (
   >
     <span
       className={cn(
-        "ml-1 inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200",
+        "ml-1 inline-block h-5 w-5 rounded-full bg-surface shadow-sm transition-transform duration-200",
         checked ? "translate-x-5" : "translate-x-0",
       )}
       aria-hidden="true"
@@ -75,7 +76,7 @@ const Toggle = ({ checked, onChange, label, disabled }) => (
 
 const Segmented = ({ options, value, onChange, label, disabled }) => (
   <div
-    className="inline-flex flex-wrap rounded-full border border-[color:var(--color-line)] bg-background p-1"
+    className="inline-flex flex-wrap rounded-[8px] border border-line bg-canvas p-0.5"
     role="group"
     aria-label={label}
   >
@@ -90,8 +91,10 @@ const Segmented = ({ options, value, onChange, label, disabled }) => (
           disabled={disabled}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-8 rounded-full px-3.5 text-[12.5px] font-medium transition-colors",
-            active ? "bg-primary text-white" : "text-text-secondary hover:text-primary",
+            "h-8 rounded-[6px] px-3 text-[13px] font-medium transition-colors",
+            active
+              ? "bg-surface text-text-primary shadow-[var(--shadow-xs)]"
+              : "text-text-secondary hover:text-text-primary",
             disabled && "cursor-not-allowed opacity-60",
           )}
         >
@@ -103,16 +106,19 @@ const Segmented = ({ options, value, onChange, label, disabled }) => (
 );
 
 const GroupHeading = ({ icon: Icon, title, description }) => (
-  <div className="flex items-start gap-2.5">
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-sage text-primary">
-      <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
-    </span>
-    <div>
-      <h2 className="text-[16px] font-semibold tracking-[-0.02em]">{title}</h2>
-      {description && (
-        <p className="mt-0.5 text-[12px] leading-5 text-text-muted">{description}</p>
-      )}
-    </div>
+  <div>
+    <h2 className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-text-primary">
+      <Icon
+        size={15}
+        strokeWidth={1.9}
+        aria-hidden="true"
+        className="text-primary-strong"
+      />
+      {title}
+    </h2>
+    {description && (
+      <p className="mt-1 text-[13px] leading-5 text-text-muted">{description}</p>
+    )}
   </div>
 );
 
@@ -140,7 +146,7 @@ export const ProfileSettings = () => {
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-3 w-96" />
         <Skeleton className="h-12 w-full rounded-full" />
-        <Skeleton className="h-72 w-full rounded-3xl" />
+        <Skeleton className="h-72 w-full rounded-[14px]" />
         <span className="sr-only">Loading settings...</span>
       </div>
     );
@@ -173,7 +179,7 @@ export const ProfileSettings = () => {
         action={
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 text-[11.5px]",
+              "inline-flex items-center gap-1.5 text-[12px]",
               isUpdating ? "text-text-muted" : "text-success",
             )}
             role="status"
@@ -184,29 +190,13 @@ export const ProfileSettings = () => {
         }
       />
 
-      <div className="mt-6 flex flex-wrap gap-1 rounded-full border border-line bg-white p-1">
-        {TABS.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.value;
-
-          return (
-            <button
-              key={item.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setTab(item.value)}
-              className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium transition-colors",
-                active
-                  ? "bg-primary text-white"
-                  : "text-text-secondary hover:bg-sage hover:text-primary",
-              )}
-            >
-              <Icon size={13} strokeWidth={1.9} aria-hidden="true" />
-              {item.label}
-            </button>
-          );
-        })}
+      <div className="mt-6 overflow-x-auto">
+        <Tabs
+          items={TABS}
+          value={tab}
+          onChange={setTab}
+          ariaLabel="Settings sections"
+        />
       </div>
 
       <div className="mt-5 space-y-5">
@@ -343,7 +333,7 @@ export const ProfileSettings = () => {
                       }
                       className={cn(selectClass, "w-24 tabular-nums")}
                     />
-                    <span className="text-[12px] text-text-muted">min</span>
+                    <span className="text-[12.5px] text-text-muted">min</span>
                   </div>
                 }
               />
@@ -615,19 +605,6 @@ export const ProfileSettings = () => {
               />
 
               <SettingRow
-                title="Appear on the leaderboard"
-                description="Include your points in community rankings."
-                control={
-                  <Toggle
-                    label="Appear on the leaderboard"
-                    checked={settings.showInLeaderboard !== false}
-                    disabled={isUpdating}
-                    onChange={bump("showInLeaderboard")}
-                  />
-                }
-              />
-
-              <SettingRow
                 title="Allow community messages"
                 description="Let other learners start a direct message with you."
                 control={
@@ -691,12 +668,12 @@ export const ProfileSettings = () => {
               <div className="flex items-start gap-3">
                 <Sparkles
                   size={18}
-                  className="mt-0.5 shrink-0 text-primary"
+                  className="mt-0.5 shrink-0 text-primary-strong"
                   strokeWidth={1.8}
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-primary">
+                  <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-primary-strong">
                     Reset preferences
                   </h2>
                   <p className="mt-1.5 text-[13.5px] leading-6 text-text-secondary">
@@ -742,7 +719,7 @@ export const ProfileSettings = () => {
         )}
 
         {updateError && (
-          <p className="text-[12.5px] text-error" role="alert">
+          <p className="text-[13px] text-error" role="alert">
             Some preferences could not be saved. Please try again.
           </p>
         )}

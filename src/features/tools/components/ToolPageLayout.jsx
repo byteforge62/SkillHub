@@ -17,7 +17,7 @@ export const ToolPageLayout = ({
       <div className="container-wide relative py-10 sm:py-14">
         <Link
           to="/tools"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-muted transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-muted transition-colors hover:text-primary-strong"
         >
           <ArrowLeft size={14} aria-hidden="true" />
           All tools
@@ -40,7 +40,7 @@ export const ToolPageLayout = ({
 
         {usefulFor.length > 0 && (
           <div className="mt-5">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+            <p className="text-[12.5px] font-medium text-text-muted">
               Useful for
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">

@@ -1,26 +1,28 @@
 import { cn } from "@/lib/cn";
 
 const variantStyles = {
-  sage: "bg-sage text-primary",
-  forest: "bg-primary text-white",
-  outline: "border border-line bg-white text-text-secondary",
-  glass: "glass-surface text-primary",
-  soft: "bg-sage-soft text-primary",
+  sage: "bg-sage text-primary-strong",
+  forest: "bg-primary text-on-primary",
+  outline: "border border-line bg-surface text-text-secondary",
+  glass: "border border-line bg-surface/80 text-text-secondary",
+  soft: "bg-sage-100 text-primary-strong",
   warning: "bg-warning-soft text-warning",
   success: "bg-success-soft text-success",
   danger: "bg-error-soft text-error",
-  neutral: "bg-white text-text-secondary border border-border",
+  neutral: "border border-line bg-surface text-text-muted",
   live: "bg-success-soft text-success",
+  rating: "border border-line bg-surface text-text-primary",
 };
 
 const sizeStyles = {
-  sm: "gap-1.5 px-2 py-0.5 text-[11px]",
-  md: "gap-1.5 px-2.5 py-0.5 text-[11.5px]",
-  lg: "gap-2 px-3 py-1 text-[12px]",
+  sm: "gap-1 px-1.5 py-0.5 text-[11.5px]",
+  md: "gap-1.5 px-2 py-0.5 text-[12px]",
+  lg: "gap-1.5 px-2.5 py-1 text-[12.5px]",
 };
 
 /**
- * Status pill — always rounded-full, 11.5px medium (design.md §4.03).
+ * Metadata tag. Deliberately a soft-cornered label rather than a pill — pills
+ * are reserved for avatars and status dots so tags stay subordinate to titles.
  */
 export const Badge = ({
   children,
@@ -33,7 +35,7 @@ export const Badge = ({
 }) => (
   <span
     className={cn(
-      "inline-flex items-center rounded-full border border-transparent font-medium leading-[1.4]",
+      "inline-flex items-center rounded-[6px] font-medium leading-[1.45]",
       variantStyles[variant] ?? variantStyles.sage,
       sizeStyles[size] ?? sizeStyles.md,
       className,

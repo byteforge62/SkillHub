@@ -1,18 +1,11 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  MapPin,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, RefreshCw } from "lucide-react";
 
+import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Section, { SectionHeading } from "@/components/ui/Section";
 import Skeleton from "@/components/ui/Skeleton";
-import { fadeUp, stagger } from "@/lib/motion";
 import { formatEventDate } from "@/features/events/utils/eventDate";
 
 const dateParts = (value) => {
@@ -25,7 +18,9 @@ const dateParts = (value) => {
   return {
     day: new Intl.DateTimeFormat(undefined, { day: "2-digit" }).format(date),
     month: new Intl.DateTimeFormat(undefined, { month: "short" }).format(date),
-    weekday: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date),
+    weekday: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(
+      date,
+    ),
     time: new Intl.DateTimeFormat(undefined, {
       hour: "numeric",
       minute: "2-digit",
@@ -33,38 +28,47 @@ const dateParts = (value) => {
   };
 };
 
-const EventSkeleton = () => (
-  <div className="flex gap-4 rounded-3xl border border-[color:var(--color-line)] bg-white p-4">
-    <Skeleton className="h-16 w-14 shrink-0 rounded-2xl" />
-    <div className="flex-1 space-y-2">
-      <Skeleton className="h-3 w-24" />
-      <Skeleton className="h-4 w-2/3" />
-      <Skeleton className="h-3 w-1/3" />
-    </div>
-  </div>
-);
+const seatsLabel = (event) => {
+  if (event.seatsLeft === null || event.seatsLeft === undefined) {
+    return "Open to all";
+  }
+
+  if (event.seatsLeft <= 0) return "Full";
+
+  return `${event.seatsLeft} seats left`;
+};
 
 export const EventsPreview = ({
   events = [],
   isLoading,
   isError,
   refetch,
+  onRsvp,
+  rsvpPendingId,
 }) => (
-  <Section id="events" tone="transparent" className="py-20 lg:py-24">
+  <Section id="events" tone="transparent" className="pb-16 pt-2 lg:pb-20">
     <div className="container-wide">
       <SectionHeading
-        title="Workshops worth putting in the calendar"
-        description="Scheduled sessions with a host, a time and a subject. Events come from the same platform the courses live in."
+        label="Workshops"
+        title="Workshops with a host and a time"
+        description="Live sessions scheduled by instructors and community members. RSVP from here; the event stays in your calendar."
         action={
-          <Button as={Link} to="/events" variant="ghost" iconRight={ArrowRight}>
+          <Button as={Link} to="/events" variant="secondary" iconRight={ArrowRight}>
             All events
           </Button>
         }
       />
 
-      <div className="mt-10 space-y-2.5">
-        {isLoading &&
-          [0, 1, 2].map((item) => <EventSkeleton key={item} />)}
+      <div className="mt-8">
+        {isLoading && (
+          <div className="border-t border-line">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="border-b border-line py-4">
+                <Skeleton className="h-14 rounded-[8px]" />
+              </div>
+            ))}
+          </div>
+        )}
 
         {isError && (
           <EmptyState
@@ -73,7 +77,7 @@ export const EventsPreview = ({
             title="Events couldn't be loaded"
             description="The events endpoint did not respond. Try again in a moment."
             action={
-              <Button variant="secondary" onClick={() => refetch()}>
+              <Button variant="secondary" size="sm" onClick={() => refetch()}>
                 Try again
               </Button>
             }
@@ -84,9 +88,9 @@ export const EventsPreview = ({
           <EmptyState
             icon={CalendarDays}
             title="No workshops scheduled"
-            description="Published events appear here as soon as a host schedules them."
+            description="Published events appear here as soon as a host schedules one."
             action={
-              <Button as={Link} to="/events/manage" variant="secondary">
+              <Button as={Link} to="/events/manage" variant="secondary" size="sm">
                 Host an event
               </Button>
             }
@@ -94,67 +98,84 @@ export const EventsPreview = ({
         )}
 
         {!isLoading && !isError && events.length > 0 && (
-          <motion.ul
-            variants={stagger(0.02, 0.07)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            className="space-y-2.5"
-          >
+          <ul className="border-t border-line">
             {events.map((event) => {
               const date = dateParts(event.date);
+              const isGoing = Boolean(event.isRegistered);
+              const pending = rsvpPendingId === event._id;
+              const full = event.seatsLeft !== null && event.seatsLeft <= 0;
 
               return (
-                <motion.li key={event._id} variants={fadeUp}>
-                  <Link
-                    to={`/events/${event._id}`}
-                    className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border border-[color:var(--color-line)] bg-white p-4 transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-[var(--shadow-card)] sm:gap-6 sm:p-5"
-                  >
-                    <div className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-sage text-primary">
-                      <span className="text-[10px] font-medium uppercase tracking-wide">
-                        {date.month}
-                      </span>
-                      <span className="text-[20px] font-bold leading-none tracking-[-0.03em]">
+                <li key={event._id} className="border-b border-line">
+                  <div className="grid grid-cols-[60px_minmax(0,1fr)] items-start gap-4 py-4 transition-colors hover:bg-sage/40 sm:grid-cols-[60px_minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-2">
+                    <Link
+                      to={`/events/${event._id}`}
+                      className="block border-r border-line pr-4 text-left text-text-primary"
+                      aria-label={`${event.title} details`}
+                    >
+                      <span className="block font-display text-[22px] font-bold leading-none tabular-nums tracking-[-0.03em]">
                         {date.day}
                       </span>
-                    </div>
+                      <span className="mt-1 block text-[11.5px] text-text-muted">
+                        {date.month}
+                      </span>
+                    </Link>
 
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-text-muted">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock3 size={11} aria-hidden="true" />
-                          {date.weekday}, {date.time}
-                        </span>
-
-                        {event.location && (
-                          <span className="inline-flex min-w-0 items-center gap-1">
-                            <MapPin size={11} aria-hidden="true" />
-                            <span className="truncate">{event.location}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="mt-1 truncate text-[15.5px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[16.5px]">
+                    <Link to={`/events/${event._id}`} className="min-w-0">
+                      <h3 className="truncate font-display text-[15.5px] font-semibold tracking-[-0.02em] text-text-primary">
                         {event.title}
                       </h3>
 
-                      <p className="mt-0.5 hidden truncate text-[12.5px] text-text-muted sm:block">
-                        {formatEventDate(event.date)}
+                      <p className="mt-1 truncate text-[13px] text-text-muted">
+                        {[
+                          `${date.weekday} ${date.time}`,
+                          event.host?.fullname,
+                          event.location,
+                          seatsLabel(event),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
-                    </div>
+                    </Link>
 
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-line)] text-text-muted transition-colors group-hover:border-primary/30 group-hover:bg-sage group-hover:text-primary">
-                      <ArrowRight
-                        size={15}
-                        className="transition-transform group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </Link>
-                </motion.li>
+                    <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                      {onRsvp && !full && (
+                        <Button
+                          size="sm"
+                          variant={isGoing ? "tonal" : "secondary"}
+                          loading={pending}
+                          onClick={() => onRsvp(event._id)}
+                          aria-pressed={isGoing}
+                        >
+                          {isGoing ? "Going" : "RSVP"}
+                        </Button>
+                      )}
+
+                      {full && !isGoing && (
+                        <Badge variant="neutral" size="sm">
+                          Full
+                        </Badge>
+                      )}
+
+                      <Link
+                        to={`/events/${event._id}`}
+                        className="inline-flex items-center gap-1 text-[12.5px] font-medium text-primary-strong hover:underline"
+                      >
+                        Details
+                        <ArrowRight size={11} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </li>
               );
             })}
-          </motion.ul>
+          </ul>
+        )}
+
+        {!isLoading && !isError && events.length > 0 && (
+          <p className="mt-3 text-[12.5px] text-text-muted">
+            {formatEventDate(events[0].date)} · dates shown in your local time
+          </p>
         )}
       </div>
     </div>

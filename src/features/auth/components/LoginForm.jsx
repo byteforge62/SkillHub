@@ -38,7 +38,7 @@ export const LoginForm = () => {
         <>
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-border" />
-            <span className="text-[11.5px] text-text-muted">New here?</span>
+            <span className="text-[12px] text-text-muted">New here?</span>
             <span className="h-px flex-1 bg-border" />
           </div>
 
@@ -49,7 +49,7 @@ export const LoginForm = () => {
             Create an account
           </Link>
 
-          <p className="mt-5 flex items-center justify-center gap-1.5 border-t border-border-subtle pt-4 text-[11.5px] text-text-muted">
+          <p className="mt-5 flex items-center justify-center gap-1.5 border-t border-border-subtle pt-4 text-[12px] text-text-muted">
             <LockKeyhole size={12} aria-hidden="true" />
             Session tokens are stored securely, never in the URL.
           </p>
@@ -81,7 +81,7 @@ export const LoginForm = () => {
           <div className="mt-2 flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-[12.5px] font-medium text-primary transition-colors hover:text-primary-hover"
+              className="text-[13px] font-medium text-primary-strong transition-colors hover:text-primary-hover"
             >
               Forgot your password?
             </Link>

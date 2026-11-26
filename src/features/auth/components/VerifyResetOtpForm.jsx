@@ -38,7 +38,7 @@ export const VerifyResetOtpForm = () => {
       title="Confirm the reset code"
       subtitle="Enter the six-digit code from your email to continue to a new password."
       footer={
-        <p className="text-center text-[12px] leading-5 text-text-muted">
+        <p className="text-center text-[12.5px] leading-5 text-text-muted">
           Codes expire shortly after they are sent. You can request a new one
           from the reset page.
         </p>
@@ -71,7 +71,7 @@ export const VerifyResetOtpForm = () => {
           />
 
           {errors.otp?.message && (
-            <p className="mt-2 text-[12.5px] text-error" role="alert">
+            <p className="mt-2 text-[13px] text-error" role="alert">
               {errors.otp.message}
             </p>
           )}

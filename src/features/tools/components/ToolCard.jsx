@@ -26,14 +26,14 @@ export const ToolCard = ({ tool }) => {
   return (
     <Link
       to={`/tools/${tool.id}`}
-      className="group flex h-full flex-col rounded-3xl border border-[color:var(--color-line)] bg-white p-6 shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[var(--shadow-hover)]"
+      className="group flex h-full flex-col rounded-[14px] border border-[color:var(--color-line)] bg-surface p-6 shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[var(--shadow-hover)]"
     >
       <div className="flex items-start justify-between gap-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sage text-primary">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sage text-primary-strong">
           <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
         </span>
 
-        <span className="rounded-full border border-[color:var(--color-line)] px-2.5 py-1 text-[10.5px] font-medium text-text-muted">
+        <span className="rounded-full border border-[color:var(--color-line)] px-2.5 py-1 text-[11px] font-medium text-text-muted">
           {tool.category}
         </span>
       </div>
@@ -46,7 +46,7 @@ export const ToolCard = ({ tool }) => {
         {tool.description}
       </p>
 
-      <span className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
+      <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary-strong">
         Open tool
         <ArrowRight
           size={13}

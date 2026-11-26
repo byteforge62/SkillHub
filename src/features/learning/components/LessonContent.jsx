@@ -11,9 +11,11 @@ import {
   getMyQuizAttempts,
   getResourceById,
 } from "../api/learningApi";
+import { BookOpen } from "lucide-react";
 
 import { QuizResult } from "./quiz/QuizResult";
-import { getSafeExternalUrl } from "./lessonBlockUtils";
+import { ContentBlock } from "./RichContent";
+import { getSafeExternalUrl, isContentBlock } from "./lessonBlockUtils";
 import { queryClient } from "@/lib/query";
 import toolRegistry from "@/features/tools/toolRegistry";
 
@@ -154,7 +156,9 @@ export const LessonContent = ({
     return (
       <Card className="flex min-h-[600px] items-center justify-center">
         <div className="text-center">
-          <div className="text-4xl">📚</div>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sage text-primary-strong">
+            <BookOpen size={22} strokeWidth={1.8} aria-hidden="true" />
+          </span>
 
           <h2 className="mt-4 text-[18px] font-bold tracking-[-0.025em] text-text-primary">
             Select a lesson
@@ -206,7 +210,7 @@ export const LessonContent = ({
     <Card className="!p-0 overflow-hidden">
       {/* Lesson Header */}
       <div className="border-b border-[color:var(--color-line)] px-6 py-6 sm:px-8">
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+        <p className="text-[12.5px] font-medium text-primary-strong">
           Lesson {lesson.order}
         </p>
 
@@ -228,7 +232,7 @@ export const LessonContent = ({
       </div>
 
       {/* Lesson Blocks */}
-      <div className="grid grid-cols-1 gap-5 px-6 py-7 sm:px-8 lg:grid-cols-12 lg:items-start">
+      <div className="space-y-5 px-6 py-7 sm:px-8">
         {blocks.length === 0 ? (
           <p className="text-[13px] leading-6 text-text-muted">
             This lesson does not contain any content yet.
@@ -243,142 +247,24 @@ export const LessonContent = ({
               return null;
             }
 
-            switch (block.type) {
-              case "text":
-                return (
-                  <div
-                    key={block._id}
-                    className={`lg:col-span-7 transition-all duration-300 ease-out ${quizStarted
-                      ? "pointer-events-none scale-[0.98] opacity-0"
-                      : "scale-100 opacity-100"
-                      }`}
-                  >
-                    <p className="whitespace-pre-line text-sm leading-7 text-text-secondary">
-                      {block.data?.content}
-                    </p>
-                  </div>
-                );
-
-              case "code":
-                return (
-                  <div
-                    key={block._id}
-                    className={`lg:col-span-5 overflow-hidden rounded-2xl border border-[color:var(--color-line)] bg-white transition-all duration-300 ease-out ${quizStarted
-                      ? "pointer-events-none scale-[0.98] opacity-0"
-                      : "scale-100 opacity-100"
-                      }`}
-                  >
-                    <div className="border-b border-[color:var(--color-line)] px-4 py-2">
-                      <span className="font-mono text-xs text-text-muted">
-                        {block.data?.language || "code"}
-                      </span>
-                    </div>
-
-                    <pre className="overflow-x-auto p-5">
-                      <code className="font-mono text-sm leading-6 text-text-primary">
-                        {block.data?.code}
-                      </code>
-                    </pre>
-                  </div>
-                );
-
-              case "image": {
-                const imageUrl = getSafeExternalUrl(block.data?.url);
-
-                return (
-                <figure
-                  key={block._id}
-                  className={`lg:col-span-12 overflow-hidden rounded-2xl border border-[color:var(--color-line)] bg-white transition-all duration-300 ease-out ${
-                    quizStarted
-                      ? "pointer-events-none scale-[0.98] opacity-0"
-                      : "scale-100 opacity-100"
-                  }`}
-                >
-                  {imageUrl ? (
-                    <img
-                      src={imageUrl}
-                      alt={block.data?.alt || ""}
-                      loading="lazy"
-                      decoding="async"
-                      className="max-h-[70vh] w-full object-contain"
-                    />
-                  ) : (
-                    <p className="p-5 text-[13px] leading-6 text-text-muted" role="status">
-                      This image is unavailable.
-                    </p>
-                  )}
-                  {block.data?.caption && (
-                    <figcaption className="border-t border-[color:var(--color-line)] px-4 py-3 text-[13px] leading-6 text-text-muted">
-                      {block.data.caption}
-                    </figcaption>
-                  )}
-                </figure>
-                );
-              }
-
-              case "video": {
-                const videoUrl = getSafeExternalUrl(block.data?.url);
-
-                return (
+            // Authored content uses the shared renderer so the lesson page,
+            // the author preview and markdown behave identically.
+            if (isContentBlock(block.type)) {
+              return (
                 <div
                   key={block._id}
-                  className={`lg:col-span-12 overflow-hidden rounded-2xl border border-[color:var(--color-line)] bg-white transition-all duration-300 ease-out ${
+                  className={`transition-all duration-300 ease-out ${
                     quizStarted
-                      ? "pointer-events-none scale-[0.98] opacity-0"
-                      : "scale-100 opacity-100"
+                      ? "pointer-events-none translate-y-1 opacity-0"
+                      : "opacity-100"
                   }`}
                 >
-                  {videoUrl ? (
-                    <>
-                      <video
-                        controls
-                        preload="metadata"
-                        className="max-h-[70vh] w-full bg-black"
-                      >
-                        <source src={videoUrl} />
-                        Your browser does not support video playback.
-                      </video>
-                      <a
-                        href={videoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex px-4 py-3 text-sm font-medium text-primary hover:underline"
-                      >
-                        Open video in a new tab
-                      </a>
-                    </>
-                  ) : (
-                    <p className="p-5 text-[13px] leading-6 text-text-muted" role="status">
-                      This video is unavailable.
-                    </p>
-                  )}
+                  <ContentBlock block={block} />
                 </div>
-                );
-              }
+              );
+            }
 
-              case "callout":
-                return (
-                  <div
-                    key={block._id}
-                    className={`lg:col-span-7 rounded-2xl border border-primary/20 bg-primary/5 p-5 transition-all duration-300 ease-out ${quizStarted
-                      ? "pointer-events-none scale-[0.98] opacity-0"
-                      : "scale-100 opacity-100"
-                      }`}
-                  >
-                    {block.data?.title && (
-                      <h3 className="text-sm font-semibold text-primary">
-                        {block.data.title}
-                      </h3>
-                    )}
-
-                    {block.data?.content && (
-                      <p className="mt-2 text-sm leading-6 text-text-secondary">
-                        {block.data.content}
-                      </p>
-                    )}
-                  </div>
-                );
-
+            switch (block.type) {
               case "resource": {
                 const resourceQuery = resourceQueriesByBlockId.get(block._id);
 
@@ -425,7 +311,7 @@ export const LessonContent = ({
                       <button
                         type="button"
                         onClick={() => resourceQuery.refetch()}
-                        className="mt-3 text-sm font-medium text-primary underline-offset-2 hover:underline"
+                        className="mt-3 text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
                       >
                         Retry
                       </button>
@@ -451,14 +337,14 @@ export const LessonContent = ({
                 return (
                   <div
                     key={block._id}
-                    className={`lg:col-span-5 rounded-2xl border border-[color:var(--color-line)] bg-white p-5 transition-all duration-300 ease-out ${quizStarted
+                    className={`lg:col-span-5 rounded-2xl border border-[color:var(--color-line)] bg-surface p-5 transition-all duration-300 ease-out ${quizStarted
                       ? "pointer-events-none scale-[0.98] opacity-0"
                       : "scale-100 opacity-100"
                       }`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                        <p className="text-[12.5px] font-medium text-primary-strong">
                           Resource
                         </p>
 
@@ -517,7 +403,7 @@ export const LessonContent = ({
                 return (
                   <div
                     key={block._id}
-                    className={`lg:col-span-12 rounded-2xl border border-[color:var(--color-line)] bg-white p-5 transition-all duration-500 ease-out ${quizStarted
+                    className={`lg:col-span-12 rounded-2xl border border-[color:var(--color-line)] bg-surface p-5 transition-all duration-500 ease-out ${quizStarted
                       ? "scale-100 opacity-100"
                       : "scale-[0.98] opacity-100"
                       }`}
@@ -564,7 +450,7 @@ export const LessonContent = ({
                          QUIZ INTRO
                       ====================================================== */
                       <div>
-                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                        <p className="text-[12.5px] font-medium text-primary-strong">
                           Quiz
                         </p>
 
@@ -616,7 +502,7 @@ export const LessonContent = ({
                         {/* Quiz Header */}
                         <div className="border-b border-[color:var(--color-line)] pb-4">
                           <div className="flex items-center justify-between gap-4">
-                            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                            <p className="text-[12.5px] font-medium text-primary-strong">
                               Quiz
                             </p>
 
@@ -665,7 +551,7 @@ export const LessonContent = ({
                             key={currentQuestion._id}
                             className="mt-5 rounded-2xl border border-[color:var(--color-line)] bg-sage p-5"
                           >
-                            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                            <p className="text-[12.5px] font-medium text-primary-strong">
                               Question {currentQuestionIndex + 1}
                             </p>
 
@@ -689,7 +575,7 @@ export const LessonContent = ({
                                       }
                                       className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition-all duration-200 ${isSelected
                                         ? "border-primary bg-primary/5"
-                                        : "border-[color:var(--color-line)] bg-white hover:bg-surface-hover"
+                                        : "border-[color:var(--color-line)] bg-surface hover:bg-surface-hover"
                                         }`}
                                     >
                                       <input
@@ -761,11 +647,11 @@ export const LessonContent = ({
                 return (
                   <div
                     key={block._id}
-                    className="lg:col-span-5 rounded-2xl border border-[color:var(--color-line)] bg-white p-5"
+                    className="lg:col-span-5 rounded-2xl border border-[color:var(--color-line)] bg-surface p-5"
                   >
                     {tool ? (
                       <>
-                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                        <p className="text-[12.5px] font-medium text-primary-strong">
                           Learning tool
                         </p>
                         <h3 className="mt-2 text-[15px] font-bold tracking-[-0.02em] text-text-primary">

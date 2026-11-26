@@ -1,5 +1,4 @@
 import { Link, NavLink } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
@@ -44,6 +43,10 @@ const groups = [
   },
 ];
 
+/**
+ * Workspace navigation. A flat surface with a hairline edge and a brand rule on
+ * the active row — no floating card, no icon tiles, no gradient promo blocks.
+ */
 export const Sidebar = ({ open = false, onClose }) => (
   <>
     {open && (
@@ -51,124 +54,113 @@ export const Sidebar = ({ open = false, onClose }) => (
         type="button"
         aria-label="Close navigation"
         onClick={onClose}
-        className="fixed inset-0 z-40 bg-[#0f221a]/30 backdrop-blur-[2px] lg:hidden"
+        className="fixed inset-0 z-40 bg-forest-deep/45 lg:hidden"
       />
     )}
 
     <aside
       className={cn(
-        "app-sidebar fixed inset-y-0 left-0 z-50 w-[264px] p-3 transition-transform duration-300 ease-out lg:translate-x-0",
+        "app-sidebar fixed inset-y-0 left-0 z-50 w-[248px] border-r border-line bg-surface transition-transform duration-200 ease-out lg:translate-x-0",
         open ? "translate-x-0" : "-translate-x-full",
       )}
     >
-      <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-white shadow-[var(--shadow-header)]">
-        <div className="flex h-[68px] shrink-0 items-center justify-between px-5">
-          <Link
-            to="/"
-            aria-label="SkillHub home"
-            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-          >
-            <Logo markClassName="h-8 w-8" />
-          </Link>
-
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-primary lg:hidden"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-
-        <nav
-          aria-label="Workspace navigation"
-          className="flex-1 overflow-y-auto px-3 pb-2"
+      <div className="flex h-16 items-center justify-between border-b border-line px-5">
+        <Link
+          to="/"
+          aria-label="SkillHub home"
+          className="rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
-          {groups.map((group) => (
-            <div key={group.label} className="mb-5">
-              <p className="sidebar-section-label px-3 pb-1.5 pt-1 text-[11px] font-medium text-text-muted">
-                {group.label}
-              </p>
+          <Logo markClassName="h-7 w-7" />
+        </Link>
 
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-text-primary lg:hidden"
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
 
-                  return (
+      <nav
+        aria-label="Workspace navigation"
+        className="h-[calc(100%-8.5rem)] overflow-y-auto px-3 pb-4 pt-4"
+      >
+        {groups.map((group) => (
+          <div key={group.label} className="mb-6">
+            <p className="sidebar-section-label px-2.5 pb-2 text-[12px] font-medium text-text-muted">
+              {group.label}
+            </p>
+
+            <ul className="space-y-px">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <li key={item.to}>
                     <NavLink
-                      key={item.to}
                       to={item.to}
                       end={item.end}
                       onClick={onClose}
                       className={({ isActive }) =>
                         cn(
-                          "group relative flex items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-[13px] font-medium transition-colors",
+                          "group relative flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13.5px] transition-colors",
                           isActive
-                            ? "text-white"
-                            : "text-text-secondary hover:bg-sage/60 hover:text-primary",
+                            ? "bg-mint/70 font-semibold text-primary-strong"
+                            : "font-medium text-text-secondary hover:bg-sage/70 hover:text-text-primary",
                         )
                       }
                     >
                       {({ isActive }) => (
                         <>
                           {isActive && (
-                            <motion.span
-                              layoutId="sidebar-active"
-                              className="absolute inset-0 -z-10 rounded-[12px] bg-primary"
-                              transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-y-1.5 left-0 w-[2px] rounded-full bg-primary"
                             />
                           )}
 
                           <Icon
                             size={16}
-                            strokeWidth={1.9}
+                            strokeWidth={isActive ? 2.1 : 1.8}
                             aria-hidden="true"
-                            className={isActive ? "text-white" : "text-text-muted"}
+                            className={cn(
+                              "shrink-0",
+                              isActive ? "text-primary-strong" : "text-text-muted",
+                            )}
                           />
 
                           <span className="sidebar-label">{item.label}</span>
                         </>
                       )}
                     </NavLink>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
 
-        <div className="sidebar-footer shrink-0 p-3">
-          <Link
-            to="/tools"
-            onClick={onClose}
-            className="group block rounded-[12px] bg-sage p-3.5 transition-colors hover:bg-sage-soft"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-primary">
-                Practice while you learn
-              </span>
-              <ArrowUpRight
-                size={13}
-                className="text-primary transition-transform group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </div>
+      <div className="sidebar-footer absolute inset-x-0 bottom-0 border-t border-line bg-surface px-3 py-3">
+        <Link
+          to="/tools"
+          onClick={onClose}
+          className="flex items-center justify-between rounded-[8px] px-2.5 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-sage/70 hover:text-text-primary"
+        >
+          Practice with a tool
+          <ArrowUpRight size={13} aria-hidden="true" className="text-text-muted" />
+        </Link>
 
-            <p className="mt-1 text-[12px] leading-5 text-text-secondary">
-              Seven browser tools, open to everyone.
-            </p>
-          </Link>
-
-          <Link
-            to="/"
-            onClick={onClose}
-            className="mt-2 flex items-center justify-between rounded-[12px] px-3 py-2 text-[12px] font-medium text-text-muted transition-colors hover:bg-sage/60 hover:text-primary"
-          >
-            Back to public site
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
-        </div>
+        <Link
+          to="/"
+          onClick={onClose}
+          className="mt-0.5 flex items-center justify-between rounded-[8px] px-2.5 py-2 text-[13px] text-text-muted transition-colors hover:bg-sage/70 hover:text-text-primary"
+        >
+          Back to public site
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </Link>
       </div>
     </aside>
   </>

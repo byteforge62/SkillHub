@@ -39,7 +39,6 @@ export const CommunitiesPage = () => {
   return (
     <div>
       <PageHeader
-        eyebrow="Community"
         title="Rooms for the parts you can't learn alone"
         description="Post a question, share a milestone, or read how someone else solved the same problem. Every community keeps its own discussion feed."
       />
@@ -47,9 +46,9 @@ export const CommunitiesPage = () => {
       <div className="editorial-split mt-7">
         <div className="min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="section-label">Explore communities</h2>
+            <h2 className="section-title">Explore communities</h2>
             {!isLoading && !isError && (
-              <span className="text-[11.5px] text-text-muted">
+              <span className="text-[12px] text-text-muted">
                 {communities.length}{" "}
                 {communities.length === 1 ? "community" : "communities"}
               </span>
@@ -88,7 +87,7 @@ export const CommunitiesPage = () => {
           )}
 
           {!isLoading && !isError && communities.length > 0 && (
-            <div className="overflow-hidden rounded-[16px] border border-line bg-white">
+            <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
               <div className="divide-y divide-line">
                 {communities.map((community) => {
                   const people = community.recentMembers?.length
@@ -106,11 +105,11 @@ export const CommunitiesPage = () => {
                           #{community.name.toLowerCase().replace(/\s+/g, "-")}
                         </h3>
 
-                        <p className="mt-1 line-clamp-1 text-[12.5px] text-text-secondary">
+                        <p className="mt-1 line-clamp-1 text-[13px] text-text-secondary">
                           {community.description}
                         </p>
 
-                        <p className="mt-1 text-[11.5px] text-text-muted">
+                        <p className="mt-1 text-[12px] text-text-muted">
                           {community.memberCount ?? community.members?.length ?? 0}{" "}
                           members
                           {community.postCount > 0
@@ -122,7 +121,7 @@ export const CommunitiesPage = () => {
                       <div className="flex shrink-0 items-center gap-4">
                         <AvatarStack people={people} max={3} size="sm" />
 
-                        <span className="inline-flex items-center gap-1 text-[12px] font-medium text-primary">
+                        <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-primary-strong">
                           Open
                           <ArrowUpRight
                             size={12}
@@ -140,9 +139,9 @@ export const CommunitiesPage = () => {
         </div>
 
         <aside>
-          <section className="rounded-[16px] border border-line bg-white px-5 py-5">
+          <section className="rounded-[16px] border border-line bg-surface px-5 py-5">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage text-primary-strong">
                 <Plus size={15} strokeWidth={2} aria-hidden="true" />
               </span>
               <h2 className="text-[14px] font-semibold tracking-[-0.01em]">
@@ -150,7 +149,7 @@ export const CommunitiesPage = () => {
               </h2>
             </div>
 
-            <p className="mt-2 text-[12.5px] leading-[1.55] text-text-muted">
+            <p className="mt-2 text-[13px] leading-[1.55] text-text-muted">
               Give it a clear name — members should know the subject before they
               join.
             </p>
@@ -193,7 +192,7 @@ export const CommunitiesPage = () => {
               />
 
               {createMutation.isError && (
-                <p className="text-[12px] text-error" role="alert">
+                <p className="text-[12.5px] text-error" role="alert">
                   {createMutation.error?.response?.data?.message ||
                     "The community could not be created."}
                 </p>
@@ -209,20 +208,20 @@ export const CommunitiesPage = () => {
                 Create community
               </Button>
 
-              <p className="text-[11px] leading-[1.55] text-text-muted">
+              <p className="text-[11.5px] leading-[1.55] text-text-muted">
                 Sign in first if you are browsing as a guest.
               </p>
             </form>
           </section>
 
           <section className="mt-5 rounded-[16px] bg-sage px-5 py-5">
-            <h2 className="section-label">Prefer structured learning?</h2>
+            <h2 className="section-title">Prefer structured learning?</h2>
             <p className="mt-2 text-[13px] leading-[1.55] text-text-secondary">
               Courses pair discussion with lessons, quizzes and progress tracking.
             </p>
             <Link
               to="/courses"
-              className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-primary"
+              className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-primary-strong"
             >
               Browse tracks
               <ArrowUpRight size={12} aria-hidden="true" />

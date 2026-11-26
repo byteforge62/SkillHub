@@ -7,6 +7,9 @@ const useCompleteLesson = () => {
   return useMutation({
     mutationFn: ({ enrollmentId, lessonId }) =>
       completeLesson(enrollmentId, lessonId),
+    // The completion response includes derived progress, but the sidebar and
+    // dashboard read the enrollment list, so refetch it rather than patching
+    // two different caches by hand.
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: ["my-enrollments"],

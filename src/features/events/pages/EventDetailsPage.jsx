@@ -86,7 +86,7 @@ export const EventDetailsPage = () => {
       <header className="border-b border-line pb-6">
         <Link
           to="/events"
-          className="inline-flex items-center gap-1.5 text-[12px] font-medium text-text-muted transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-muted transition-colors hover:text-primary-strong"
         >
           ← All events
         </Link>
@@ -123,8 +123,8 @@ export const EventDetailsPage = () => {
       </header>
 
       <div className="editorial-split mt-8">
-        <article className="min-w-0 rounded-[24px] border border-line bg-white px-6 py-6">
-          <h2 className="section-label">About this event</h2>
+        <article className="min-w-0 rounded-[24px] border border-line bg-surface px-6 py-6">
+          <h2 className="section-title">About this event</h2>
 
           <p className="mt-3 whitespace-pre-line text-[14px] leading-[1.7] text-text-secondary">
             {event.description}
@@ -132,14 +132,14 @@ export const EventDetailsPage = () => {
         </article>
 
         <aside className="space-y-4">
-          <section className="rounded-[16px] border border-line bg-white px-5 py-5">
-            <h2 className="section-label">Session details</h2>
+          <section className="rounded-[16px] border border-line bg-surface px-5 py-5">
+            <h2 className="section-title">Session details</h2>
 
             <dl className="mt-4 space-y-3.5 text-[13px]">
               <div className="flex items-start gap-2.5">
                 <CalendarDays
                   size={15}
-                  className="mt-0.5 shrink-0 text-primary"
+                  className="mt-0.5 shrink-0 text-primary-strong"
                   strokeWidth={1.9}
                   aria-hidden="true"
                 />
@@ -155,7 +155,7 @@ export const EventDetailsPage = () => {
               <div className="flex items-start gap-2.5">
                 <MapPin
                   size={15}
-                  className="mt-0.5 shrink-0 text-primary"
+                  className="mt-0.5 shrink-0 text-primary-strong"
                   strokeWidth={1.9}
                   aria-hidden="true"
                 />
@@ -171,7 +171,7 @@ export const EventDetailsPage = () => {
                 <div className="flex items-start gap-2.5">
                   <Users
                     size={15}
-                    className="mt-0.5 shrink-0 text-primary"
+                    className="mt-0.5 shrink-0 text-primary-strong"
                     strokeWidth={1.9}
                     aria-hidden="true"
                   />
@@ -186,7 +186,7 @@ export const EventDetailsPage = () => {
                 <div className="flex items-start gap-2.5">
                   <Clock
                     size={15}
-                    className="mt-0.5 shrink-0 text-primary"
+                    className="mt-0.5 shrink-0 text-primary-strong"
                     strokeWidth={1.9}
                     aria-hidden="true"
                   />
@@ -223,7 +223,7 @@ export const EventDetailsPage = () => {
             </Button>
 
             {rsvpMutation.isError && (
-              <p className="mt-2 text-[11.5px] text-error" role="alert">
+              <p className="mt-2 text-[12px] text-error" role="alert">
                 {rsvpMutation.error?.response?.data?.message ||
                   "Could not update your RSVP. Sign in and try again."}
               </p>

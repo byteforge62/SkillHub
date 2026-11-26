@@ -78,7 +78,7 @@ export const UuidGenerator = () => {
 </Button>
         </div>
 
-        <div className="rounded-2xl border border-[color:var(--color-line)] bg-white p-5">
+        <div className="rounded-2xl border border-[color:var(--color-line)] bg-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Generated UUIDs</h2>
 
@@ -124,7 +124,7 @@ export const UuidGenerator = () => {
             useful.
           </p>
 
-          <div className="mt-4 rounded-full bg-white p-3 font-mono text-sm">
+          <div className="mt-4 rounded-full bg-surface p-3 font-mono text-sm">
             Example: 550e8400-e29b-41d4-a716-446655440000
           </div>
         </div>

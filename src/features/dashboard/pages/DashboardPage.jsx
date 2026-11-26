@@ -7,15 +7,11 @@ import {
   Bookmark,
   BookOpen,
   CalendarDays,
-  ChevronRight,
   NotebookPen,
   Play,
   RefreshCw,
-  Search,
-  Target,
 } from "lucide-react";
 
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -27,7 +23,11 @@ import { toggleSavedEnrollment } from "@/features/enrollment/api/enrollmentApi";
 import { NotesDialog } from "@/features/enrollment/components/NotesDialog";
 import useCourses from "@/features/courses/hooks/useCourses";
 import { getEvents } from "@/features/events/api/eventsApi";
-import { usePreferences } from "@/app/providers/PreferencesProvider";
+import { useAppSelector } from "@/store/hooks";
+import {
+  selectPreferencesLoading,
+  selectWeeklyGoal,
+} from "@/store/slices/preferencesSlice";
 
 const greetingFor = (hour) => {
   if (hour < 12) return "Good morning";
@@ -53,69 +53,44 @@ const formatMinutes = (minutes) => {
   return rest > 0 ? `${hours}h ${rest}m` : `${hours}h`;
 };
 
-const minutesLeftLabel = (minutes) => {
-  const value = Number(minutes) || 0;
-  if (value <= 0) return "LESSON READY";
-  return `${value} MIN LEFT`;
+const dayAndMonth = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return { day: "--", month: "" };
+
+  return {
+    day: new Intl.DateTimeFormat(undefined, { day: "2-digit" }).format(date),
+    month: new Intl.DateTimeFormat(undefined, { month: "short" }).format(date),
+  };
 };
 
-const scheduleLabel = (value) => {
+const timeOf = (value) => {
   const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Time TBC";
 
-  if (Number.isNaN(date.getTime())) {
-    return "SCHEDULE TBC";
-  }
-
-  const parts = new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-    day: "2-digit",
+  return new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZoneName: "short",
-  }).formatToParts(date);
-
-  const read = (type) => parts.find((part) => part.type === type)?.value || "";
-
-  const time = [read("hour"), read("minute")].filter(Boolean).join(":");
-
-  return [read("weekday"), read("day"), "·", time, read("timeZoneName")]
-    .filter(Boolean)
-    .join(" ")
-    .toUpperCase();
-};
-
-const badgeFor = (course) => {
-  if (!course) return null;
-
-  const created = course.createdAt ? new Date(course.createdAt) : null;
-  const isNew =
-    created && Date.now() - created.getTime() < 30 * 24 * 60 * 60 * 1000;
-
-  if ((course.enrollmentCount ?? 0) >= 2) return "POPULAR";
-  if (isNew) return "NEW";
-  return null;
+  }).format(date);
 };
 
 const SpotlightSkeleton = () => (
-  <div className="overflow-hidden rounded-[24px] border border-line bg-white">
-    <div className="grid lg:grid-cols-[1.35fr_1fr]">
-      <div className="space-y-4 p-6 sm:p-7">
-        <Skeleton className="h-3 w-32" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-6 w-2/3" />
-        <Skeleton className="h-1.5 w-full rounded-full" />
-        <Skeleton className="h-10 w-44 rounded-full" />
-      </div>
-      <Skeleton className="m-3 h-[190px] rounded-[18px] lg:m-4" />
+  <div className="grid gap-6 border-y border-line py-6 lg:grid-cols-[1.4fr_1fr]">
+    <div className="space-y-3">
+      <Skeleton className="h-3 w-28" />
+      <Skeleton className="h-6 w-3/4" />
+      <Skeleton className="h-4 w-2/3" />
+      <Skeleton className="h-1.5 w-full rounded-full" />
+      <Skeleton className="h-10 w-40" />
     </div>
+    <Skeleton className="h-[180px] rounded-[12px]" />
   </div>
 );
 
-const CuratedSkeleton = () => (
-  <div className="space-y-2">
+const RowSkeleton = () => (
+  <div className="space-y-3 py-4">
     {[0, 1, 2].map((item) => (
-      <Skeleton key={item} className="h-[68px] rounded-[16px]" />
+      <Skeleton key={item} className="h-14 rounded-[10px]" />
     ))}
   </div>
 );
@@ -155,12 +130,6 @@ export const DashboardPage = () => {
   const totalLessons = spotlight?.totalLessons ?? spotlightCourse?.lessonCount ?? 0;
   const doneLessons = spotlight?.completedLessonsCount ?? 0;
   const instructor = spotlightCourse?.createdBy?.fullname || "SkillHub instructor";
-  const statusLabel =
-    spotlight?.status === "completed"
-      ? "COMPLETED"
-      : spotlightCourse?.cohortLabel
-        ? spotlightCourse.cohortLabel.toUpperCase()
-        : "IN PROGRESS";
 
   const lessonsComplete = enrollments.reduce(
     (total, item) => total + (item.completedLessonsCount ?? 0),
@@ -178,7 +147,7 @@ export const DashboardPage = () => {
       (left, right) =>
         (right.enrollmentCount ?? 0) - (left.enrollmentCount ?? 0),
     )
-    .slice(0, 3);
+    .slice(0, 4);
 
   const events = (eventsQuery.data?.data ?? [])
     .filter((event) => new Date(event.date) > new Date())
@@ -191,78 +160,54 @@ export const DashboardPage = () => {
     month: "long",
   }).format(new Date());
 
-  const openSearch = () => {
-    window.dispatchEvent(new Event("skillhub:open-search"));
-  };
-
   const media = spotlightCourse?.imageUrl;
 
+  const otherActive = active.filter((item) => item._id !== spotlight?._id);
+
   return (
-    <div className="pb-4">
-      {/* Contextual bar: breadcrumb + workspace search */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex min-w-0 items-center gap-1.5 text-[11.5px]"
-        >
-          <span className="text-text-muted">Workspace</span>
-          <ChevronRight size={11} className="text-text-muted" aria-hidden="true" />
-          <span className="truncate font-medium text-text-primary">
-            {spotlightCourse?.title || "Dashboard"}
-          </span>
-        </nav>
-
-        <button
-          type="button"
-          onClick={openSearch}
-          className="group flex items-center gap-3 rounded-full border border-line bg-white px-3.5 py-2 text-[12px] text-text-muted transition-colors hover:border-primary/35 hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-        >
-          <Search size={14} aria-hidden="true" />
-          <span>Search workspace</span>
-          <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
-            ⌘K
-          </kbd>
-        </button>
-      </div>
-
-      {/* Greeting */}
-      <header className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="pb-6">
+      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="section-label">{today}</p>
-          <h1 className="mt-2 text-[26px] font-semibold leading-[1.2] tracking-[-0.025em] sm:text-[30px]">
+          <p className="text-[13px] text-text-muted">{today}</p>
+          <h1 className="mt-1 text-[26px] font-semibold leading-[1.2] tracking-[-0.025em] sm:text-[30px]">
             {greetingFor(new Date().getHours())}, {firstName || "Learner"}
           </h1>
         </div>
 
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-text-muted">
-          <span>
-            <span className="font-medium text-text-primary">{active.length}</span>{" "}
-            active
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <span className="font-medium text-text-primary">{lessonsComplete}</span>{" "}
-            lessons complete
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <span className="font-medium text-text-primary">{completed.length}</span>{" "}
-            finished
-          </span>
-        </p>
+        <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px] text-text-muted">
+          <div className="flex items-baseline gap-1.5">
+            <dt>Active courses</dt>
+            <dd className="font-semibold tabular-nums text-text-primary">
+              {active.length}
+            </dd>
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <dt>Lessons complete</dt>
+            <dd className="font-semibold tabular-nums text-text-primary">
+              {lessonsComplete}
+            </dd>
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <dt>Courses finished</dt>
+            <dd className="font-semibold tabular-nums text-text-primary">
+              {completed.length}
+            </dd>
+          </div>
+        </dl>
       </header>
 
-      <div className="editorial-split mt-8">
-        <div className="min-w-0 space-y-10">
-          {/* Continue learning */}
-          <section>
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 className="section-label">Continue learning</h2>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,0.95fr)] lg:gap-12">
+        <div className="min-w-0">
+          <section aria-labelledby="continue-heading">
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <h2 id="continue-heading" className="section-title">
+                Continue learning
+              </h2>
               <Link
                 to="/learning"
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-primary-strong hover:underline"
               >
-                All tracks
+                All courses
                 <ArrowUpRight size={12} aria-hidden="true" />
               </Link>
             </div>
@@ -276,353 +221,347 @@ export const DashboardPage = () => {
                 title="Your workspace couldn't load"
                 description="The enrollment service did not respond. Try again in a moment."
                 action={
-                  <Button variant="secondary" onClick={() => enrollmentsQuery.refetch()}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => enrollmentsQuery.refetch()}
+                  >
                     Try again
                   </Button>
                 }
               />
             ) : spotlight ? (
-              <article className="overflow-hidden rounded-[24px] border border-line bg-white">
-                <div className="grid lg:grid-cols-[1.35fr_1fr]">
-                  <div className="flex flex-col justify-between gap-7 p-6 sm:p-7">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-text-muted">
-                          Continue learning
-                        </span>
-                        <Badge
-                          dot
-                          size="sm"
-                          variant={spotlightCourse?.cohortLabel ? "live" : "sage"}
-                          className="uppercase tracking-[0.08em]"
-                        >
-                          {statusLabel}
-                        </Badge>
-                      </div>
+              <article className="grid gap-6 border-y border-line py-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
+                <div className="flex min-w-0 flex-col justify-between gap-5">
+                  <div>
+                    <p className="text-[13px] text-text-muted">
+                      {spotlightCourse?.title || "Course"}
+                      {lesson?.sectionTitle ? ` · ${lesson.sectionTitle}` : ""}
+                    </p>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] text-text-muted">
-                        <span className="truncate">
-                          {spotlightCourse?.title || "Course"}
-                        </span>
-                        <ChevronRight size={11} aria-hidden="true" />
-                        <span className="truncate">
-                          {lesson?.sectionTitle || "Section"}
-                        </span>
-                        <ChevronRight size={11} aria-hidden="true" />
-                        <span className="text-text-secondary">
-                          Lesson {lesson?.index ?? 1}
-                        </span>
-                      </div>
+                    <h3 className="mt-1.5 text-[22px] font-semibold leading-[1.3] tracking-[-0.02em] text-text-primary">
+                      {lesson?.title || spotlightCourse?.title || "Your next lesson"}
+                    </h3>
 
-                      <h3 className="mt-2 text-[20px] font-semibold leading-[1.3] tracking-[-0.02em] text-text-primary sm:text-[22px]">
-                        {lesson?.title || spotlightCourse?.title || "Your next lesson"}
-                      </h3>
+                    <p className="mt-1.5 text-[13px] text-text-secondary">
+                      Lesson {lesson?.index ?? 1} of {totalLessons || "—"} ·{" "}
+                      {instructor}
+                    </p>
+                  </div>
 
-                      <p className="mt-1.5 text-[12.5px] text-text-muted">
-                        with {instructor}
-                        {spotlightCourse?.category?.name
-                          ? ` · ${spotlightCourse.category.name}`
-                          : ""}
+                  <div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-[13px] text-text-muted">
+                        <span className="font-medium text-text-primary">
+                          {doneLessons} of {totalLessons || "—"}
+                        </span>{" "}
+                        lessons complete
+                      </p>
+                      <p className="text-[14px] font-semibold tabular-nums text-primary-strong">
+                        {progress}%
                       </p>
                     </div>
 
-                    <div>
-                      <div className="flex items-baseline justify-between gap-3">
-                        <p className="text-[12px] text-text-muted">
-                          <span className="font-medium text-text-primary">
-                            {doneLessons} of {totalLessons}
-                          </span>{" "}
-                          lessons complete
-                        </p>
-                        <p className="text-[15px] font-semibold tabular-nums text-text-primary">
-                          {progress}%
-                        </p>
-                      </div>
+                    <ProgressBar value={progress} className="mt-2" />
 
-                      <ProgressBar value={progress} className="mt-2" />
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <Button
+                        as={Link}
+                        to={
+                          spotlightCourse?._id
+                            ? `/learning/${spotlightCourse._id}`
+                            : "/learning"
+                        }
+                        size="sm"
+                        iconLeft={Play}
+                      >
+                        Resume lesson
+                      </Button>
 
-                      <div className="mt-5 flex flex-wrap items-center gap-2">
-                        <Button
-                          as={Link}
-                          to={
-                            spotlightCourse?._id
-                              ? `/learning/${spotlightCourse._id}`
-                              : "/learning"
-                          }
-                          size="sm"
-                          iconLeft={Play}
-                        >
-                          Resume lesson
-                        </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        iconLeft={Bookmark}
+                        loading={saveMutation.isPending}
+                        onClick={() => saveMutation.mutate(spotlight._id)}
+                        aria-pressed={Boolean(spotlight.saved)}
+                        className={spotlight.saved ? "!text-primary-strong" : ""}
+                      >
+                        {spotlight.saved ? "Saved" : "Save"}
+                      </Button>
 
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          iconLeft={Bookmark}
-                          loading={saveMutation.isPending}
-                          onClick={() => saveMutation.mutate(spotlight._id)}
-                          aria-pressed={Boolean(spotlight.saved)}
-                          className={
-                            spotlight.saved
-                              ? "!border-primary/30 !bg-sage !text-primary"
-                              : ""
-                          }
-                        >
-                          {spotlight.saved ? "Saved" : "Save"}
-                        </Button>
-
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          iconLeft={NotebookPen}
-                          onClick={() =>
-                            setNotesFor({
-                              enrollmentId: spotlight._id,
-                              lesson,
-                              courseTitle: spotlightCourse?.title,
-                            })
-                          }
-                          disabled={!lesson?._id}
-                        >
-                          Notes
-                        </Button>
-                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        iconLeft={NotebookPen}
+                        onClick={() =>
+                          setNotesFor({
+                            enrollmentId: spotlight._id,
+                            lesson,
+                            courseTitle: spotlightCourse?.title,
+                          })
+                        }
+                        disabled={!lesson?._id}
+                      >
+                        Notes
+                      </Button>
                     </div>
                   </div>
+                </div>
 
-                  {/* Media preview with duration pill */}
-                  <div className="relative m-3 min-h-[190px] overflow-hidden rounded-[18px] bg-forest-deep lg:m-4">
-                    {media ? (
-                      <img
-                        src={media}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="absolute inset-0">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(169,204,184,0.28),transparent_58%)]" />
-                        <div className="absolute -right-10 -top-8 h-40 w-40 rounded-full border border-white/10" />
-                        <div className="absolute -bottom-14 -left-10 h-48 w-48 rounded-full border border-white/10" />
-                        <div className="relative flex h-full flex-col justify-between p-5">
-                          <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/45">
-                            {spotlightCourse?.category?.name || "Track"}
-                          </span>
-                          <div>
-                            <p className="font-mono text-[34px] leading-none tracking-[-0.03em] text-white/20">
-                              M{String(
-                                lesson?.sectionOrder ?? lesson?.index ?? 1,
-                              ).padStart(2, "0")}
-                            </p>
-                            <p className="mt-2 line-clamp-2 text-[13px] font-medium leading-snug text-white/80">
-                              {lesson?.sectionTitle || spotlightCourse?.title}
-                            </p>
-                          </div>
-                        </div>
+                <div className="relative min-h-[180px] overflow-hidden rounded-[12px] bg-forest-deep">
+                  {media ? (
+                    <img
+                      src={media}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col justify-between p-5">
+                      <span className="text-[12px] text-white/60">
+                        {spotlightCourse?.category?.name || "Track"}
+                      </span>
+                      <div>
+                        <p className="font-mono text-[30px] leading-none tracking-[-0.03em] text-white/25">
+                          M{String(lesson?.sectionOrder ?? lesson?.index ?? 1).padStart(2, "0")}
+                        </p>
+                        <p className="mt-2 line-clamp-2 text-[13px] leading-snug text-white/85">
+                          {lesson?.sectionTitle || spotlightCourse?.title}
+                        </p>
                       </div>
-                    )}
+                    </div>
+                  )}
 
-                    <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-forest-deep/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-white backdrop-blur-sm">
-                      <Play size={10} aria-hidden="true" />
-                      {minutesLeftLabel(lesson?.duration ?? spotlight?.minutesRemaining)}
-                    </span>
-                  </div>
+                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-[6px] bg-forest-deep/85 px-2 py-1 text-[11.5px] text-white">
+                    <Play size={10} aria-hidden="true" />
+                    {lesson?.duration
+                      ? formatMinutes(lesson.duration)
+                      : formatMinutes(spotlight?.minutesRemaining)}
+                  </span>
                 </div>
               </article>
             ) : (
               <EmptyState
                 icon={BookOpen}
-                title="No active track yet"
+                title="No active course yet"
                 description="Enrol in a course and your next lesson will wait here."
                 action={
                   <Button as={Link} to="/courses" size="sm" iconRight={ArrowUpRight}>
-                    Explore catalog
+                    Browse the catalog
                   </Button>
                 }
               />
             )}
           </section>
 
-          {/* Curated for you */}
-          <section>
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 className="section-label">Curated for you</h2>
+          {otherActive.length > 0 && (
+            <section aria-labelledby="active-heading" className="mt-10">
+              <h2 id="active-heading" className="section-title">
+                Also in progress
+              </h2>
+
+              <ul className="mt-3 divide-y divide-line border-y border-line">
+                {otherActive.map((enrollment) => {
+                  const course = courseOf(enrollment);
+                  const value = clampProgress(enrollment.progress);
+                  const nextLesson =
+                    enrollment.currentLesson ?? enrollment.lastAccessedLesson;
+                  const total =
+                    enrollment.totalLessons ?? course?.lessonCount ?? 0;
+
+                  return (
+                    <li key={enrollment._id}>
+                      <Link
+                        to={course?._id ? `/learning/${course._id}` : "/learning"}
+                        className="group flex flex-col gap-3 py-4 transition-colors hover:bg-sage/40 sm:flex-row sm:items-center sm:gap-6 sm:px-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[14px] font-semibold tracking-[-0.01em] text-text-primary group-hover:text-primary-strong">
+                            {course?.title || "Course"}
+                          </p>
+                          <p className="mt-0.5 truncate text-[13px] text-text-muted">
+                            {[nextLesson?.title, course?.createdBy?.fullname]
+                              .filter(Boolean)
+                              .join(" · ") || "Next lesson ready"}
+                          </p>
+                        </div>
+
+                        <div className="flex w-full items-center gap-3 sm:w-[220px] sm:shrink-0">
+                          <ProgressBar value={value} size="sm" className="flex-1" />
+                          <span className="shrink-0 text-[12.5px] tabular-nums text-text-muted">
+                            {enrollment.completedLessonsCount ?? 0}/{total || "—"}
+                          </span>
+                        </div>
+
+                        <ArrowRight
+                          size={15}
+                          className="hidden shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong sm:block"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          <section aria-labelledby="catalog-heading" className="mt-10">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2 id="catalog-heading" className="section-title">
+                Not enrolled yet
+              </h2>
               <Link
                 to="/courses"
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-primary-strong hover:underline"
               >
-                View all
+                Catalog
                 <ArrowUpRight size={12} aria-hidden="true" />
               </Link>
             </div>
 
             {coursesQuery.isLoading ? (
-              <CuratedSkeleton />
+              <RowSkeleton />
             ) : curated.length > 0 ? (
-              <div className="overflow-hidden rounded-[16px] border border-line bg-white">
-                <div className="divide-y divide-line">
-                  {curated.map((course) => {
-                    const badge = badgeFor(course);
+              <ul className="divide-y divide-line border-y border-line">
+                {curated.map((course) => (
+                  <li key={course._id}>
+                    <Link
+                      to={`/courses/${course._id}`}
+                      className="group flex items-center gap-4 py-3.5 transition-colors hover:bg-sage/40 sm:px-2"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13.5px] font-medium text-text-primary group-hover:text-primary-strong">
+                          {course.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-[12.5px] text-text-muted">
+                          {[
+                            course.category?.name,
+                            course.level,
+                            course.lessonCount
+                              ? `${course.lessonCount} lessons`
+                              : null,
+                            course.duration ? formatMinutes(course.duration) : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
 
-                    return (
-                      <Link
-                        key={course._id}
-                        to={`/courses/${course._id}`}
-                        className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-sage/60"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="truncate text-[13.5px] font-medium tracking-[-0.01em] text-text-primary">
-                              {course.title}
-                            </p>
-                            {badge && (
-                              <Badge
-                                size="sm"
-                                variant={badge === "POPULAR" ? "forest" : "sage"}
-                                className="shrink-0 uppercase tracking-[0.08em]"
-                              >
-                                {badge}
-                              </Badge>
-                            )}
-                          </div>
+                      <span className="shrink-0 text-[13px] text-text-muted">
+                        {course.duration ? formatMinutes(course.duration) : ""}
+                      </span>
 
-                          <p className="mt-1 truncate text-[11.5px] text-text-muted">
-                            {[
-                              course.lessonCount
-                                ? `${course.lessonCount} lessons`
-                                : null,
-                              course.duration
-                                ? formatMinutes(course.duration)
-                                : null,
-                              course.category?.name,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </p>
-                        </div>
-
-                        <ArrowRight
-                          size={15}
-                          className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
+                      <ArrowRight
+                        size={14}
+                        className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <div className="flex items-center justify-between gap-4 rounded-[16px] border border-line bg-white px-5 py-4">
-                <p className="text-[12.5px] text-text-secondary">
-                  {catalog.length > 0
-                    ? "You are enrolled in every published course."
-                    : "New courses will appear here once published."}
-                </p>
-                <Button as={Link} to="/courses" size="sm" variant="secondary">
-                  Catalog
-                </Button>
-              </div>
+              <p className="border-y border-line py-5 text-[13px] text-text-secondary">
+                {catalog.length > 0
+                  ? "You are enrolled in every published course."
+                  : "New courses will appear here once they are published."}
+              </p>
             )}
           </section>
         </div>
 
-        {/* Upcoming events rail */}
-        <aside className="min-w-0">
-          <WeeklyGoalCard />
+        <aside className="min-w-0 space-y-9">
+          <WeeklyGoalBlock />
 
-          <section>
+          <section aria-labelledby="events-heading">
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 className="section-label">Upcoming events</h2>
+              <h2 id="events-heading" className="section-title">
+                Upcoming events
+              </h2>
               <Link
                 to="/events"
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary"
+                className="text-[13px] font-medium text-primary-strong hover:underline"
               >
-                Open calendar
-                <ArrowUpRight size={12} aria-hidden="true" />
+                All
               </Link>
             </div>
 
-            <div className="overflow-hidden rounded-[16px] border border-line bg-white">
-              <div className="divide-y divide-line">
-                {eventsQuery.isLoading &&
-                  [0, 1, 2].map((item) => (
-                    <div key={item} className="px-4 py-4">
-                      <Skeleton className="h-16 w-full rounded-[12px]" />
-                    </div>
-                  ))}
+            <ul className="divide-y divide-line border-y border-line">
+              {eventsQuery.isLoading &&
+                [0, 1, 2].map((item) => (
+                  <li key={item} className="py-4">
+                    <Skeleton className="h-10 w-full rounded-[8px]" />
+                  </li>
+                ))}
 
-                {!eventsQuery.isLoading &&
-                  events.map((event) => (
-                    <Link
-                      key={event._id}
-                      to={`/events/${event._id}`}
-                      className="group block px-4 py-3.5 transition-colors hover:bg-sage/60"
-                    >
-                      <p className="truncate text-[12.5px] font-medium text-text-primary group-hover:text-primary">
-                        {event.title}
-                      </p>
+              {!eventsQuery.isLoading &&
+                events.map((event) => {
+                  const date = dayAndMonth(event.date);
 
-                      <p className="mt-1 truncate text-[11px] text-text-muted">
-                        {[
-                          event.duration ? `${event.duration} min` : null,
-                          event.host?.fullname
-                            ? `with ${event.host.fullname}`
-                            : null,
-                          event.location,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-
-                      <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-sage px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.06em] text-primary">
-                        <CalendarDays size={10} aria-hidden="true" />
-                        {scheduleLabel(event.date)}
-                      </span>
-                    </Link>
-                  ))}
-
-                {!eventsQuery.isLoading &&
-                  !eventsQuery.isError &&
-                  events.length === 0 && (
-                    <div className="px-4 py-5">
-                      <p className="inline-flex items-center gap-1.5 text-[12px] text-text-muted">
-                        <CalendarDays size={13} aria-hidden="true" />
-                        No upcoming sessions yet.
-                      </p>
+                  return (
+                    <li key={event._id}>
                       <Link
-                        to="/events"
-                        className="mt-2 flex items-center gap-1 text-[12px] font-medium text-primary"
+                        to={`/events/${event._id}`}
+                        className="group flex items-start gap-3 py-3.5 transition-colors hover:bg-sage/40"
                       >
-                        Browse the calendar
-                        <ArrowUpRight size={12} aria-hidden="true" />
+                        <span className="w-9 shrink-0 text-center">
+                          <span className="block text-[15px] font-semibold leading-none tabular-nums text-text-primary">
+                            {date.day}
+                          </span>
+                          <span className="mt-0.5 block text-[11.5px] text-text-muted">
+                            {date.month}
+                          </span>
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13px] font-medium text-text-primary group-hover:text-primary-strong">
+                            {event.title}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[12px] text-text-muted">
+                            {[timeOf(event.date), event.host?.fullname]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        </span>
                       </Link>
-                    </div>
-                  )}
+                    </li>
+                  );
+                })}
 
-                {eventsQuery.isError && (
-                  <div className="px-4 py-5">
-                    <p className="text-[12px] text-text-muted">
-                      The calendar could not be loaded.
+              {!eventsQuery.isLoading &&
+                !eventsQuery.isError &&
+                events.length === 0 && (
+                  <li className="py-5">
+                    <p className="inline-flex items-center gap-1.5 text-[13px] text-text-muted">
+                      <CalendarDays size={13} aria-hidden="true" />
+                      No upcoming sessions yet.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => eventsQuery.refetch()}
-                      className="mt-1.5 text-[12px] font-medium text-primary hover:underline"
+                    <Link
+                      to="/events"
+                      className="mt-1.5 block text-[13px] font-medium text-primary-strong hover:underline"
                     >
-                      Try again
-                    </button>
-                  </div>
+                      Browse the calendar
+                    </Link>
+                  </li>
                 )}
-              </div>
-            </div>
 
-            <Link
-              to="/events"
-              className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-primary"
-            >
-              View all events
-              <ArrowRight size={12} aria-hidden="true" />
-            </Link>
+              {eventsQuery.isError && (
+                <li className="py-5">
+                  <p className="text-[13px] text-text-muted">
+                    The calendar could not be loaded.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => eventsQuery.refetch()}
+                    className="mt-1.5 text-[13px] font-medium text-primary-strong hover:underline"
+                  >
+                    Try again
+                  </button>
+                </li>
+              )}
+            </ul>
           </section>
         </aside>
       </div>
@@ -638,41 +577,42 @@ export const DashboardPage = () => {
   );
 };
 
-
 /**
  * The weekly goal comes straight from the account preferences, so changing it
  * in Settings is reflected here without a separate request.
  */
-const WeeklyGoalCard = () => {
-  const { settings, isLoading } = usePreferences();
-  const minutes = Number(settings.weeklyGoalMinutes) || 180;
-  const hours = Math.round((minutes / 60) * 10) / 10;
-  const perDay = Math.round(minutes / 5);
+const WeeklyGoalBlock = () => {
+  const isLoading = useAppSelector(selectPreferencesLoading);
+  // Memoized derivation: returns the same object until the goal itself changes,
+  // so saving an unrelated preference does not touch this block.
+  const { hours, perDay } = useAppSelector(selectWeeklyGoal);
 
   return (
-    <section className="mb-8 rounded-[16px] bg-sage px-5 py-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="section-label inline-flex items-center gap-1.5">
-          <Target size={12} strokeWidth={2} aria-hidden="true" />
-          Weekly goal
+    <section
+      aria-labelledby="goal-heading"
+      className="border-t border-line pt-5"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="goal-heading" className="section-title">
+          Weekly study goal
         </h2>
         <Link
           to="/profile/settings"
-          className="text-[11.5px] font-medium text-primary hover:underline"
+          className="text-[12.5px] font-medium text-primary-strong hover:underline"
         >
           Adjust
         </Link>
       </div>
 
-      <p className="mt-2 flex items-baseline gap-1.5">
-        <span className="text-[26px] font-bold leading-none tracking-[-0.03em] text-primary">
+      <p className="mt-3 flex items-baseline gap-2">
+        <span className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-text-primary">
           {isLoading ? "—" : hours}
         </span>
-        <span className="text-[12px] text-text-secondary">hours per week</span>
+        <span className="text-[13px] text-text-secondary">hours a week</span>
       </p>
 
-      <p className="mt-2 text-[11.5px] leading-5 text-text-secondary">
-        Roughly {perDay} minutes on five days keeps the track moving.
+      <p className="mt-2 text-[13px] leading-5 text-text-muted">
+        About {perDay} minutes on five days covers it.
       </p>
     </section>
   );

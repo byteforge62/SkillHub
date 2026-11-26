@@ -12,7 +12,7 @@ export const Spinner = ({ size = "md", className, label = "Loading" }) => (
   <span
     role="status"
     aria-label={label}
-    className={cn("inline-flex items-center justify-center text-primary", className)}
+    className={cn("inline-flex items-center justify-center text-primary-strong", className)}
   >
     <Loader2
       size={sizes[size] ?? sizes.md}

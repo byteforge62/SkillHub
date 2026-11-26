@@ -27,7 +27,7 @@ export const AdminDashboardPage = () => {
   return (
     <div className="mx-auto max-w-7xl">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+        <p className="text-[12.5px] font-mediumr text-primary-strong">
           Administration
         </p>
         <h1 className="mt-2 text-[26px] font-bold tracking-[-0.03em]">

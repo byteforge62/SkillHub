@@ -97,8 +97,8 @@ export const CommunityDetailPage = () => {
   if (communityQuery.isLoading) {
     return (
       <main className="container-wide py-12" role="status">
-        <Skeleton className="h-40 w-full rounded-3xl" />
-        <Skeleton className="mt-4 h-64 w-full rounded-3xl" />
+        <Skeleton className="h-40 w-full rounded-[14px]" />
+        <Skeleton className="mt-4 h-64 w-full rounded-[14px]" />
         <span className="sr-only">Loading community...</span>
       </main>
     );
@@ -142,7 +142,7 @@ export const CommunityDetailPage = () => {
         <div className="container-wide relative py-10 sm:py-14">
           <Link
             to="/communities"
-            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-muted transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-muted transition-colors hover:text-primary-strong"
           >
             ← All communities
           </Link>
@@ -183,7 +183,7 @@ export const CommunityDetailPage = () => {
           </div>
 
           {(joinMutation.isError || leaveMutation.isError) && (
-            <p className="mt-4 text-[12.5px] text-error" role="alert">
+            <p className="mt-4 text-[13px] text-error" role="alert">
               {joinMutation.error?.response?.data?.message ||
                 leaveMutation.error?.response?.data?.message ||
                 "Your membership could not be updated."}
@@ -222,14 +222,14 @@ export const CommunityDetailPage = () => {
                 />
 
                 {createPostMutation.isError && (
-                  <p className="mt-2 text-[12.5px] text-error" role="alert">
+                  <p className="mt-2 text-[13px] text-error" role="alert">
                     {createPostMutation.error?.response?.data?.message ||
                       "Your post could not be published."}
                   </p>
                 )}
 
                 <div className="mt-3 flex items-center justify-between gap-3">
-                  <span className="text-[11.5px] text-text-muted">
+                  <span className="text-[12px] text-text-muted">
                     {postContent.length}/10000
                   </span>
                   <Button
@@ -244,10 +244,10 @@ export const CommunityDetailPage = () => {
             </Card>
           ) : (
             <Card variant="sage" className="text-center">
-              <p className="text-[13.5px] font-medium text-primary">
+              <p className="text-[13.5px] font-medium text-primary-strong">
                 Join this community to start a discussion.
               </p>
-              <p className="mt-1 text-[12.5px] text-text-secondary">
+              <p className="mt-1 text-[13px] text-text-secondary">
                 You can read every public thread without joining.
               </p>
             </Card>
@@ -256,7 +256,7 @@ export const CommunityDetailPage = () => {
           <div className="mt-8 flex items-end justify-between gap-3">
             <h2 className="text-[19px] font-bold tracking-[-0.03em]">Discussion</h2>
             {posts.length > 0 && (
-              <span className="text-[12px] text-text-muted">
+              <span className="text-[12.5px] text-text-muted">
                 {feed?.total ?? posts.length} posts
               </span>
             )}
@@ -264,7 +264,7 @@ export const CommunityDetailPage = () => {
 
           <div className="mt-4 space-y-3">
             {postsQuery.isLoading &&
-              [0, 1].map((item) => <Skeleton key={item} className="h-40 rounded-3xl" />)}
+              [0, 1].map((item) => <Skeleton key={item} className="h-40 rounded-[14px]" />)}
 
             {postsQuery.isError && (
               <EmptyState
@@ -314,10 +314,10 @@ export const CommunityDetailPage = () => {
                         <p className="truncate text-[13.5px] font-semibold text-text-primary">
                           {post.userId?.fullname || "Community member"}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-text-muted">
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-text-muted">
                           {formatTimestamp(post.createdAt)}
                           {post.isPinned && (
-                            <span className="inline-flex items-center gap-1 text-primary">
+                            <span className="inline-flex items-center gap-1 text-primary-strong">
                               <Pin size={10} aria-hidden="true" />
                               Pinned
                             </span>
@@ -356,8 +356,8 @@ export const CommunityDetailPage = () => {
                       aria-pressed={Boolean(hasLiked)}
                       onClick={() => likeMutation.mutate(post._id)}
                       className={[
-                        "inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors",
-                        hasLiked ? "text-primary" : "text-text-muted hover:text-primary",
+                        "inline-flex items-center gap-1.5 text-[12.5px] font-medium transition-colors",
+                        hasLiked ? "text-primary-strong" : "text-text-muted hover:text-primary-strong",
                       ].join(" ")}
                     >
                       <Heart
@@ -369,7 +369,7 @@ export const CommunityDetailPage = () => {
                       {post.likeCount ?? post.likes?.length ?? 0}
                     </button>
 
-                    <span className="inline-flex items-center gap-1.5 text-[12px] text-text-muted">
+                    <span className="inline-flex items-center gap-1.5 text-[12.5px] text-text-muted">
                       <MessageSquare size={13} strokeWidth={2} aria-hidden="true" />
                       {post.commentCount ?? comments.length}
                     </span>
@@ -379,10 +379,10 @@ export const CommunityDetailPage = () => {
                     <div className="mt-4 space-y-3 border-l-2 border-sage-soft pl-4">
                       {comments.map((comment) => (
                         <div key={comment._id}>
-                          <p className="text-[11.5px] font-semibold text-text-secondary">
+                          <p className="text-[12px] font-semibold text-text-secondary">
                             {comment.userId?.fullname || "Member"}
                           </p>
-                          <p className="mt-0.5 whitespace-pre-line text-[12.5px] leading-6 text-text-muted">
+                          <p className="mt-0.5 whitespace-pre-line text-[13px] leading-6 text-text-muted">
                             {comment.content}
                           </p>
                         </div>
@@ -406,7 +406,7 @@ export const CommunityDetailPage = () => {
 
                     <input
                       id={`comment-${post._id}`}
-                      className="h-10 flex-1 rounded-full border border-[color:var(--color-line)] bg-white px-4 text-[13px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
+                      className="h-10 flex-1 rounded-full border border-[color:var(--color-line)] bg-surface px-4 text-[13px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
                       placeholder="Add a comment"
                       value={commentDrafts[post._id] || ""}
                       onChange={(event) =>
@@ -437,7 +437,7 @@ export const CommunityDetailPage = () => {
             {(likeMutation.isError ||
               commentMutation.isError ||
               deletePostMutation.isError) && (
-              <p className="text-[12.5px] text-error" role="alert">
+              <p className="text-[13px] text-error" role="alert">
                 {likeMutation.error?.response?.data?.message ||
                   commentMutation.error?.response?.data?.message ||
                   deletePostMutation.error?.response?.data?.message ||

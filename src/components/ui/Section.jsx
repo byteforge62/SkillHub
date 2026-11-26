@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 const tones = {
   canvas: "bg-background",
   transparent: "bg-transparent",
-  surface: "bg-white",
+  surface: "bg-surface",
   sage: "bg-sage",
   forest: "bg-forest-deep text-text-on-dark",
 };
@@ -34,6 +34,7 @@ export const Section = ({
 );
 
 export const SectionHeading = ({
+  label,
   title,
   description,
   action,
@@ -51,6 +52,25 @@ export const SectionHeading = ({
     )}
   >
     <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
+      {label && (
+        <p
+          className={cn(
+            "eyebrow-row mb-2.5",
+            align === "center" && "justify-center",
+            tone === "dark" && "!text-text-on-dark-muted",
+          )}
+        >
+          <span
+            className={cn(
+              "accent-rule",
+              tone === "dark" && "bg-primary-light",
+            )}
+            aria-hidden="true"
+          />
+          {label}
+        </p>
+      )}
+
       <h2
         className={cn(
           "display-3",
@@ -64,7 +84,7 @@ export const SectionHeading = ({
       {description && (
         <p
           className={cn(
-            "mt-3 text-[15px] leading-7 sm:text-base",
+            "mt-3 text-[15.5px] leading-7 sm:text-base",
             tone === "dark"
               ? "text-text-on-dark-secondary"
               : "text-text-secondary",

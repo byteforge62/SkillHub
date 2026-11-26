@@ -10,7 +10,7 @@ export const UnauthorizedPage = () => (
       icon={ShieldAlert}
       title="You don't have access to this page"
       description="Your account is signed in, but this area needs different permissions. Go back to your workspace, or sign in with another account."
-      className="w-full max-w-lg bg-white"
+      className="w-full max-w-lg bg-surface"
       action={
         <div className="flex flex-wrap justify-center gap-3">
           <Button as={Link} to="/dashboard" iconLeft={ArrowLeft}>

@@ -150,7 +150,7 @@ export const EventManagementPage = () => {
       <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <Card>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sage text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sage text-primary-strong">
               <PenLine size={16} strokeWidth={1.9} aria-hidden="true" />
             </span>
             <h2 className="text-[15px] font-semibold tracking-[-0.02em]">
@@ -214,13 +214,13 @@ export const EventManagementPage = () => {
             />
 
             {(formError || saveError) && (
-              <p className="text-[12.5px] text-error" role="alert">
+              <p className="text-[13px] text-error" role="alert">
                 {formError || saveError}
               </p>
             )}
 
             {saveMessage && (
-              <p className="text-[12.5px] text-success" role="status">
+              <p className="text-[13px] text-success" role="status">
                 {saveMessage}
               </p>
             )}
@@ -237,13 +237,13 @@ export const EventManagementPage = () => {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[17px] font-bold tracking-[-0.025em]">Your events</h2>
             {events.length > 0 && (
-              <span className="text-[12px] text-text-muted">{events.length} total</span>
+              <span className="text-[12.5px] text-text-muted">{events.length} total</span>
             )}
           </div>
 
           <div className="mt-3.5 space-y-2.5">
             {isLoading &&
-              [0, 1].map((item) => <Skeleton key={item} className="h-24 rounded-3xl" />)}
+              [0, 1].map((item) => <Skeleton key={item} className="h-24 rounded-[14px]" />)}
 
             {isError && (
               <EmptyState
@@ -278,7 +278,7 @@ export const EventManagementPage = () => {
                       {status}
                     </Badge>
 
-                    <span className="text-[11px] text-text-muted">
+                    <span className="text-[11.5px] text-text-muted">
                       {formatEventDate(event.date)}
                     </span>
                   </div>
@@ -287,7 +287,7 @@ export const EventManagementPage = () => {
                     {event.title}
                   </h3>
 
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-[11.5px] text-text-muted">
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-[12px] text-text-muted">
                     <MapPin size={11} aria-hidden="true" />
                     <span className="truncate">{event.location}</span>
                   </p>
@@ -343,13 +343,13 @@ export const EventManagementPage = () => {
             })}
 
             {publishMutation.isError && (
-              <p className="text-[12.5px] text-error" role="alert">
+              <p className="text-[13px] text-error" role="alert">
                 The event could not be published. Please try again.
               </p>
             )}
 
             {cancelMutation.isError && (
-              <p className="text-[12.5px] text-error" role="alert">
+              <p className="text-[13px] text-error" role="alert">
                 The event could not be cancelled. Please try again.
               </p>
             )}

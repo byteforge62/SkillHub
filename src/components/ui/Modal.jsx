@@ -62,73 +62,77 @@ export const Modal = ({
 
   return createPortal(
     open && (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center px-4 pb-8 pt-[12vh] sm:px-6">
-          <motion.button
-            type="button"
-            aria-label="Close dialog"
-            tabIndex={-1}
-            onClick={onClose}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: prefersReduced ? 0 : 0.2 }}
-            className="absolute inset-0 h-full w-full cursor-default bg-[#0f221a]/35 backdrop-blur-[3px]"
-          />
+      <div className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center px-4 pb-8 pt-[12vh] sm:px-6">
+        <motion.button
+          type="button"
+          aria-label="Close dialog"
+          tabIndex={-1}
+          onClick={onClose}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: prefersReduced ? 0 : 0.2 }}
+          className="absolute inset-0 h-full w-full cursor-default bg-forest-deep/40"
+        />
 
-          <motion.div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={!title ? "Dialog" : undefined}
-            aria-labelledby={title ? labelledBy || "modal-title" : undefined}
-            initial={{ opacity: 0, y: prefersReduced ? 0 : -12, scale: prefersReduced ? 1 : 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 28 }}
-            className={cn(
-              "relative z-10 w-full overflow-hidden rounded-3xl border border-[color:var(--color-line)] bg-white shadow-[0_40px_100px_rgba(15,34,26,0.22)]",
-              sizes[size] ?? sizes.md,
-              className,
-            )}
-          >
-            {(title || showClose) && (
-              <div className="flex items-start justify-between gap-6 border-b border-border-subtle px-6 py-5">
-                <div className="min-w-0">
-                  {title && (
-                    <h2
-                      id="modal-title"
-                      className="text-lg font-semibold tracking-[-0.02em] text-text-primary"
-                    >
-                      {title}
-                    </h2>
-                  )}
-                  {description && (
-                    <p className="mt-1 text-sm leading-6 text-text-secondary">
-                      {description}
-                    </p>
-                  )}
-                </div>
-
-                {showClose && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Close"
-                    className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+        <motion.div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={!title ? "Dialog" : undefined}
+          aria-labelledby={title ? labelledBy || "modal-title" : undefined}
+          initial={{
+            opacity: 0,
+            y: prefersReduced ? 0 : -12,
+            scale: prefersReduced ? 1 : 0.985,
+          }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 300, damping: 28 }}
+          className={cn(
+            "relative z-10 w-full overflow-hidden rounded-[16px] border border-line bg-surface shadow-[0_40px_100px_rgba(8,19,16,0.28)]",
+            sizes[size] ?? sizes.md,
+            className,
+          )}
+        >
+          {(title || showClose) && (
+            <div className="flex items-start justify-between gap-6 border-b border-border-subtle px-6 py-5">
+              <div className="min-w-0">
+                {title && (
+                  <h2
+                    id="modal-title"
+                    className="font-display text-[19px] font-semibold tracking-[-0.025em] text-text-primary"
                   >
-                    <X size={18} aria-hidden="true" />
-                  </button>
+                    {title}
+                  </h2>
+                )}
+                {description && (
+                  <p className="mt-1 text-[14px] leading-6 text-text-secondary">
+                    {description}
+                  </p>
                 )}
               </div>
-            )}
 
-            <div className="px-6 py-5">{children}</div>
+              {showClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close"
+                  className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )}
 
-            {footer && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle bg-[#fafbfa] px-6 py-4">
-                {footer}
-              </div>
-            )}
-          </motion.div>
-        </div>
+          <div className="px-6 py-5">{children}</div>
+
+          {footer && (
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle bg-canvas px-6 py-4">
+              {footer}
+            </div>
+          )}
+        </motion.div>
+      </div>
     ),
     document.body,
   );

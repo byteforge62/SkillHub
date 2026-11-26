@@ -70,7 +70,7 @@ const OtpInput = ({ length = 6, value = "", onChange, error = false }) => {
           className={[
             "h-14 min-w-0 rounded-[8px] border border-[color:var(--color-line)] bg-sage/40 py-3.5 text-center font-mono text-[17px] font-semibold text-text-primary",
             "outline-none transition-[border-color,background-color] duration-200",
-            "focus:border-primary/60 focus:bg-white",
+            "focus:border-primary/60 focus:bg-surface",
             error
               ? "border-error/60"
               : "hover:border-primary/30",

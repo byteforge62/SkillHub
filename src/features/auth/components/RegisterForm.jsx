@@ -36,11 +36,11 @@ export const RegisterForm = () => {
       title="Create your account"
       subtitle="One account for courses, tools, workshops and the people learning beside you."
       footer={
-        <p className="text-center text-[12.5px] text-text-secondary">
+        <p className="text-center text-[13px] text-text-secondary">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-semibold text-primary transition-colors hover:text-primary-hover"
+            className="font-semibold text-primary-strong transition-colors hover:text-primary-hover"
           >
             Sign in
           </Link>

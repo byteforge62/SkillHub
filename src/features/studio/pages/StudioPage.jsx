@@ -41,11 +41,11 @@ const updatedLabel = (value) => {
 
 const Stat = ({ icon: Icon, label, value }) => (
   <div className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage text-primary">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage text-primary-strong">
       <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
     </span>
     <div className="min-w-0">
-      <p className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-text-muted">
+      <p className="text-[12.5px] font-medium text-text-muted">
         {label}
       </p>
       <p className="text-[16px] font-semibold leading-tight tabular-nums text-text-primary">
@@ -80,12 +80,14 @@ export const StudioPage = () => {
   const publishedCount = courses.filter((course) => course.status === "published").length;
   const draftCount = courses.filter((course) => course.status === "draft").length;
   const learners = courses.reduce((total, course) => total + (course.enrollmentCount || 0), 0);
-  const lessons = courses.reduce((total, course) => total + (course.lessonCount || 0), 0);
+  const lessons = courses.reduce(
+    (total, course) => total + (course.totalLessonCount ?? course.lessonCount ?? 0),
+    0,
+  );
 
   return (
     <div>
       <PageHeader
-        eyebrow="Workspace"
         title="Creator studio"
         description="Write what you know, shape it into sections and lessons, then publish it to the catalog."
         action={
@@ -123,7 +125,7 @@ export const StudioPage = () => {
 
       {!coursesQuery.isLoading && !coursesQuery.isError && (
         <>
-          <div className="mt-7 flex flex-wrap divide-x divide-line rounded-[16px] border border-line bg-white">
+          <div className="mt-7 flex flex-wrap divide-x divide-line rounded-[16px] border border-line bg-surface">
             <Stat icon={BookOpen} label="Courses" value={courses.length} />
             <Stat icon={Rocket} label="Published" value={publishedCount} />
             <Stat icon={PenLine} label="Drafts" value={draftCount} />
@@ -145,7 +147,7 @@ export const StudioPage = () => {
               />
             </div>
           ) : (
-            <div className="mt-6 overflow-hidden rounded-[16px] border border-line bg-white">
+            <div className="mt-6 overflow-hidden rounded-[16px] border border-line bg-surface">
               <div className="divide-y divide-line">
                 {courses.map((course) => {
                   const status = statusStyles[course.status] || statusStyles.draft;
@@ -177,11 +179,11 @@ export const StudioPage = () => {
                           </Badge>
                         </div>
 
-                        <p className="mt-1 truncate text-[11.5px] text-text-muted">
+                        <p className="mt-1 truncate text-[12px] text-text-muted">
                           {[
                             categoryName,
                             `${course.sectionCount ?? 0} sections`,
-                            `${course.lessonCount ?? 0} lessons`,
+                            `${course.totalLessonCount ?? course.lessonCount ?? 0} lessons`,
                             `${course.enrollmentCount ?? 0} learners`,
                             updatedLabel(course.updatedAt),
                           ]

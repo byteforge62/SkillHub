@@ -15,7 +15,7 @@ export const ProfilePage = () => {
     return (
       <div className="mx-auto max-w-3xl space-y-5" role="status">
         <Skeleton className="h-9 w-52" />
-        <div className="rounded-3xl border border-[color:var(--color-line)] bg-white p-7">
+        <div className="rounded-[14px] border border-[color:var(--color-line)] bg-surface p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <Skeleton className="h-20 w-20 rounded-full" />
             <div className="flex-1 space-y-2.5">
@@ -25,7 +25,7 @@ export const ProfilePage = () => {
             <Skeleton className="h-11 w-32 rounded-full" />
           </div>
         </div>
-        <Skeleton className="h-48 w-full rounded-3xl" />
+        <Skeleton className="h-48 w-full rounded-[14px]" />
         <span className="sr-only">Loading profile...</span>
       </div>
     );

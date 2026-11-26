@@ -1,14 +1,37 @@
-import {useQuery} from "@tanstack/react-query";
+import { useEffect } from "react";
 
-import { getCurrentUserRequest } from "../api/authApi";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  fetchCurrentUser,
+  selectAuthError,
+  selectAuthStatus,
+  selectCurrentUser,
+} from "@/store/slices/authSlice";
 
+/**
+ * Session access for the whole app. The shape matches the previous
+ * React Query hook so guards, header and settings did not need to change.
+ *
+ * The thunk guards against duplicate requests, so every mounted consumer can
+ * call this safely.
+ */
 const useCurrentUser = () => {
-    return useQuery({
-        queryKey: ["current-user"],
-        queryFn: getCurrentUserRequest,
-        retry: false,
-        staleTime: 5*60*1000
-    })
-}
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(selectCurrentUser);
+  const status = useAppSelector(selectAuthStatus);
+  const error = useAppSelector(selectAuthError);
+
+  useEffect(() => {
+    dispatch(fetchCurrentUser());
+  }, [dispatch]);
+
+  return {
+    data: user,
+    isLoading: status === "idle" || status === "loading",
+    isError: status === "failed",
+    error,
+    refetch: () => dispatch(fetchCurrentUser()),
+  };
+};
 
 export default useCurrentUser;

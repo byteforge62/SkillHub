@@ -58,7 +58,6 @@ export const ToolsPage = () => {
   return (
     <div>
       <PageHeader
-        eyebrow="Practice tools"
         title="Learn it, then take it apart"
         description="Small instruments that run in the browser. Nothing is uploaded — useful when you want to check a token, a pattern or a payload while you study."
         action={
@@ -76,17 +75,17 @@ export const ToolsPage = () => {
                 <div className="flex items-center gap-2">
                   <ShieldCheck
                     size={14}
-                    className="text-primary"
+                    className="text-primary-strong"
                     aria-hidden="true"
                   />
-                  <h2 className="section-label">{category}</h2>
+                  <h2 className="section-title">{category}</h2>
                 </div>
-                <span className="text-[11px] text-text-muted">
+                <span className="text-[11.5px] text-text-muted">
                   {tools.length} {tools.length === 1 ? "tool" : "tools"}
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-[16px] border border-line bg-white">
+              <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
                 <div className="divide-y divide-line">
                   {tools.map((tool) => (
                     <Link
@@ -94,7 +93,7 @@ export const ToolsPage = () => {
                       to={`/tools/${tool.id}`}
                       className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-sage/60"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-sage text-primary">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-sage text-primary-strong">
                         <ToolIcon id={tool.id} />
                       </span>
 
@@ -102,12 +101,12 @@ export const ToolsPage = () => {
                         <p className="truncate text-[13.5px] font-medium text-text-primary">
                           {tool.name}
                         </p>
-                        <p className="mt-0.5 line-clamp-1 text-[12px] text-text-secondary">
+                        <p className="mt-0.5 line-clamp-1 text-[12.5px] text-text-secondary">
                           {tool.description}
                         </p>
                       </div>
 
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-primary">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-primary-strong">
                         Open
                         <ArrowUpRight
                           size={12}
@@ -120,7 +119,7 @@ export const ToolsPage = () => {
                 </div>
               </div>
 
-              <p className="mt-2 text-[11.5px] text-text-muted">
+              <p className="mt-2 text-[12px] text-text-muted">
                 {categoryNote[category] || "Tools to support your learning workflow."}
               </p>
             </section>
@@ -131,7 +130,7 @@ export const ToolsPage = () => {
           <section className="rounded-[16px] bg-forest-deep px-5 py-5 text-text-on-dark">
             <div className="flex items-center gap-2">
               <Terminal size={15} className="text-[#a9ccb8]" aria-hidden="true" />
-              <h2 className="text-[11.5px] font-medium text-text-on-dark-secondary">
+              <h2 className="text-[12px] font-medium text-text-on-dark-secondary">
                 Command palette
               </h2>
             </div>
@@ -141,14 +140,14 @@ export const ToolsPage = () => {
             </p>
 
             <p className="mt-4">
-              <kbd className="rounded border border-white/20 bg-white/10 px-2 py-1 font-mono text-[11px] text-white">
+              <kbd className="rounded border border-white/20 bg-white/10 px-2 py-1 font-mono text-[11.5px] text-white">
                 ⌘K
               </kbd>
             </p>
           </section>
 
-          <section className="rounded-[16px] border border-line bg-white px-5 py-5">
-            <h2 className="section-label">Full learning path</h2>
+          <section className="rounded-[16px] border border-line bg-surface px-5 py-5">
+            <h2 className="section-title">Full learning path</h2>
             <p className="mt-2 text-[13px] leading-[1.55] text-text-secondary">
               Courses pair these instruments with sections, lessons, quizzes and
               saved progress.
@@ -158,7 +157,7 @@ export const ToolsPage = () => {
             </Button>
           </section>
 
-          <p className="text-[11.5px] leading-[1.6] text-text-muted">
+          <p className="text-[12px] leading-[1.6] text-text-muted">
             Input never leaves your browser: these tools parse, format and render
             locally in the page.
           </p>

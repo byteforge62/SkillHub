@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BookOpen,
   CheckCircle2,
   Clock3,
   Languages,
@@ -13,10 +12,8 @@ import {
 
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import CourseThumbnail from "@/components/ui/CourseThumbnail";
 import EmptyState from "@/components/ui/EmptyState";
-import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 
 import { getCourseById } from "../api/courseApi";
@@ -29,7 +26,11 @@ const metaItems = (course) =>
     course.level && { icon: Layers, label: course.level },
     course.language && { icon: Languages, label: course.language },
     course.duration !== undefined &&
-      course.duration !== null && { icon: Clock3, label: `${course.duration} min` },
+      course.duration !== null && {
+        icon: Clock3,
+        label: `${course.duration} min`,
+      },
+    course.lessonCount ? { icon: null, label: `${course.lessonCount} lessons` } : null,
   ].filter(Boolean);
 
 export const CourseDetailsPage = () => {
@@ -37,13 +38,7 @@ export const CourseDetailsPage = () => {
   const enrollmentQuery = useMyEnrollments();
   const enrollMutation = useEnrollInCourse();
 
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["course", courseId],
     queryFn: () => getCourseById(courseId),
     enabled: Boolean(courseId),
@@ -61,15 +56,15 @@ export const CourseDetailsPage = () => {
   if (isLoading) {
     return (
       <div className="space-y-6" role="status">
-        <Skeleton className="h-4 w-40" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Skeleton className="h-3.5 w-32" />
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="space-y-4">
             <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-12 w-4/5" />
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-8 w-64 rounded-full" />
+            <Skeleton className="h-10 w-4/5" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-4 w-56" />
           </div>
-          <Skeleton className="h-[380px] rounded-3xl" />
+          <Skeleton className="h-[360px] rounded-[14px]" />
         </div>
         <span className="sr-only">Loading course...</span>
       </div>
@@ -88,11 +83,11 @@ export const CourseDetailsPage = () => {
           "Something went wrong while loading this course."
         }
         action={
-          <div className="flex flex-wrap justify-center gap-2.5">
-            <Button variant="secondary" onClick={() => refetch()}>
+          <div className="flex flex-wrap gap-2.5">
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
               Try again
             </Button>
-            <Button as={Link} to="/courses" variant="ghost">
+            <Button as={Link} to="/courses" variant="ghost" size="sm">
               Back to catalog
             </Button>
           </div>
@@ -105,42 +100,78 @@ export const CourseDetailsPage = () => {
 
   const categoryName =
     typeof course.category === "object" ? course.category?.name : course.category;
+  const isFree = !Number(course.price);
 
   return (
-    <div>
-      <PageHeader
-        backTo="/courses"
-        backLabel="Course catalog"
-        title={course.title}
-        description={course.description}
-      />
+    <div className="pb-4">
+      <Link
+        to="/courses"
+        className="text-[13px] font-medium text-text-muted transition-colors hover:text-primary-strong"
+      >
+        ← Course catalog
+      </Link>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2">
-            {categoryName && (
-              <Badge variant="sage" size="sm">
-                {categoryName}
+      <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-text-muted">
+            {categoryName && <span>{categoryName}</span>}
+            {course.level && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{course.level}</span>
+              </>
+            )}
+            {isCompleted && (
+              <Badge variant="success" size="sm" className="ml-1">
+                Completed
               </Badge>
             )}
+            {isEnrolled && (
+              <Badge variant="sage" size="sm" className="ml-1">
+                In progress
+              </Badge>
+            )}
+          </div>
 
+          <h1 className="mt-2 text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-text-primary sm:text-[32px]">
+            {course.title}
+          </h1>
+
+          <p className="mt-3 max-w-[62ch] text-[14.5px] leading-[1.7] text-text-secondary">
+            {course.description}
+          </p>
+
+          <dl className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3 text-[13px]">
             {metaItems(course).map((item) => {
               const Icon = item.icon;
 
               return (
-                <Badge key={item.label} variant="outline" size="sm" icon={Icon}>
-                  {item.label}
-                </Badge>
+                <div key={item.label} className="flex items-center gap-1.5">
+                  {Icon && (
+                    <Icon
+                      size={14}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                      className="text-text-muted"
+                    />
+                  )}
+                  <dt className="sr-only">Detail</dt>
+                  <dd className="text-text-secondary">{item.label}</dd>
+                </div>
               );
             })}
-          </div>
+          </dl>
 
           {Array.isArray(course.tags) && course.tags.length > 0 && (
-            <Card>
-              <h2 className="text-[15px] font-semibold tracking-[-0.02em]">
-                What you'll cover
+            <section aria-labelledby="cover-heading" className="mt-8">
+              <h2
+                id="cover-heading"
+                className="text-[16px] font-semibold tracking-[-0.01em] text-text-primary"
+              >
+                What you&apos;ll cover
               </h2>
-              <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+
+              <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
                 {course.tags.map((tag) => (
                   <li
                     key={tag}
@@ -148,35 +179,57 @@ export const CourseDetailsPage = () => {
                   >
                     <CheckCircle2
                       size={15}
-                      strokeWidth={1.9}
-                      className="mt-0.5 shrink-0 text-primary"
+                      strokeWidth={2}
+                      className="mt-1 shrink-0 text-primary-strong"
                       aria-hidden="true"
                     />
                     {tag}
                   </li>
                 ))}
               </ul>
-            </Card>
+            </section>
           )}
 
           {course.overview && (
-            <Card>
-              <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Course overview</h2>
-              <p className="mt-3 whitespace-pre-line text-[14px] leading-7 text-text-secondary">
+            <section aria-labelledby="overview-heading" className="mt-8">
+              <h2
+                id="overview-heading"
+                className="text-[16px] font-semibold tracking-[-0.01em] text-text-primary"
+              >
+                Overview
+              </h2>
+              <p className="mt-3 max-w-[68ch] whitespace-pre-line text-[14px] leading-[1.75] text-text-secondary">
                 {course.overview}
               </p>
-            </Card>
+            </section>
           )}
 
           {course.createdBy && (
-            <Card>
-              <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Instructor</h2>
-              <div className="mt-4 flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage text-primary">
-                  <UserRound size={18} strokeWidth={1.8} aria-hidden="true" />
+            <section
+              aria-labelledby="instructor-heading"
+              className="mt-8 border-t border-line pt-5"
+            >
+              <h2
+                id="instructor-heading"
+                className="text-[13px] font-medium text-text-muted"
+              >
+                Instructor
+              </h2>
+
+              <div className="mt-2 flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sage text-[12.5px] font-semibold text-primary-strong">
+                  {course.createdBy.fullname
+                    ? course.createdBy.fullname
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((word) => word[0])
+                        .join("")
+                        .toUpperCase()
+                    : <UserRound size={16} aria-hidden="true" />}
                 </span>
+
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-semibold text-text-primary">
+                  <p className="truncate text-[14px] font-medium text-text-primary">
                     {course.createdBy.fullname}
                   </p>
                   {course.createdBy.email && (
@@ -186,71 +239,69 @@ export const CourseDetailsPage = () => {
                   )}
                 </div>
               </div>
-            </Card>
+            </section>
           )}
         </div>
 
-        <Card className="lg:sticky lg:top-[92px]">
-          <CourseThumbnail
-            imageUrl={course.imageUrl}
-            title={course.title}
-            categoryName={categoryName}
-            className="aspect-[16/10] w-full"
-            iconSize={34}
-          />
+        <aside className="lg:sticky lg:top-[76px]">
+          <div className="rounded-[14px] border border-line bg-surface p-4">
+            <CourseThumbnail
+              imageUrl={course.imageUrl}
+              title={course.title}
+              categoryName={categoryName}
+              className="aspect-[16/10] w-full"
+              rounded="rounded-[8px]"
+              iconSize={34}
+            />
 
-          <div className="mt-5 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-[11.5px] font-medium text-text-muted">Course price</p>
-              <p className="mt-1 text-[26px] font-bold leading-none tracking-[-0.04em] text-text-primary">
-                ${course.price ?? 0}
+            <div className="mt-4 flex items-baseline justify-between gap-4">
+              <p className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-text-primary">
+                {isFree ? "Free" : `$${course.price}`}
+              </p>
+
+              <p className="text-[12.5px] text-text-muted">
+                {course.duration ? `${course.duration} min of video` : "Self-paced"}
               </p>
             </div>
 
-            {course.duration !== undefined && course.duration !== null && (
-              <Badge variant="outline" size="sm" icon={Clock3}>
-                {course.duration} min
-              </Badge>
-            )}
-          </div>
+            <div className="mt-5">
+              {enrollmentQuery.isLoading ? (
+                <Button fullWidth disabled>
+                  Checking enrollment...
+                </Button>
+              ) : isEnrolled || isCompleted ? (
+                <Button
+                  as={Link}
+                  to={`/learning/${courseId}`}
+                  fullWidth
+                  variant={isCompleted ? "secondary" : "primary"}
+                  iconRight={isCompleted ? undefined : Sparkles}
+                >
+                  {isCompleted ? "Review course" : "Continue learning"}
+                </Button>
+              ) : (
+                <Button
+                  fullWidth
+                  loading={enrollMutation.isPending}
+                  onClick={() => enrollMutation.mutate(courseId)}
+                >
+                  Enrol and start learning
+                </Button>
+              )}
+            </div>
 
-          <div className="mt-5">
-            {enrollmentQuery.isLoading ? (
-              <Button fullWidth disabled>
-                Checking enrollment...
-              </Button>
-            ) : isEnrolled || isCompleted ? (
-              <Button
-                as={Link}
-                to={`/learning/${courseId}`}
-                fullWidth
-                variant={isCompleted ? "secondary" : "primary"}
-                iconRight={Sparkles}
-              >
-                {isCompleted ? "Review course" : "Continue learning"}
-              </Button>
-            ) : (
-              <Button
-                fullWidth
-                loading={enrollMutation.isPending}
-                onClick={() => enrollMutation.mutate(courseId)}
-              >
-                Enrol and start learning
-              </Button>
+            {enrollMutation.isError && (
+              <p className="mt-3 text-[13px] text-error" role="alert">
+                {enrollMutation.error?.response?.data?.message ||
+                  "Enrolment failed. Please try again."}
+              </p>
             )}
-          </div>
 
-          {enrollMutation.isError && (
-            <p className="mt-3 text-[12.5px] text-error" role="alert">
-              {enrollMutation.error?.response?.data?.message ||
-                "Enrolment failed. Please try again."}
+            <p className="mt-3 text-[12.5px] leading-5 text-text-muted">
+              Includes all sections, lessons and quizzes in this course.
             </p>
-          )}
-
-          <p className="mt-3 text-center text-[11.5px] leading-5 text-text-muted">
-            Includes sections, lessons, quizzes and saved progress.
-          </p>
-        </Card>
+          </div>
+        </aside>
       </div>
     </div>
   );
