@@ -15,6 +15,8 @@ import { BookOpen } from "lucide-react";
 
 import { QuizResult } from "./quiz/QuizResult";
 import { ContentBlock } from "./RichContent";
+import { ResourceBadges } from "./ResourceBadges";
+import { StudyPackPanel } from "./StudyPackPanel";
 import { getSafeExternalUrl, isContentBlock } from "./lessonBlockUtils";
 import { queryClient } from "@/lib/query";
 import toolRegistry from "@/features/tools/toolRegistry";
@@ -358,16 +360,12 @@ export const LessonContent = ({
                           </p>
                         )}
                       </div>
-
-                      {resource.type && (
-                        <span className="shrink-0 rounded-full bg-sage px-2.5 py-1 text-xs font-medium capitalize text-text-secondary">
-                          {resource.type}
-                        </span>
-                      )}
                     </div>
 
+                    <ResourceBadges resource={resource} className="mt-4" />
+
                     {resource.tags?.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-3 flex flex-wrap gap-2">
                         {resource.tags.map((tag) => (
                           <span
                             key={tag}
@@ -395,6 +393,8 @@ export const LessonContent = ({
                         This resource link is unavailable.
                       </p>
                     )}
+
+                    <StudyPackPanel resource={resource} />
                   </div>
                 );
               }

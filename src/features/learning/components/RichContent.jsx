@@ -155,7 +155,10 @@ export const CodeBlock = ({ code, language, className }) => {
    --------------------------------------------------------------- */
 
 export const VideoEmbed = ({ data, title, className }) => {
-  const source = detectVideoSource(data?.url);
+  const source = detectVideoSource(data?.url, {
+    startSeconds: data?.startSeconds,
+    endSeconds: data?.endSeconds,
+  });
   const heading = data?.title || title || "";
   const thumbnail =
     getSafeExternalUrl(data?.thumbnail) || source.thumbnail || null;
@@ -212,7 +215,17 @@ export const VideoEmbed = ({ data, title, className }) => {
               {heading}
             </span>
           )}
-          <span className="text-[12px] text-text-muted">{source.providerLabel}</span>
+          <span className="flex flex-wrap items-center gap-x-1.5 text-[12px] text-text-muted">
+            <span>{source.providerLabel}</span>
+            {source.rangeLabel && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-medium text-text-secondary tabular-nums">
+                  {source.rangeLabel}
+                </span>
+              </>
+            )}
+          </span>
         </span>
 
         <a

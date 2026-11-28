@@ -23,7 +23,11 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { SUPPORTED_CODE_LANGUAGES } from "@/lib/syntax";
 import { ContentBlock } from "@/features/learning/components/RichContent";
-import { detectVideoSource } from "@/features/learning/utils/videoEmbed";
+import {
+  detectVideoSource,
+  formatTimecode,
+  parseTimecode,
+} from "@/features/learning/utils/videoEmbed";
 
 const fieldClass =
   "h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-[13px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
@@ -65,7 +69,7 @@ const newBlock = (type) => {
     case "code":
       return { ...base, language: "javascript", code: "" };
     case "video":
-      return { ...base, url: "", title: "", thumbnail: "" };
+      return { ...base, url: "", title: "", thumbnail: "", start: "", end: "" };
     case "image":
       return { ...base, url: "", alt: "", caption: "" };
     case "callout":
@@ -104,6 +108,15 @@ const toEditableBlocks = (lesson) => {
           url: data.url || "",
           title: data.title || "",
           thumbnail: data.thumbnail || "",
+          // Stored as seconds, edited as timecodes so the author reads "14:20".
+          start:
+            typeof data.startSeconds === "number"
+              ? formatTimecode(data.startSeconds)
+              : "",
+          end:
+            typeof data.endSeconds === "number"
+              ? formatTimecode(data.endSeconds)
+              : "",
         };
       case "image":
         return {
@@ -150,6 +163,9 @@ const buildPayload = ({ title, description, minutes, isPreview, blocks }) => ({
         return { type: "code", data: { language: block.language, code: block.code } };
       }
       if (block.type === "video") {
+        const startSeconds = parseTimecode(block.start);
+        const endSeconds = parseTimecode(block.end);
+
         return {
           type: "video",
           data: {
@@ -157,6 +173,8 @@ const buildPayload = ({ title, description, minutes, isPreview, blocks }) => ({
             provider: detectVideoSource(block.url).provider,
             title: block.title.trim(),
             thumbnail: block.thumbnail.trim(),
+            ...(startSeconds !== null ? { startSeconds } : {}),
+            ...(endSeconds !== null ? { endSeconds } : {}),
           },
         };
       }
@@ -351,7 +369,15 @@ const BlockFields = ({ block, onChange }) => {
       );
 
     case "video": {
-      const source = detectVideoSource(block.url);
+      const startSeconds = block.start.trim() ? parseTimecode(block.start) : null;
+      const endSeconds = block.end.trim() ? parseTimecode(block.end) : null;
+      const rangeInvalid =
+        (startSeconds !== null && endSeconds !== null && endSeconds <= startSeconds) ||
+        (startSeconds === null && endSeconds !== null);
+      const source = detectVideoSource(block.url, {
+        startSeconds: rangeInvalid ? null : startSeconds,
+        endSeconds: rangeInvalid ? null : endSeconds,
+      });
 
       return (
         <div className="space-y-3">
@@ -365,6 +391,49 @@ const BlockFields = ({ block, onChange }) => {
             />
           </label>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-[12.5px] font-medium text-text-secondary">
+                Start at (optional)
+              </span>
+              <input
+                className={cn(fieldClass, "mt-1.5 tabular-nums")}
+                value={block.start}
+                onChange={(event) => set({ start: event.target.value })}
+                placeholder="14:20"
+                inputMode="numeric"
+                maxLength={9}
+              />
+            </label>
+
+            <label className="block">
+              <span className="text-[12.5px] font-medium text-text-secondary">
+                Stop at (optional)
+              </span>
+              <input
+                className={cn(fieldClass, "mt-1.5 tabular-nums")}
+                value={block.end}
+                onChange={(event) => set({ end: event.target.value })}
+                placeholder="28:10"
+                inputMode="numeric"
+                maxLength={9}
+              />
+            </label>
+          </div>
+
+          {(block.start.trim() || block.end.trim()) && (
+            <p className="text-[11.5px] leading-5 text-text-muted">
+              mm:ss or h:mm:ss. Learners start at the clip and stop at its end;
+              the player is never rewound to the beginning of the upload.
+            </p>
+          )}
+
+          {rangeInvalid && (
+            <p className="text-[12.5px] text-error" role="alert">
+              The clip needs a start time, and the end must come after it.
+            </p>
+          )}
+
           {block.url.trim() && (
             <div
               className={cn(
@@ -376,7 +445,9 @@ const BlockFields = ({ block, onChange }) => {
               role="status"
             >
               {source.embeddable
-                ? `Detected ${source.providerLabel}. The video will play inside the lesson.`
+                ? source.rangeLabel
+                  ? `Detected ${source.providerLabel}. Learners watch ${source.rangeLabel}.`
+                  : `Detected ${source.providerLabel}. The video will play inside the lesson.`
                 : source.message}
             </div>
           )}
@@ -412,7 +483,20 @@ const BlockFields = ({ block, onChange }) => {
             <div>
               <p className="mb-1.5 text-[12px] font-medium text-text-muted">Preview</p>
               <ContentBlock
-                block={{ type: "video", data: { url: block.url, title: block.title, thumbnail: block.thumbnail } }}
+                block={{
+                  type: "video",
+                  data: {
+                    url: block.url,
+                    title: block.title,
+                    thumbnail: block.thumbnail,
+                    ...(rangeInvalid
+                      ? {}
+                      : {
+                          ...(startSeconds !== null ? { startSeconds } : {}),
+                          ...(endSeconds !== null ? { endSeconds } : {}),
+                        }),
+                  },
+                }}
               />
             </div>
           )}
@@ -594,9 +678,31 @@ const LessonAuthoringEditor = ({
         setError("A code block needs some code.");
         return;
       }
-      if (block.type === "video" && !block.url.trim()) {
-        setError("A video block needs a URL.");
-        return;
+      if (block.type === "video") {
+        if (!block.url.trim()) {
+          setError("A video block needs a URL.");
+          return;
+        }
+
+        const startSeconds = block.start.trim() ? parseTimecode(block.start) : null;
+        const endSeconds = block.end.trim() ? parseTimecode(block.end) : null;
+
+        if (block.start.trim() && startSeconds === null) {
+          setError("The start time is not a valid timecode. Use mm:ss or h:mm:ss.");
+          return;
+        }
+        if (block.end.trim() && endSeconds === null) {
+          setError("The end time is not a valid timecode. Use mm:ss or h:mm:ss.");
+          return;
+        }
+        if (endSeconds !== null && startSeconds === null) {
+          setError("Set a start time before an end time.");
+          return;
+        }
+        if (startSeconds !== null && endSeconds !== null && endSeconds <= startSeconds) {
+          setError("The end time must come after the start time.");
+          return;
+        }
       }
       if (block.type === "image" && !block.url.trim()) {
         setError("An image block needs an image URL.");

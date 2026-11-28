@@ -102,6 +102,14 @@ export const CoursesPage = () => {
             ariaLabel="Filter by level"
           />
 
+          <Link
+            to="/search"
+            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-primary-strong hover:underline"
+          >
+            Semantic search
+            <ArrowUpRight size={12} aria-hidden="true" />
+          </Link>
+
           {isFiltered && (
             <button
               type="button"

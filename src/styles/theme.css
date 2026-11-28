@@ -248,3 +248,91 @@
   --shadow-2xl: 0 32px 80px rgba(0, 0, 0, 0.5);
   --shadow-brand: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px rgba(22, 168, 128, 0.16);
 }
+
+/* ============================================================
+   THE LANDING PAGE IS ALWAYS LIGHT
+   The public entry page is drawn as a printed sheet: warm stock,
+   green ink. If the account is set to dark, these tokens resolve
+   back to their light values for as long as the landing page is
+   mounted, so the header and footer it shares stay coherent.
+   Values mirror the @theme defaults above.
+   ============================================================ */
+[data-theme="dark"]:has(.landing-shell) {
+  color-scheme: light;
+
+  --color-canvas: #f5f3ec;
+  --color-background: #f5f3ec;
+  --color-background-deep: #e8e3d5;
+  --color-background-subtle: #efece2;
+
+  --color-surface: #ffffff;
+  --color-surface-hover: #edf5f0;
+  --color-surface-embedded: #edf5f0;
+  --color-surface-raised: #ffffff;
+  --color-surface-card: #ffffff;
+  --color-surface-elevated: #ffffff;
+
+  --color-paper: #faf8f1;
+  --color-paper-soft: #f1ede3;
+  --color-paper-muted: #e5dfd0;
+  --color-sage: #eaf3ed;
+  --color-sage-soft: #e2efe7;
+  --color-sage-100: #eaf3ed;
+  --color-sage-200: #dceee6;
+  --color-sage-muted: #d3e4d9;
+  --color-sage-deep: #b7d2c4;
+
+  --color-mint: #dceee6;
+  --color-mint-soft: #eaf3ed;
+
+  --color-editorial: #faf8f1;
+  --color-editorial-soft: #f2eee5;
+  --color-editorial-muted: #e9e3d5;
+  --color-warm-neutral: #faf8f1;
+  --color-warm-neutral-soft: #f2eee5;
+
+  --color-border: #e3ded1;
+  --color-border-strong: #cfc8b7;
+  --color-border-subtle: #eeeade;
+  --color-line: #e3ded1;
+
+  --color-text-primary: #12201a;
+  --color-text-secondary: #4f5e56;
+  --color-text-tertiary: #64736a;
+  --color-text-muted: #6f7e75;
+  --color-ink: #10231b;
+  --color-ink-soft: #4c5b53;
+  --color-charcoal: #121c17;
+
+  --color-primary-soft: #e3f5ee;
+  --color-primary-muted: #c4e9db;
+  --color-primary-strong: #0b6b52;
+
+  --color-accent-light: #9dc0ac;
+  --color-success: #1b7a4e;
+  --color-success-soft: #e6f4ed;
+  --color-warning: #9a5b09;
+  --color-warning-soft: #faf0d8;
+  --color-error: #c03a2b;
+  --color-error-soft: #fbeae6;
+
+  --color-forest-deep: #10352b;
+  --color-forest-deep-soft: #16392c;
+  --color-forest-mid: #1c4a3a;
+
+  --shadow-card: 0 1px 2px rgba(21, 63, 50, 0.04),
+    0 10px 26px rgba(21, 63, 50, 0.05);
+  --shadow-header: 0 6px 22px rgba(21, 63, 50, 0.06);
+  --shadow-hover: 0 2px 6px rgba(21, 63, 50, 0.05),
+    0 18px 42px rgba(21, 63, 50, 0.1);
+  --shadow-md: 0 6px 18px rgba(21, 63, 50, 0.06),
+    0 2px 6px rgba(21, 63, 50, 0.03);
+  --shadow-lg: 0 12px 32px rgba(21, 63, 50, 0.08),
+    0 4px 10px rgba(21, 63, 50, 0.04);
+  --shadow-xl: 0 24px 60px rgba(16, 35, 27, 0.14),
+    0 8px 18px rgba(16, 35, 27, 0.04);
+  --shadow-2xl: 0 32px 80px rgba(16, 35, 27, 0.16),
+    0 12px 28px rgba(16, 35, 27, 0.06);
+  --shadow-brand: 0 1px 2px rgba(11, 107, 82, 0.2),
+    0 8px 20px rgba(11, 107, 82, 0.16);
+}

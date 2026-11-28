@@ -18,6 +18,8 @@ import { UnauthorizedPage } from "@/features/auth/pages/UnauthorizedPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import { CoursesPage } from "@/features/courses/pages/CoursesPage";
 import { CourseDetailsPage } from "@/features/courses/pages/CourseDetailsPage";
+import { SearchPage } from "@/features/search/pages/SearchPage";
+import { ResourcesPage } from "@/features/resources/pages/ResourcesPage";
 import { MyLearningPage } from "@/features/enrollment/pages/MyLearningPage";
 import { LearningPage } from "@/features/learning/pages/LearningPage";
 
@@ -93,6 +95,8 @@ const router = createHashRouter([
           { path: "/dashboard", element: <DashboardPage /> },
           { path: "/courses", element: <CoursesPage /> },
           { path: "/courses/:courseId", element: <CourseDetailsPage /> },
+          { path: "/search", element: <SearchPage /> },
+          { path: "/resources", element: <ResourcesPage /> },
           { path: "/learning", element: <MyLearningPage /> },
           { path: "/studio", element: <StudioPage /> },
           { path: "/studio/new", element: <NewCoursePage /> },

@@ -1,10 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+
+import "../../../styles/landing.css";
 
 import { HeroSection } from "../components/HeroSection";
 import { MetricsStrip } from "../components/MetricsStrip";
+import { PathSection } from "../components/PathSection";
 import { ExplorerSection } from "../components/ExplorerSection";
 import { EventsPreview } from "../components/EventsPreview";
+import { CommunitiesSection } from "../components/CommunitiesSection";
+import { RoadmapSection } from "../components/RoadmapSection";
+import { QuestionsSection } from "../components/QuestionsSection";
+import { LearnerStrip } from "../components/LearnerStrip";
+import { BranchBar, BranchSprig } from "../components/BranchArt";
 
+import Button from "@/components/ui/Button";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import { getCourses, getFeaturedCourses } from "@/features/courses/api/courseApi";
 import { getEvents, rsvpEvent } from "@/features/events/api/eventsApi";
@@ -16,6 +27,36 @@ import {
   toggleSprintTask,
 } from "@/features/platform/api/platformApi";
 import toolRegistry from "@/features/tools/toolRegistry";
+
+const ClosingBand = () => (
+  <section className="landing-close">
+    <BranchSprig className="landing-close__leaf" />
+
+    <div className="container-wide landing-close__inner">
+      <div>
+        <h2 className="landing-close__title">
+          Pick one course. Finish the first lesson tonight.
+        </h2>
+
+        <p className="landing-close__desc">
+          Progress is saved lesson by lesson, so an evening&apos;s work is never
+          lost. The catalog, the tools and the workshop calendar all sit behind
+          the same account.
+        </p>
+      </div>
+
+      <div className="landing-close__actions">
+        <Button as={Link} to="/register" size="lg" iconRight={ArrowRight}>
+          Create an account
+        </Button>
+
+        <Button as={Link} to="/login" size="lg" variant="secondary">
+          Sign in
+        </Button>
+      </div>
+    </div>
+  </section>
+);
 
 export const LandingPage = () => {
   const { data: user } = useCurrentUser();
@@ -82,43 +123,48 @@ export const LandingPage = () => {
   const communities = communitiesQuery.data?.data ?? [];
   const tools = toolsQuery.data ?? [];
   const stats = statsQuery.data;
+  const learner = user ? learnerQuery.data ?? null : null;
+
+  const toolCount = stats?.toolsCount ?? toolRegistry.length;
 
   const metrics = [
-    {
-      label: "Courses published",
-      value: stats?.coursesCount ?? "—",
-    },
-    {
-      label: "Members learning",
-      value: stats?.learnersCount ?? "—",
-    },
-    {
-      label: "Browser tools",
-      value: stats?.toolsCount ?? toolRegistry.length,
-    },
-    {
-      label: "Scheduled events",
-      value: stats?.eventsCount ?? "—",
-    },
+    { label: "Courses published", value: stats?.coursesCount ?? "—" },
+    { label: "Members learning", value: stats?.learnersCount ?? "—" },
+    { label: "Browser tools", value: toolCount },
+    { label: "Scheduled events", value: stats?.eventsCount ?? "—" },
   ];
 
   return (
-    <div className="bg-canvas">
+    <div className="landing-shell">
       <HeroSection
         course={courseList[0] ?? null}
+        learner={learner}
         event={events[0] ?? null}
-        community={communities[0] ?? null}
-        toolCount={stats?.toolsCount ?? toolRegistry.length}
-        learner={user ? learnerQuery.data ?? null : null}
+        tool={tools[0] ?? toolRegistry[0] ?? null}
+        courseCount={stats?.coursesCount ?? courseList.length}
+        toolCount={toolCount}
+      />
+
+      <BranchBar
+        courseCount={stats?.coursesCount ?? courseList.length}
+        toolCount={toolCount}
+        eventCount={stats?.eventsCount ?? events.length}
+        communityCount={communities.length}
+      />
+
+      <LearnerStrip
+        learner={learner}
         onToggleSprintTask={
           user ? (index) => sprintMutation.mutate(index) : undefined
         }
-        sprintPending={sprintMutation.isPending}
+        pending={sprintMutation.isPending}
       />
 
-      <div className="container-wide pt-8">
+      <div className="container-wide">
         <MetricsStrip items={metrics} isLoading={statsQuery.isLoading} />
       </div>
+
+      <PathSection />
 
       <ExplorerSection
         courses={courseList}
@@ -126,7 +172,7 @@ export const LandingPage = () => {
         isError={coursesQuery.isError}
         refetch={coursesQuery.refetch}
         tools={tools}
-        toolCount={stats?.toolsCount ?? toolRegistry.length}
+        toolCount={toolCount}
       />
 
       <EventsPreview
@@ -137,6 +183,19 @@ export const LandingPage = () => {
         onRsvp={user ? (eventId) => rsvpMutation.mutate(eventId) : undefined}
         rsvpPendingId={rsvpMutation.isPending ? rsvpMutation.variables : null}
       />
+
+      <CommunitiesSection
+        communities={communities}
+        isLoading={communitiesQuery.isLoading}
+        isError={communitiesQuery.isError}
+        refetch={communitiesQuery.refetch}
+      />
+
+      <RoadmapSection />
+
+      <QuestionsSection />
+
+      <ClosingBand />
     </div>
   );
 };

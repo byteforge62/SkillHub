@@ -1,132 +1,120 @@
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, Wrench } from "lucide-react";
 
-import { AvatarStack } from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
-import { HeroWidgets } from "./HeroWidgets";
+import {
+  CatalogCard,
+  NextLessonCard,
+  ToolTile,
+  WorkshopChip,
+} from "./HeroCards";
 import { fadeUp, stagger } from "@/lib/motion";
 
+const cardUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 200, damping: 24 },
+  },
+};
+
+/**
+ * The opening screen: a misty fern photograph carrying the left half, three
+ * pieces of the real product floating over it, and the statement on the paper
+ * side. Nothing in the deck is invented — each card links to its own record.
+ */
 export const HeroSection = ({
   course = null,
-  community = null,
-  toolCount = 0,
   learner = null,
-  onToggleSprintTask,
-  sprintPending = false,
-}) => {
-  const prefersReduced = useReducedMotion();
-  const learners = community?.recentMembers || [];
-  const memberCount = community?.memberCount ?? 0;
+  event = null,
+  tool = null,
+  courseCount = 0,
+  toolCount = 0,
+}) => (
+  <section className="landing-hero">
+    <div className="landing-hero__media" aria-hidden="true" />
 
-  return (
-    <section className="relative overflow-hidden border-b border-line bg-canvas pb-14 pt-12 sm:pt-16 lg:pb-20 lg:pt-20">
-      <div
-        className="paper-texture pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      />
+    <div className="container-wide landing-hero__inner">
+      <motion.div
+        className="landing-hero__workspace"
+        variants={stagger(0.2, 0.1)}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={cardUp}>
+          {course || learner?.activeCourseProgress ? (
+            <NextLessonCard
+              course={course}
+              progress={learner?.activeCourseProgress ?? null}
+            />
+          ) : (
+            <CatalogCard />
+          )}
+        </motion.div>
 
-      <div className="container-wide relative">
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
-          <motion.div
-            variants={stagger(0.04, 0.07)}
-            initial="hidden"
-            animate="visible"
-            className="pt-2"
+        <motion.div variants={cardUp}>
+          <ToolTile tool={tool} />
+        </motion.div>
+
+        <motion.div variants={cardUp}>
+          <WorkshopChip event={event} />
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        variants={stagger(0.06, 0.07)}
+        initial="hidden"
+        animate="visible"
+        className="landing-hero__copy"
+      >
+        <motion.h1 variants={fadeUp} className="landing-title">
+          Learn the skill.
+          <br />
+          Keep the proof.
+        </motion.h1>
+
+        <motion.p variants={fadeUp} className="landing-lead">
+          SkillHub is a course library: lessons in sequence, quizzes that check
+          the work, and progress that stays with your account. Practise with the
+          browser tools in between, then take your questions to a workshop.
+        </motion.p>
+
+        <motion.div variants={fadeUp} className="landing-hero__actions">
+          <Button as={Link} to="/courses" size="lg" iconRight={ArrowRight}>
+            Browse the catalog
+          </Button>
+
+          <Button
+            as={Link}
+            to="/tools"
+            size="lg"
+            variant="secondary"
+            iconLeft={Wrench}
           >
-            <motion.p variants={fadeUp} className="eyebrow-row mb-5">
-              <span className="accent-rule" aria-hidden="true" />
-              Courses, tools and workshops in one account
-            </motion.p>
+            Open a tool
+          </Button>
+        </motion.div>
 
-            <motion.h1
-              variants={fadeUp}
-              className="display-hero max-w-[19ch] text-text-primary"
-            >
-              Learn a skill, then prove it.
-            </motion.h1>
+        <motion.p variants={fadeUp} className="landing-hero__facts">
+          <span>
+            {courseCount > 0
+              ? `${courseCount} courses published`
+              : "Courses from working instructors"}
+          </span>
 
-            <motion.p
-              variants={fadeUp}
-              className="mt-6 max-w-[50ch] text-[16.5px] leading-[1.7] text-text-secondary"
-            >
-              SkillHub runs structured courses with lessons, quizzes and saved
-              progress. Practise with browser tools, join a workshop, and keep
-              every course you finish in one place.
-            </motion.p>
+          <span className="landing-fact-rule" aria-hidden="true" />
 
-            <motion.div
-              variants={fadeUp}
-              className="mt-8 flex flex-wrap items-center gap-2.5"
-            >
-              <Button as={Link} to="/courses" size="lg" iconRight={ArrowRight}>
-                Browse courses
-              </Button>
-
-              <Button
-                as={Link}
-                to="/tools"
-                size="lg"
-                variant="secondary"
-                iconLeft={Wrench}
-              >
-                Open a tool
-              </Button>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5"
-            >
-              {learners.length > 0 ? (
-                <AvatarStack
-                  people={learners}
-                  max={4}
-                  size="sm"
-                  label={
-                    memberCount > 0
-                      ? `${memberCount} members in the community`
-                      : undefined
-                  }
-                />
-              ) : (
-                <span className="text-[13px] text-text-muted">
-                  Courses, workshops and tools in one account
-                </span>
-              )}
-
-              <span className="h-4 w-px bg-line" aria-hidden="true" />
-
-              <span className="text-[13px] text-text-secondary">
-                {toolCount > 0 ? `${toolCount} browser tools` : "Browser tools"} —
-                no install
-              </span>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: prefersReduced ? 0 : 0.45,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="relative w-full lg:mt-1"
-          >
-            <div className="relative">
-              <HeroWidgets
-                learner={learner}
-                progress={learner?.activeCourseProgress}
-                course={course}
-                onToggleSprintTask={onToggleSprintTask}
-                sprintPending={sprintPending}
-              />
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-};
+          <span>
+            {toolCount > 0
+              ? `${toolCount} tools, nothing to install`
+              : "Tools that run in your browser"}
+          </span>
+        </motion.p>
+      </motion.div>
+    </div>
+  </section>
+);
 
 export default HeroSection;

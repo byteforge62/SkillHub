@@ -1,112 +1,104 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, BookOpen, RefreshCw, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, RefreshCw } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import CourseThumbnail from "@/components/ui/CourseThumbnail";
 import EmptyState from "@/components/ui/EmptyState";
-import Section, { SectionHeading } from "@/components/ui/Section";
 import Skeleton from "@/components/ui/Skeleton";
-import Tabs from "@/components/ui/Tabs";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 const ALL = "all";
+const MAX_ROWS = 6;
 
 const categoryNameOf = (course) =>
   typeof course.category === "object" ? course.category?.name : course.category;
 
-const metaParts = (course) => [
-  course.level,
-  course.lessonCount ? `${course.lessonCount} lessons` : null,
-  course.duration ? `${course.duration} min` : null,
-];
+const metaParts = (course) =>
+  [
+    categoryNameOf(course),
+    course.level,
+    course.lessonCount ? `${course.lessonCount} lessons` : null,
+    course.duration ? `${course.duration} min` : null,
+  ].filter(Boolean);
 
-const CourseRow = ({ course, featured = false }) => {
-  const meta = metaParts(course).filter(Boolean).join(" · ");
-
-  if (featured) {
-    return (
-      <Link
-        to={`/courses/${course._id}`}
-        className="group col-span-full grid min-w-0 gap-5 border-b border-line py-5 transition-colors hover:bg-sage/30 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:items-center sm:gap-6 sm:px-2"
-      >
-        <CourseThumbnail
-          imageUrl={course.imageUrl}
-          title={course.title}
-          categoryName={categoryNameOf(course)}
-          className="aspect-[16/10] w-full sm:aspect-[16/10]"
-          rounded="rounded-[10px]"
-          iconSize={30}
-        />
-
-        <span className="min-w-0">
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            {categoryNameOf(course) && (
-              <span className="text-[12.5px] font-medium text-primary-strong">
-                {categoryNameOf(course)}
-              </span>
-            )}
-            <span className="text-[12.5px] text-text-muted">{meta}</span>
-          </span>
-
-          <span className="mt-1.5 block font-display text-[20px] font-bold leading-[1.25] tracking-[-0.028em] text-text-primary group-hover:text-primary-strong">
-            {course.title}
-          </span>
-
-          <span className="mt-2 line-clamp-2 block max-w-[46ch] text-[14px] leading-[1.65] text-text-secondary">
-            {course.description}
-          </span>
-
-          <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-strong">
-            View course
-            <ArrowRight
-              size={13}
-              aria-hidden="true"
-              className="transition-transform group-hover:translate-x-0.5"
-            />
-          </span>
-        </span>
-      </Link>
-    );
-  }
+/** Meta items are separated by a hairline, not by punctuation. */
+const MetaLine = ({ parts }) => {
+  if (parts.length === 0) return null;
 
   return (
-    <Link
-      to={`/courses/${course._id}`}
-      className="group relative flex min-w-0 items-start gap-4 border-b border-line py-4 transition-colors hover:bg-sage/30 sm:px-2"
-    >
-      <CourseThumbnail
-        imageUrl={course.imageUrl}
-        title={course.title}
-        categoryName={categoryNameOf(course)}
-        className="h-16 w-20 shrink-0 sm:h-[72px] sm:w-24"
-        rounded="rounded-[8px]"
-      />
-
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold tracking-[-0.015em] text-text-primary transition-colors group-hover:text-primary-strong">
-          {course.title}
+    <span className="catalog__meta">
+      {parts.map((part) => (
+        <span key={part} className="catalog__meta-item">
+          {part}
         </span>
-
-        <span className="mt-1 line-clamp-2 block text-[13.5px] leading-[1.6] text-text-secondary">
-          {course.description}
-        </span>
-
-        <span className="mt-1.5 block truncate text-[12px] text-text-muted">
-          {[categoryNameOf(course), meta].filter(Boolean).join(" · ") ||
-            "Self-paced"}
-        </span>
-      </span>
-
-      <ArrowUpRight
-        size={15}
-        className="mt-1 hidden shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-primary-strong sm:block"
-        aria-hidden="true"
-      />
-    </Link>
+      ))}
+    </span>
   );
 };
 
+const SectionHead = ({ title, description, to, linkLabel }) => (
+  <div className="landing-section__head">
+    <h2 className="landing-h2">{title}</h2>
+    <p className="landing-section__desc">{description}</p>
+
+    <Link to={to} className="landing-link">
+      {linkLabel}
+      <ArrowRight size={12} aria-hidden="true" />
+    </Link>
+  </div>
+);
+
+const CatalogRow = ({ course }) => (
+  <Link to={`/courses/${course._id}`} className="catalog__row">
+    <CourseThumbnail
+      imageUrl={course.imageUrl}
+      title={course.title}
+      categoryName={categoryNameOf(course)}
+      className="catalog__cover"
+      rounded="rounded-[8px]"
+      iconSize={18}
+    />
+
+    <span className="min-w-0">
+      <span className="catalog__title block">{course.title}</span>
+
+      {course.description && (
+        <span className="catalog__desc">{course.description}</span>
+      )}
+
+      <MetaLine parts={metaParts(course)} />
+    </span>
+
+    <ArrowUpRight
+      size={16}
+      strokeWidth={1.7}
+      className="catalog__go"
+      aria-hidden="true"
+    />
+  </Link>
+);
+
+const CatalogSkeleton = () => (
+  <div className="catalog">
+    {[0, 1, 2, 3, 4].map((item) => (
+      <div key={item} className="catalog__row">
+        <Skeleton className="catalog__cover rounded-[8px]" />
+        <div className="space-y-2">
+          <Skeleton className="h-3.5 w-2/3 rounded-[3px]" />
+          <Skeleton className="h-3 w-full max-w-sm rounded-[3px]" />
+          <Skeleton className="h-2.5 w-32 rounded-[3px]" />
+        </div>
+        <Skeleton className="h-4 w-4 rounded-[2px]" />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Two index sections: the catalog as a reading list, and the tools as an open
+ * drawer. Real data only — loading, empty and error states are all visible.
+ */
 export const ExplorerSection = ({
   courses = [],
   isLoading = false,
@@ -127,7 +119,7 @@ export const ExplorerSection = ({
     });
 
     return [
-      { value: ALL, label: "All", count: courses.length },
+      { value: ALL, label: "All courses", count: courses.length },
       ...Array.from(counts.entries()).map(([name, count]) => ({
         value: name,
         label: name,
@@ -141,144 +133,151 @@ export const ExplorerSection = ({
     return courses.filter((course) => categoryNameOf(course) === activeCategory);
   }, [courses, activeCategory]);
 
-  const toolList = (tools.length > 0 ? tools : toolRegistry)
-    .slice(0, 4)
-    .map((tool) => ({ id: tool.id, name: tool.name }));
+  const toolList = (tools.length > 0 ? tools : toolRegistry).slice(0, 9);
+  const totalTools = toolCount || tools.length || toolRegistry.length;
 
   return (
-    <Section id="courses" tone="transparent" className="py-16 lg:py-20">
-      <div className="container-wide">
-        <SectionHeading
-          label="Course catalog"
-          title="Start with a course you can finish"
-          description="Each course is a sequence of lessons with quizzes and saved progress. Filter by the discipline you are practising now."
-          action={
-            <Button as={Link} to="/courses" variant="secondary" iconRight={ArrowRight}>
-              Full catalog
-            </Button>
-          }
-        />
-
-        {categoryItems.length > 1 && (
-          <div className="mt-7 overflow-x-auto">
-            <Tabs
-              items={categoryItems}
-              value={activeCategory}
-              onChange={setActiveCategory}
-              size="sm"
-              ariaLabel="Filter courses by category"
+    <>
+      <section id="courses" className="landing-section">
+        <div className="container-wide">
+          <div className="landing-section__grid">
+            <SectionHead
+              title="Course catalog"
+              description="Each course is a sequence of lessons with quizzes. Finished lessons are recorded against your account."
+              to="/courses"
+              linkLabel="All courses"
             />
-          </div>
-        )}
 
-        <div className="mt-6">
-          {isLoading && (
-            <div className="grid gap-x-10 gap-y-0 sm:grid-cols-2">
-              {[0, 1, 2, 3, 4, 5].map((item) => (
-                <div key={item} className="border-b border-line py-4">
-                  <Skeleton className="h-[72px] rounded-[8px]" />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {isError && (
-            <EmptyState
-              tone="error"
-              icon={RefreshCw}
-              title="The catalog didn't load"
-              description="The courses endpoint did not respond. The rest of the page is unaffected."
-              action={
-                <Button variant="secondary" size="sm" onClick={() => refetch?.()}>
-                  Try again
-                </Button>
-              }
-            />
-          )}
-
-          {!isLoading && !isError && visible.length === 0 && (
-            <EmptyState
-              icon={BookOpen}
-              title="No courses in this category yet"
-              description="Published courses appear here as soon as they go live."
-              action={
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => setActiveCategory(ALL)}
+            <div className="landing-section__body">
+              {categoryItems.length > 1 && (
+                <div
+                  className="landing-filters"
+                  role="group"
+                  aria-label="Filter courses by category"
                 >
-                  Show all courses
-                </Button>
-              }
-            />
-          )}
+                  {categoryItems.map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setActiveCategory(item.value)}
+                      data-active={activeCategory === item.value}
+                      aria-pressed={activeCategory === item.value}
+                      className="landing-filter"
+                    >
+                      {item.label}
+                      <span className="landing-filter__count">{item.count}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
-          {!isLoading && !isError && visible.length > 0 && (
-            <div className="grid min-w-0 gap-x-10 border-t border-line sm:grid-cols-2">
-              {visible.map((course, index) => (
-                <CourseRow
-                  key={course._id}
-                  course={course}
-                  featured={index === 0 && visible.length > 1}
-                />
-              ))}
-            </div>
-          )}
+              {isLoading && <CatalogSkeleton />}
 
-          {!isLoading && !isError && visible.length > 0 && (
-            <div className="mt-5">
-              <Link
-                to="/courses"
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-strong hover:underline"
-              >
-                See all {courses.length} courses
-                <ArrowRight size={12} aria-hidden="true" />
-              </Link>
+              {isError && !isLoading && (
+                <div className="landing-empty">
+                  <EmptyState
+                    tone="error"
+                    icon={RefreshCw}
+                    title="The catalog didn't load"
+                    description="The courses endpoint did not respond. The rest of the page is unaffected."
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => refetch?.()}
+                      >
+                        Try again
+                      </Button>
+                    }
+                  />
+                </div>
+              )}
+
+              {!isLoading && !isError && visible.length === 0 && (
+                <div className="landing-empty">
+                  <EmptyState
+                    icon={BookOpen}
+                    title={
+                      activeCategory === ALL
+                        ? "No published courses yet"
+                        : "Nothing in this category yet"
+                    }
+                    description="Courses appear here the moment an instructor publishes one."
+                    action={
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() =>
+                          activeCategory === ALL
+                            ? refetch?.()
+                            : setActiveCategory(ALL)
+                        }
+                      >
+                        {activeCategory === ALL
+                          ? "Check again"
+                          : "Show all courses"}
+                      </Button>
+                    }
+                  />
+                </div>
+              )}
+
+              {!isLoading && !isError && visible.length > 0 && (
+                <>
+                  <div className="catalog">
+                    {visible.slice(0, MAX_ROWS).map((course) => (
+                      <CatalogRow key={course._id} course={course} />
+                    ))}
+                  </div>
+
+                  <Link to="/courses" className="landing-link mt-4">
+                    {visible.length > MAX_ROWS
+                      ? `See the other ${visible.length - MAX_ROWS} courses`
+                      : "Open the catalog"}
+                    <ArrowRight size={12} aria-hidden="true" />
+                  </Link>
+                </>
+              )}
             </div>
-          )}
+          </div>
         </div>
+      </section>
 
-        {toolList.length > 0 && (
-          <div className="mt-12 flex flex-col gap-4 border-t border-line pt-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h3 className="font-display text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
-                {toolCount || toolList.length} developer tools, no install
-              </h3>
-              <p className="mt-0.5 text-[13px] text-text-muted">
-                Format, decode and inspect while you work through a lesson.
+      <section id="tools" className="landing-section">
+        <div className="container-wide">
+          <div className="landing-section__grid">
+            <SectionHead
+              title="Tools in the browser"
+              description="Formatters, decoders and testers that work on the page in front of you. Useful in the middle of a lesson."
+              to="/tools"
+              linkLabel={`All ${totalTools} tools`}
+            />
+
+            <div className="landing-section__body">
+              <div className="tool-shelf">
+                {toolList.map((tool) => (
+                  <Link
+                    key={tool.id}
+                    to={`/tools/${tool.id}`}
+                    className="tool-shelf__item"
+                  >
+                    <span className="tool-shelf__name">{tool.name}</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+
+              <p className="mt-3 text-[12.5px] text-text-muted">
+                Keyboard shortcut for the search:{" "}
+                <kbd className="rounded-[4px] border border-line bg-surface px-1.5 py-0.5 text-[11px]">
+                  Ctrl K
+                </kbd>
               </p>
             </div>
-
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {toolList.map((tool) => (
-                <li key={tool.id}>
-                  <Link
-                    to={`/tools/${tool.id}`}
-                    className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:text-primary-strong"
-                  >
-                    <Wrench size={12} aria-hidden="true" className="text-text-muted" />
-                    {tool.name}
-                    <ArrowUpRight
-                      size={11}
-                      aria-hidden="true"
-                      className="transition-transform group-hover:-translate-y-0.5"
-                    />
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  to="/tools"
-                  className="text-[13px] font-medium text-primary-strong hover:underline"
-                >
-                  All tools
-                </Link>
-              </li>
-            </ul>
           </div>
-        )}
-      </div>
-    </Section>
+        </div>
+      </section>
+    </>
   );
 };
 
