@@ -25,6 +25,7 @@ export const useStudyRoomRealtime = ({
   enabled = true,
   onNote,
   onNoteConflict,
+  onNoteRejected,
   onPresence,
   onCursor,
   onReconnect,
@@ -38,6 +39,7 @@ export const useStudyRoomRealtime = ({
     callbacksRef.current = {
       onNote,
       onNoteConflict,
+      onNoteRejected,
       onPresence,
       onCursor,
       onReconnect,
@@ -76,6 +78,8 @@ export const useStudyRoomRealtime = ({
     const noteListener = (payload) => callbacksRef.current.onNote?.(payload ?? {});
     const noteConflictListener = (payload) =>
       callbacksRef.current.onNoteConflict?.(payload ?? {});
+    const noteRejectedListener = (payload) =>
+      callbacksRef.current.onNoteRejected?.(payload ?? {});
     const presenceListener = (payload) =>
       callbacksRef.current.onPresence?.(payload ?? {});
     const cursorListener = (payload) =>
@@ -90,6 +94,7 @@ export const useStudyRoomRealtime = ({
     socket.on("connect_error", handleDisconnect);
     socket.on("study_room:note", noteListener);
     socket.on("study_room:note:conflict", noteConflictListener);
+    socket.on("study_room:note:rejected", noteRejectedListener);
     socket.on("study_room:presence", presenceListener);
     socket.on("study_room:cursor", cursorListener);
     socket.on("error", errorListener);
@@ -101,6 +106,7 @@ export const useStudyRoomRealtime = ({
       socket.off("connect_error", handleDisconnect);
       socket.off("study_room:note", noteListener);
       socket.off("study_room:note:conflict", noteConflictListener);
+      socket.off("study_room:note:rejected", noteRejectedListener);
       socket.off("study_room:presence", presenceListener);
       socket.off("study_room:cursor", cursorListener);
       socket.off("error", errorListener);

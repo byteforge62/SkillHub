@@ -62,11 +62,7 @@ export const StudyRoomPage = () => {
 
   // Identifies this tab, not this account. The server echoes it back so a
   // second tab signed in as the same user treats the edit as remote.
-  const clientIdRef = useRef(
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-  );
+  const clientIdRef = useRef(crypto.randomUUID());
 
   const room = roomQuery.data?.data;
   const status = roomQuery.error?.response?.status;
@@ -178,6 +174,18 @@ export const StudyRoomPage = () => {
     setSyncState("conflict");
   };
 
+  const handleNoteRejected = (payload) => {
+    // Rate-limited write: nothing was saved, so let the editor retry instead of
+    // keeping a save stuck in flight. The text stays exactly as typed.
+    inFlightRef.current = false;
+    queuedRef.current = false;
+    setRealtimeError(
+      payload.message || "Your edit was not saved. Edit again to retry.",
+    );
+
+    if (!conflictRef.current) setSyncState("rejected");
+  };
+
   const handleReloadLatest = () => {
     const latest = conflictRef.current;
     if (!latest) return;
@@ -237,6 +245,7 @@ export const StudyRoomPage = () => {
     enabled: Boolean(isMember),
     onNote: handleNoteEvent,
     onNoteConflict: handleNoteConflict,
+    onNoteRejected: handleNoteRejected,
     onPresence: handlePresence,
     onCursor: handleCursor,
     onError: (message) => setRealtimeError(message || "Live sync failed"),
@@ -445,7 +454,9 @@ export const StudyRoomPage = () => {
                 ? "Saving…"
                 : syncState === "conflict"
                   ? "Not saved · resolve the conflict"
-                  : `${note.length} characters · saved`}
+                  : syncState === "rejected"
+                    ? "Not saved · edit again to retry"
+                    : `${note.length} characters · saved`}
             </span>
           </div>
 
