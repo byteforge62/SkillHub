@@ -2,30 +2,28 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { registerRequest } from "../api/authApi";
+import apiClient from "@/lib/axios";
 
 const useRegister = () => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    return useMutation({
-        mutationFn: registerRequest,
+  return useMutation({
+    mutationFn: async (payload) => (await apiClient.post("/user", payload)).data,
 
-        onSuccess: ({message,data}) => {
-            toast.success(message);
+    onSuccess: ({ message, data }) => {
+      toast.success(message);
 
-            navigate("/verify-email",{
-                state:{
-                    email: data.email,
-                }
-            })
+      navigate("/verify-email", {
+        state: {
+          email: data.email,
         },
+      });
+    },
 
-        onError:(error) => {
-            toast.error(
-                error.response?.data?.message ?? "Unable to register."
-            )
-        }
-    });
-}
+    onError: (error) => {
+      toast.error(error.response?.data?.message ?? "Unable to register.");
+    },
+  });
+};
 
 export default useRegister;

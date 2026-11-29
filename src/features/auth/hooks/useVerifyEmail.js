@@ -2,25 +2,24 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { verifyEmailRequest } from "../api/authApi";
+import apiClient from "@/lib/axios";
 
 const useVerifyEmail = () => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    return useMutation({
-        mutationFn: verifyEmailRequest,
+  return useMutation({
+    mutationFn: async (payload) =>
+      (await apiClient.post("/verify-email", payload)).data,
 
-        onSuccess: ({message}) => {
-            toast.success(message);
-            navigate("/login")
-        },
+    onSuccess: ({ message }) => {
+      toast.success(message);
+      navigate("/login");
+    },
 
-        onError: (error) => {
-            toast.error(
-                error.response?.data?.message ?? "Verification failed"
-            )
-        }
-    }) 
-}
+    onError: (error) => {
+      toast.error(error.response?.data?.message ?? "Verification failed");
+    },
+  });
+};
 
 export default useVerifyEmail;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 
 import ENV from "@/app/config/env";
-import { getAccessToken } from "@/features/auth/utils/tokenManager";
+import { getAccessToken } from "@/lib/axios";
 
 /**
  * Live updates for one community room.

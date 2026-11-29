@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 
 import ENV from "@/app/config/env";
-import { getAccessToken } from "@/features/auth/utils/tokenManager";
-import apiClient from "@/lib/axios";
+import apiClient, { getAccessToken } from "@/lib/axios";
 
 export const getStudyRooms = async () => {
   const response = await apiClient.get("/study-rooms");

@@ -1,14 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import {
-  getCurrentUserRequest,
-  loginRequest,
-  logoutRequest,
-} from "@/features/auth/api/authApi";
-import {
-  clearAccessToken,
-  setAccessToken,
-} from "@/features/auth/utils/tokenManager";
+import apiClient, { clearAccessToken, setAccessToken } from "@/lib/axios";
 
 // `idle` also means "signed out but not yet asked". Keeping it separate from
 // `failed` lets the guard distinguish "still checking" from "rejected".
@@ -26,7 +18,8 @@ export const fetchCurrentUser = createAsyncThunk(
   "auth/fetchCurrentUser",
   async (_, { rejectWithValue }) => {
     try {
-      return await getCurrentUserRequest();
+      const response = await apiClient.get("/user/me");
+      return response.data.data;
     } catch (error) {
       return rejectWithValue(
         messageFrom(error, "Could not load your account."),
@@ -44,7 +37,10 @@ export const loginUser = createAsyncThunk(
   "auth/login",
   async (credentials, { rejectWithValue }) => {
     try {
-      const response = await loginRequest(credentials);
+      const { data: response } = await apiClient.post(
+        "/loginuser",
+        credentials,
+      );
       setAccessToken(response.data.accessToken);
 
       // The login payload identifies the account as `id`; /user/me uses `_id`.
@@ -68,7 +64,7 @@ export const logoutUser = createAsyncThunk(
   "auth/logout",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await logoutRequest();
+      const { data: response } = await apiClient.post("/logout");
       return response.message || "Logged out successfully.";
     } catch (error) {
       // The local session is cleared either way; an expired cookie must not

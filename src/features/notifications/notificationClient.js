@@ -3,8 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { io } from "socket.io-client";
 
 import ENV from "@/app/config/env";
-import { getAccessToken } from "@/features/auth/utils/tokenManager";
-import apiClient from "@/lib/axios";
+import apiClient, { getAccessToken } from "@/lib/axios";
 
 const getMyNotifications = async () => {
   const response = await apiClient.get("/notifications");

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { initializeAccessToken } from "@/features/auth/utils/tokenManager";
+import { initializeAccessToken } from "@/lib/axios";
 import { getDefaultHome } from "@/features/profile/api/profileApi";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

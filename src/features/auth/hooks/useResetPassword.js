@@ -2,23 +2,24 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { resetPasswordRequest } from "../api/authApi";
+import apiClient from "@/lib/axios";
 
 const useResetPassword = () => {
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: resetPasswordRequest,
+    mutationFn: async (payload) =>
+      (await apiClient.post("/reset-password", payload)).data,
 
-    onSuccess: ({message}) => {
-        toast.success(message);
-        navigate("/login");
+    onSuccess: ({ message }) => {
+      toast.success(message);
+      navigate("/login");
     },
 
     onError: (error) => {
-        toast.error(error.response?.data?.message ?? "unable to reset password.")
-    }
-  })
-}
+      toast.error(error.response?.data?.message ?? "unable to reset password.");
+    },
+  });
+};
 
 export default useResetPassword;

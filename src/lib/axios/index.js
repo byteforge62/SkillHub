@@ -1,11 +1,37 @@
-import {
-  clearAccessToken,
-  getAccessToken,
-  setAccessToken,
-} from "../../features/auth/utils/tokenManager.js";
+import axios from "axios";
 
-// The listener in app/providers/SessionExpiryListener ends the session: the
-// axios client has no access to the store, the router or the query cache.
+// Relative, not aliased, so the Node test runner can import this module.
+import ENV from "../../app/config/env.js";
+
+// The access token is short-lived and kept in memory for synchronous reads by
+// the interceptors, with localStorage only as a reload fallback. The refresh
+// token is deliberately absent here: it lives in an httpOnly cookie so page
+// scripts (and any XSS) cannot read it.
+const ACCESS_TOKEN_KEY = "skillhub-access-token";
+
+let accessToken =
+  typeof localStorage === "undefined"
+    ? null
+    : localStorage.getItem(ACCESS_TOKEN_KEY);
+
+export const setAccessToken = (token) => {
+  accessToken = token;
+  localStorage.setItem(ACCESS_TOKEN_KEY, token);
+};
+
+export const getAccessToken = () => accessToken;
+
+export const clearAccessToken = () => {
+  accessToken = null;
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+};
+
+export const initializeAccessToken = () => {
+  accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+};
+
+// The listener in app/providers/SessionExpiryListener ends the session: this
+// module has no access to the store, the router or the query cache.
 const SESSION_EXPIRED_EVENT = "skillhub:session-expired";
 
 const announceSessionExpired = () => {
@@ -66,8 +92,8 @@ export const setupResponseInterceptor = (client) => {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
-        }).then((accessToken) => {
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        }).then((newAccessToken) => {
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
           return client(originalRequest);
         });
@@ -96,6 +122,32 @@ export const setupResponseInterceptor = (client) => {
       } finally {
         isRefreshing = false;
       }
-    }
+    },
   );
 };
+
+const client = axios.create({
+  baseURL: ENV.API_URL,
+  timeout: 15000,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  withCredentials: true,
+});
+
+client.interceptors.request.use(
+  (config) => {
+    const token = getAccessToken();
+
+    if (token) {
+      config.headers.Authorization = "Bearer " + token;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+setupResponseInterceptor(client);
+
+export default client;
