@@ -9,8 +9,11 @@ import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 
-import { getStudyRoom, joinStudyRoom } from "../api/studyRoomApi";
-import useStudyRoomRealtime from "../hooks/useStudyRoomRealtime";
+import {
+  getStudyRoom,
+  joinStudyRoom,
+  useStudyRoomRealtime,
+} from "../studyRoomClient";
 
 const messageOf = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
@@ -88,6 +91,11 @@ export const StudyRoomPage = () => {
     // A refetch (for example after a reconnect) can discover edits this tab
     // never received. Never replace unsaved text silently.
     if (noteRef.current !== lastSyncedNoteRef.current) {
+      if (sendTimerRef.current) {
+        clearTimeout(sendTimerRef.current);
+        sendTimerRef.current = null;
+      }
+
       const next = {
         note: serverNote,
         noteVersion: serverVersion,
@@ -112,6 +120,13 @@ export const StudyRoomPage = () => {
     [],
   );
 
+  const clearSendTimer = () => {
+    if (sendTimerRef.current) {
+      clearTimeout(sendTimerRef.current);
+      sendTimerRef.current = null;
+    }
+  };
+
   const handleNoteEvent = (payload) => {
     setRealtimeError("");
 
@@ -127,6 +142,12 @@ export const StudyRoomPage = () => {
       inFlightRef.current = false;
       setSyncState("saved");
 
+      // An accepted write resolves any conflict it was based on.
+      if (conflictRef.current && conflictRef.current.noteVersion <= version) {
+        conflictRef.current = null;
+        setConflict(null);
+      }
+
       if (queuedRef.current) {
         queuedRef.current = false;
         flushNote();
@@ -134,9 +155,14 @@ export const StudyRoomPage = () => {
       return;
     }
 
+    // Duplicate or late broadcasts must not replace a newer note.
+    if (version <= noteVersionRef.current) return;
+
     // A partner's edit landed while this tab has unsaved text. Keep the text
     // and let the user choose instead of replacing it under them.
     if (noteRef.current !== lastSyncedNoteRef.current) {
+      clearSendTimer();
+
       const next = {
         note: payload.note ?? "",
         noteVersion: version,
@@ -164,9 +190,17 @@ export const StudyRoomPage = () => {
     queuedRef.current = false;
     setRealtimeError("");
 
+    const version = Number(payload.noteVersion ?? 0);
+
+    // A late conflict for a version already loaded is stale news: showing it
+    // again after reload would demand a second resolution for nothing.
+    if (version <= noteVersionRef.current) return;
+
+    clearSendTimer();
+
     const next = {
       note: payload.note ?? "",
-      noteVersion: Number(payload.noteVersion ?? 0),
+      noteVersion: version,
       updatedBy: payload.updatedBy,
     };
     conflictRef.current = next;
@@ -179,6 +213,7 @@ export const StudyRoomPage = () => {
     // keeping a save stuck in flight. The text stays exactly as typed.
     inFlightRef.current = false;
     queuedRef.current = false;
+    clearSendTimer();
     setRealtimeError(
       payload.message || "Your edit was not saved. Edit again to retry.",
     );
@@ -189,6 +224,10 @@ export const StudyRoomPage = () => {
   const handleReloadLatest = () => {
     const latest = conflictRef.current;
     if (!latest) return;
+
+    // Nothing typed before the conflict should reach the server after the user
+    // chose to discard it.
+    clearSendTimer();
 
     noteRef.current = latest.note;
     lastSyncedNoteRef.current = latest.note;
@@ -203,6 +242,8 @@ export const StudyRoomPage = () => {
   const handleKeepMine = () => {
     const latest = conflictRef.current;
     if (!latest) return;
+
+    clearSendTimer();
 
     // Start from the version we conflicted with so the intentional overwrite
     // is accepted; the text in the editor is what gets saved.

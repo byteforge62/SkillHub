@@ -16,7 +16,7 @@ import {
   createStudyRoom,
   getStudyRooms,
   joinStudyRoom,
-} from "../api/studyRoomApi";
+} from "../studyRoomClient";
 
 const messageOf = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;

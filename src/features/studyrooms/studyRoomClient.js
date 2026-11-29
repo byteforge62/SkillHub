@@ -3,14 +3,27 @@ import { io } from "socket.io-client";
 
 import ENV from "@/app/config/env";
 import { getAccessToken } from "@/features/auth/utils/tokenManager";
+import apiClient from "@/lib/axios";
 
-/**
- * Live transport for one study room.
- *
- * The server persists the note before broadcasting it, so a reconnect can
- * simply refetch the room. Handlers live in a ref: a re-render must not drop an
- * event that is already in flight.
- */
+export const getStudyRooms = async () => {
+  const response = await apiClient.get("/study-rooms");
+  return response.data;
+};
+
+export const getStudyRoom = async (roomId) => {
+  const response = await apiClient.get(`/study-rooms/${roomId}`);
+  return response.data;
+};
+
+export const createStudyRoom = async (payload) => {
+  const response = await apiClient.post("/study-rooms", payload);
+  return response.data;
+};
+
+export const joinStudyRoom = async (roomId) => {
+  const response = await apiClient.post(`/study-rooms/${roomId}/join`);
+  return response.data;
+};
 
 const socketOrigin = () => {
   const configured = ENV.SOCKET_URL || ENV.API_URL || "";
@@ -20,6 +33,11 @@ const socketOrigin = () => {
     .replace(/\/+$/, "");
 };
 
+/**
+ * Live transport for one study room. The server persists the note before
+ * broadcasting, so a reconnect only needs to refetch the room. Callbacks live
+ * in a ref so a re-render cannot drop an event already in flight.
+ */
 export const useStudyRoomRealtime = ({
   roomId,
   enabled = true,
