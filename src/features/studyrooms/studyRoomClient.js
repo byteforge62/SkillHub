@@ -155,5 +155,3 @@ export const useStudyRoomRealtime = ({
 
   return { connected, sendNote, sendCursor };
 };
-
-export default useStudyRoomRealtime;

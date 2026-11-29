@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
-import useNotificationRealtime from "@/features/notifications/hooks/useNotificationRealtime";
+import useNotificationRealtime from "@/features/notifications/notificationClient";
 
 export const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);

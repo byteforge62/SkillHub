@@ -617,12 +617,14 @@ export const StudyRoomPage = () => {
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
-                  {participants.map((participant) => {
+                  {participants.map((participant, index) => {
                     const isYou = String(participant.userId) === String(user?._id);
 
                     return (
+                      // Presence is per socket: two tabs of one account are two
+                      // entries with the same user id.
                       <li
-                        key={`${participant.userId}-${participant.name}`}
+                        key={`${participant.userId}-${index}`}
                         className="flex items-start gap-2 rounded-[9px] border border-line px-2.5 py-2"
                       >
                         <span

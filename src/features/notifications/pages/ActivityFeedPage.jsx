@@ -17,11 +17,11 @@ import Card from "@/components/ui/Card";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 
-import { getActivityFeed } from "../api/notificationApi";
 import {
+  getActivityFeed,
   useNotificationActions,
   useNotifications,
-} from "../hooks/useNotifications";
+} from "../notificationClient";
 
 const messageOf = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;

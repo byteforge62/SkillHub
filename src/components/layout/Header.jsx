@@ -27,7 +27,7 @@ import useLogout from "@/features/auth/hooks/useLogout";
 import {
   useNotificationActions,
   useNotifications,
-} from "@/features/notifications/hooks/useNotifications";
+} from "@/features/notifications/notificationClient";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 const TITLES = {
