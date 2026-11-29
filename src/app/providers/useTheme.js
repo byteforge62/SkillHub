@@ -1,55 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
-
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { selectTheme, themeChanged } from "@/store/slices/themeSlice";
-
-const systemPrefersDark = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-color-scheme: dark)").matches;
+import { useCallback, useEffect } from "react";
 
 /**
- * Theme lives in Redux so the header toggle and the settings screen share one
- * value. This hook is the single place that touches the DOM attribute and
- * localStorage; components only read `theme` / `resolvedTheme` or call it.
+ * SkillHub is a light-only product: every screen is drawn on the same warm
+ * stock canvas with green ink. There is no dark palette to resolve, so this
+ * hook writes the attribute the CSS expects and exposes the same shape the
+ * rest of the app already reads (`theme`, `resolvedTheme`, `setTheme`).
  */
 export const useTheme = () => {
-  const dispatch = useAppDispatch();
-  const theme = useAppSelector(selectTheme);
-  const [systemDark, setSystemDark] = useState(systemPrefersDark);
-
   useEffect(() => {
-    if (typeof window === "undefined") return undefined;
+    if (typeof window === "undefined") return;
 
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (event) => setSystemDark(event.matches);
+    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.style.colorScheme = "light";
 
-    // Listen even when an explicit theme is active: switching back to "system"
-    // must resolve against the current OS setting, not a stale one.
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+    try {
+      // Clear a value saved by an older build that still offered dark mode.
+      localStorage.setItem("theme", "light");
+    } catch {
+      /* private mode; the DOM attribute still applies */
+    }
   }, []);
 
-  const resolvedTheme =
-    theme === "system" ? (systemDark ? "dark" : "light") : theme;
+  // Kept for callers that still pass a theme through; the product stays light.
+  const setTheme = useCallback(() => {}, []);
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", resolvedTheme);
-  }, [resolvedTheme]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {
-      /* private mode; the in-memory value still applies */
-    }
-  }, [theme]);
-
-  const setTheme = useCallback(
-    (nextTheme) => dispatch(themeChanged(nextTheme)),
-    [dispatch],
-  );
-
-  return { theme, resolvedTheme, setTheme };
+  return { theme: "light", resolvedTheme: "light", setTheme };
 };
 
 export default useTheme;

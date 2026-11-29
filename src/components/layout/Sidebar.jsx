@@ -6,6 +6,8 @@ import {
   GraduationCap,
   LayoutDashboard,
   Library,
+  Network,
+  NotebookPen,
   PenLine,
   Search,
   Settings,
@@ -34,6 +36,8 @@ const groups = [
     items: [
       { label: "Resources", to: "/resources", icon: Library },
       { label: "Communities", to: "/communities", icon: Users },
+      { label: "Study rooms", to: "/rooms", icon: NotebookPen },
+      { label: "Skill paths", to: "/skills", icon: Network },
       { label: "Events", to: "/events", icon: CalendarDays },
       { label: "Tools", to: "/tools", icon: Wrench },
     ],

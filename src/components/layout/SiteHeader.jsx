@@ -100,9 +100,16 @@ export const SiteHeader = () => {
     setUserMenuOpen(false);
   };
 
-  useEffect(() => {
-    closeAll();
-  }, [location.pathname]);
+  // Close menus when the route changes. Adjusting state while rendering the
+  // changed value avoids a second render pass just to reset the popovers.
+  const [lastPathname, setLastPathname] = useState(location.pathname);
+
+  if (location.pathname !== lastPathname) {
+    setLastPathname(location.pathname);
+    setOpenMenu(null);
+    setMobileOpen(false);
+    setUserMenuOpen(false);
+  }
 
   useEffect(() => {
     const onPointerDown = (event) => {

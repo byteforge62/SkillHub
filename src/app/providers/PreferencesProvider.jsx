@@ -9,8 +9,6 @@ import {
   selectAppearancePreferences,
 } from "@/store/slices/preferencesSlice";
 
-import { useTheme } from "./useTheme";
-
 const applyDomPreferences = (settings) => {
   if (typeof document === "undefined") return;
 
@@ -43,7 +41,6 @@ export const PreferencesProvider = ({ children }) => {
   const { data: user } = useCurrentUser();
   // Login responses identify the account as `id`; /user/me uses `_id`.
   const userId = user?._id || user?.id;
-  const { theme, setTheme } = useTheme();
   const appearance = useAppSelector(selectAppearancePreferences, shallowEqual);
 
   useEffect(() => {
@@ -60,11 +57,7 @@ export const PreferencesProvider = ({ children }) => {
     if (!userId) return;
 
     applyDomPreferences(appearance);
-
-    if (appearance.theme && appearance.theme !== theme) {
-      setTheme(appearance.theme);
-    }
-  }, [userId, appearance, theme, setTheme]);
+  }, [userId, appearance]);
 
   return children;
 };

@@ -1,9 +1,10 @@
-import { createHashRouter, Link } from "react-router-dom";
+import { createHashRouter } from "react-router-dom";
 
 import PublicLayout from "@/layouts/PublicLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import ProtectedRoute from "./ProtectedRoute";
+import NotFoundPage from "./NotFoundPage";
 
 import { LandingPage } from "@/features/home/pages/LandingPage";
 
@@ -19,6 +20,10 @@ import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import { CoursesPage } from "@/features/courses/pages/CoursesPage";
 import { CourseDetailsPage } from "@/features/courses/pages/CourseDetailsPage";
 import { SearchPage } from "@/features/search/pages/SearchPage";
+import { StudyRoomsPage } from "@/features/studyrooms/pages/StudyRoomsPage";
+import { StudyRoomPage } from "@/features/studyrooms/pages/StudyRoomPage";
+import { SkillTreePage } from "@/features/skills/pages/SkillTreePage";
+import { ActivityFeedPage } from "@/features/notifications/pages/ActivityFeedPage";
 import { ResourcesPage } from "@/features/resources/pages/ResourcesPage";
 import { MyLearningPage } from "@/features/enrollment/pages/MyLearningPage";
 import { LearningPage } from "@/features/learning/pages/LearningPage";
@@ -42,30 +47,6 @@ import { CommunityDetailPage } from "@/features/community/pages/CommunityDetailP
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
 import { ProfileEdit } from "@/features/profile/pages/ProfileEdit";
 import { ProfileSettings } from "@/features/profile/pages/ProfileSettings";
-
-import Button from "@/components/ui/Button";
-import EmptyState from "@/components/ui/EmptyState";
-import { Compass } from "lucide-react";
-
-const NotFoundPage = () => (
-  <div className="container-narrow py-32">
-    <EmptyState
-      icon={Compass}
-      title="This page doesn't exist"
-      description="The address may have changed. Start from the landing page or jump back into your workspace."
-      action={
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button as={Link} to="/">
-            Back to SkillHub
-          </Button>
-          <Button as={Link} to="/dashboard" variant="secondary">
-            Go to workspace
-          </Button>
-        </div>
-      }
-    />
-  </div>
-);
 
 const router = createHashRouter([
   {
@@ -97,6 +78,10 @@ const router = createHashRouter([
           { path: "/courses/:courseId", element: <CourseDetailsPage /> },
           { path: "/search", element: <SearchPage /> },
           { path: "/resources", element: <ResourcesPage /> },
+          { path: "/rooms", element: <StudyRoomsPage /> },
+          { path: "/rooms/:roomId", element: <StudyRoomPage /> },
+          { path: "/skills", element: <SkillTreePage /> },
+          { path: "/activity", element: <ActivityFeedPage /> },
           { path: "/learning", element: <MyLearningPage /> },
           { path: "/studio", element: <StudioPage /> },
           { path: "/studio/new", element: <NewCoursePage /> },

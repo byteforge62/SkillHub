@@ -16,11 +16,9 @@ import {
   Video,
 } from "lucide-react";
 import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 import { cn } from "@/lib/cn";
 import { normalizeCodeLanguage, SyntaxHighlighter } from "@/lib/syntax";
-import { useTheme } from "@/app/providers/useTheme";
 import { getSafeExternalUrl } from "./lessonBlockUtils";
 import { detectVideoSource } from "../utils/videoEmbed";
 
@@ -92,7 +90,6 @@ export const Markdown = ({ children, className }) => {
    --------------------------------------------------------------- */
 
 export const CodeBlock = ({ code, language, className }) => {
-  const { resolvedTheme } = useTheme();
   const [copied, setCopied] = useState(false);
   const value = String(code ?? "");
   const label = language || "code";
@@ -128,7 +125,7 @@ export const CodeBlock = ({ code, language, className }) => {
 
       <SyntaxHighlighter
         language={normalizeCodeLanguage(label)}
-        style={resolvedTheme === "dark" ? vscDarkPlus : oneLight}
+        style={oneLight}
         customStyle={{
           margin: 0,
           padding: "1rem 1.15rem",

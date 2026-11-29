@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { formatDistanceToNow } from "date-fns";
 import {
   Bell,
   BookOpen,
@@ -16,17 +17,17 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 
 import Avatar from "@/components/ui/Avatar";
-import ProgressBar from "@/components/ui/ProgressBar";
 import SearchDialog from "@/components/ui/SearchDialog";
+import Skeleton from "@/components/ui/Skeleton";
 import { dropdownMotion } from "@/lib/motion";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import useLogout from "@/features/auth/hooks/useLogout";
-import useMyEnrollments from "@/features/enrollment/hooks/useEnrollment";
-import { getEvents } from "@/features/events/api/eventsApi";
-import { formatEventDate } from "@/features/events/utils/eventDate";
+import {
+  useNotificationActions,
+  useNotifications,
+} from "@/features/notifications/hooks/useNotifications";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 const TITLES = {
@@ -40,6 +41,9 @@ const TITLES = {
   "/profile": "Profile",
   "/profile/edit": "Edit profile",
   "/profile/settings": "Settings",
+  "/rooms": "Study rooms",
+  "/skills": "Skill paths",
+  "/activity": "Activity",
 };
 
 const titleFor = (pathname) => {
@@ -49,24 +53,46 @@ const titleFor = (pathname) => {
   if (pathname.startsWith("/events/")) return "Event";
   if (pathname.startsWith("/tools/")) return "Tool";
   if (pathname.startsWith("/communities/")) return "Community";
+  if (pathname.startsWith("/rooms/")) return "Study room";
   return "Workspace";
+};
+
+const timeAgo = (value) => {
+  if (!value) return "";
+
+  try {
+    return formatDistanceToNow(new Date(value), { addSuffix: true });
+  } catch {
+    return "";
+  }
 };
 
 export const Header = ({ onMenuClick }) => {
   const location = useLocation();
   const { data: user } = useCurrentUser();
   const logoutMutation = useLogout();
-  const enrollmentsQuery = useMyEnrollments();
-
-  const eventsQuery = useQuery({
-    queryKey: ["events", "header-stats"],
-    queryFn: () => getEvents({ page: 1, limit: 10 }),
-    staleTime: 5 * 60 * 1000,
-  });
+  const {
+    notifications,
+    unreadCount,
+    isLoading: notificationsLoading,
+    isError: notificationsError,
+    error: notificationsLoadError,
+    refetch: refetchNotifications,
+  } = useNotifications();
+  const { markRead, markAllRead, markingAll } = useNotificationActions();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [activePopover, setActivePopover] = useState(null);
   const headerRef = useRef(null);
+
+  // A popover belongs to the screen that opened it. Adjusting state while
+  // rendering the changed value closes it on navigation without an extra pass.
+  const [lastPathname, setLastPathname] = useState(location.pathname);
+
+  if (location.pathname !== lastPathname) {
+    setLastPathname(location.pathname);
+    setActivePopover(null);
+  }
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -97,27 +123,15 @@ export const Header = ({ onMenuClick }) => {
     return () => window.removeEventListener("skillhub:open-search", openSearch);
   }, []);
 
-  const enrollments = enrollmentsQuery.data?.data || [];
-  const activeCourses = useMemo(
-    () => enrollments.filter((e) => e.status === "active"),
-    [enrollments],
-  );
-
-  const upcomingEvents = useMemo(
-    () =>
-      eventsQuery.data?.data?.filter((e) => new Date(e.startDate) > new Date()) ||
-      [],
-    [eventsQuery.data],
-  );
-
-  const notificationCount = upcomingEvents.length + activeCourses.length;
-
   const searchItems = useMemo(
     () => [
       { label: "Dashboard", to: "/dashboard", group: "Pages", description: "Your learning overview", icon: BookOpen },
       { label: "My learning", to: "/learning", group: "Pages", description: "Enrolled courses", icon: GraduationCap },
       { label: "Course catalog", to: "/courses", group: "Pages", description: "Browse all courses", icon: Sparkles },
       { label: "Communities", to: "/communities", group: "Pages", description: "Discussion rooms", icon: Users },
+      { label: "Study rooms", to: "/rooms", group: "Pages", description: "Live shared notes", icon: Users },
+      { label: "Skill paths", to: "/skills", group: "Pages", description: "Prerequisite graph", icon: Sparkles },
+      { label: "Activity", to: "/activity", group: "Pages", description: "Notifications and recent activity", icon: Bell },
       { label: "Events", to: "/events", group: "Pages", description: "Upcoming workshops", icon: CalendarDays },
       { label: "Profile", to: "/profile", group: "Pages", description: "Your public profile", icon: User },
       { label: "Settings", to: "/profile/settings", group: "Pages", description: "Preferences", icon: Settings },
@@ -135,6 +149,9 @@ export const Header = ({ onMenuClick }) => {
   const togglePopover = (name) => {
     setActivePopover((prev) => (prev === name ? null : name));
   };
+
+  const closeNotifications = () => setActivePopover(null);
+  const recentNotifications = notifications.slice(0, 5);
 
   return (
     <header
@@ -187,7 +204,7 @@ export const Header = ({ onMenuClick }) => {
             type="button"
             onClick={() => togglePopover("notifications")}
             aria-expanded={activePopover === "notifications"}
-            aria-label="Notifications"
+            aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
             className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
               activePopover === "notifications"
                 ? "bg-sage text-primary-strong"
@@ -195,9 +212,9 @@ export const Header = ({ onMenuClick }) => {
             }`}
           >
             <Bell size={17} aria-hidden="true" />
-            {notificationCount > 0 && (
+            {unreadCount > 0 && (
               <span className="absolute right-1 top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary">
-                {notificationCount > 9 ? "9+" : notificationCount}
+                {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
@@ -246,113 +263,122 @@ export const Header = ({ onMenuClick }) => {
                 <p className="text-[13px] font-semibold text-text-primary">
                   Notifications
                 </p>
-                {notificationCount > 0 && (
-                  <span className="text-[12px] text-text-muted">
-                    {notificationCount} active
-                  </span>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => markAllRead()}
+                    disabled={markingAll}
+                    className="text-[12px] font-medium text-primary-strong hover:underline disabled:opacity-60"
+                  >
+                    Mark all read
+                  </button>
                 )}
               </div>
 
-              <div className="h-px bg-border-subtle" />
-
-              <div className="max-h-[340px] overflow-y-auto">
-                {upcomingEvents.length > 0 && (
-                  <div className="py-2">
-                    <p className="px-4 pb-1 text-[12px] text-text-muted">
-                      Upcoming events
-                    </p>
-                    {upcomingEvents.slice(0, 3).map((event) => (
-                      <Link
-                        key={event._id}
-                        to={`/events/${event._id}`}
-                        onClick={() => setActivePopover(null)}
-                        className="flex items-start gap-2.5 px-4 py-2 transition-colors hover:bg-sage/60"
-                      >
-                        <CalendarDays
-                          size={14}
-                          className="mt-0.5 shrink-0 text-text-muted"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate text-[13px] font-medium text-text-primary">
-                            {event.title}
-                          </span>
-                          <span className="mt-0.5 block text-[12px] text-text-muted">
-                            {formatEventDate(event.startDate, event.endDate)}
-                          </span>
-                        </span>
-                      </Link>
+              <div className="max-h-[360px] overflow-y-auto">
+                {notificationsLoading && (
+                  <div className="space-y-2 p-3" role="status">
+                    {[0, 1, 2].map((item) => (
+                      <Skeleton key={item} className="h-12 rounded-[8px]" />
                     ))}
+                    <span className="sr-only">Loading notifications…</span>
                   </div>
                 )}
 
-                {upcomingEvents.length > 0 && activeCourses.length > 0 && (
-                  <div className="h-px bg-border-subtle" />
+                {notificationsError && (
+                  <div className="p-3">
+                    <p className="text-[12.5px] leading-5 text-error" role="alert">
+                      {notificationsLoadError?.response?.data?.message ||
+                        "Notifications could not be loaded."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => refetchNotifications()}
+                      className="mt-2 text-[12px] font-medium text-primary-strong hover:underline"
+                    >
+                      Try again
+                    </button>
+                  </div>
                 )}
 
-                {activeCourses.length > 0 && (
-                  <div className="py-2">
-                    <p className="px-4 pb-1 text-[12px] text-text-muted">
-                      Active learning
+                {!notificationsLoading &&
+                  !notificationsError &&
+                  recentNotifications.length === 0 && (
+                    <p className="px-4 py-8 text-center text-[13px] text-text-muted">
+                      You&apos;re all caught up
                     </p>
-                    {activeCourses.slice(0, 3).map((enrollment) => {
-                      const courseId =
-                        typeof enrollment.courseId === "object"
-                          ? enrollment.courseId._id
-                          : enrollment.courseId;
-                      const courseTitle =
-                        typeof enrollment.courseId === "object"
-                          ? enrollment.courseId.title
-                          : "Course";
+                  )}
+
+                {recentNotifications.length > 0 && (
+                  <ul>
+                    {recentNotifications.map((notification) => {
+                      const content = (
+                        <>
+                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage/70 text-primary-strong">
+                            <Bell size={12} aria-hidden="true" />
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[12.5px] leading-5 text-text-primary">
+                              {notification.message}
+                            </span>
+                            <span className="mt-0.5 block text-[11.5px] text-text-muted">
+                              {timeAgo(notification.createdAt)}
+                            </span>
+                          </span>
+
+                          {!notification.read && (
+                            <span
+                              aria-label="Unread"
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                            />
+                          )}
+                        </>
+                      );
+
+                      const className = `flex items-start gap-2.5 px-4 py-2.5 transition-colors hover:bg-sage/60 ${
+                        notification.read ? "" : "bg-mint/30"
+                      }`;
 
                       return (
-                        <Link
-                          key={enrollment._id}
-                          to={`/learning/${courseId}`}
-                          onClick={() => setActivePopover(null)}
-                          className="flex items-start gap-2.5 px-4 py-2 transition-colors hover:bg-sage/60"
-                        >
-                          <BookOpen
-                            size={14}
-                            className="mt-0.5 shrink-0 text-text-muted"
-                            aria-hidden="true"
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-medium text-text-primary">
-                              {courseTitle}
-                            </span>
-                            <span className="mt-1 flex items-center gap-2">
-                              <ProgressBar
-                                value={enrollment.progress || 0}
-                                size="sm"
-                                className="w-[110px]"
-                              />
-                              <span className="text-[11.5px] text-text-muted">
-                                {enrollment.progress || 0}%
-                              </span>
-                            </span>
-                          </span>
-                        </Link>
+                        <li key={notification._id}>
+                          {notification.link ? (
+                            <Link
+                              to={notification.link}
+                              onClick={() => {
+                                if (!notification.read) markRead(notification._id);
+                                closeNotifications();
+                              }}
+                              className={className}
+                            >
+                              {content}
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!notification.read) markRead(notification._id);
+                              }}
+                              className={`${className} w-full text-left`}
+                            >
+                              {content}
+                            </button>
+                          )}
+                        </li>
                       );
                     })}
-                  </div>
-                )}
-
-                {notificationCount === 0 && (
-                  <p className="px-4 py-8 text-center text-[13px] text-text-muted">
-                    You&apos;re all caught up
-                  </p>
+                  </ul>
                 )}
               </div>
 
               <div className="h-px bg-border-subtle" />
 
               <Link
-                to="/events"
-                onClick={() => setActivePopover(null)}
+                to="/activity"
+                onClick={closeNotifications}
                 className="block px-4 py-2.5 text-[13px] font-medium text-primary-strong transition-colors hover:bg-sage/60"
               >
-                View all events
+                View all activity
               </Link>
             </motion.div>
           )}
@@ -386,6 +412,15 @@ export const Header = ({ onMenuClick }) => {
                 >
                   <User size={15} aria-hidden="true" />
                   Profile
+                </Link>
+
+                <Link
+                  to="/activity"
+                  onClick={() => setActivePopover(null)}
+                  className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
+                >
+                  <Bell size={15} aria-hidden="true" />
+                  Activity
                 </Link>
 
                 <Link

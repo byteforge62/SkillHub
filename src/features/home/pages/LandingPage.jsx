@@ -10,6 +10,7 @@ import { PathSection } from "../components/PathSection";
 import { ExplorerSection } from "../components/ExplorerSection";
 import { EventsPreview } from "../components/EventsPreview";
 import { CommunitiesSection } from "../components/CommunitiesSection";
+import { ShippedSection } from "../components/ShippedSection";
 import { RoadmapSection } from "../components/RoadmapSection";
 import { QuestionsSection } from "../components/QuestionsSection";
 import { LearnerStrip } from "../components/LearnerStrip";
@@ -190,6 +191,8 @@ export const LandingPage = () => {
         isError={communitiesQuery.isError}
         refetch={communitiesQuery.refetch}
       />
+
+      <ShippedSection />
 
       <RoadmapSection />
 

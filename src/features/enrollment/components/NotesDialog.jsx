@@ -32,7 +32,7 @@ export const NotesDialog = ({
   // unrelated preference change elsewhere in the app.
   const autosaveEnabled =
     useAppSelector(selectPreference("notesAutosave")) !== false;
-  const [content, setContent] = useState("");
+  const [draft, setDraft] = useState({ lessonId: null, text: null });
   const lastSavedRef = useRef("");
 
   const noteQuery = useQuery({
@@ -41,15 +41,27 @@ export const NotesDialog = ({
     enabled: Boolean(open && enrollmentId && lessonId),
   });
 
+  const savedContent = noteQuery.data?.data?.content ?? "";
+
+  // Drafts are scoped to one lesson, so changing lessons shows the saved note
+  // rather than keeping text from the previous one.
+  const scopedDraft = draft.lessonId === lessonId ? draft.text : null;
+  const content = scopedDraft ?? savedContent;
+  const isDirty = scopedDraft !== null && scopedDraft !== savedContent;
+
+  // Remember the last server copy so autosave compares against what is stored.
+  // A ref write in an effect never triggers a render.
   useEffect(() => {
-    if (!open) return;
-    const saved = noteQuery.data?.data?.content ?? "";
-    setContent(saved);
-    lastSavedRef.current = saved;
-  }, [open, noteQuery.data]);
+    if (!noteQuery.isSuccess) return;
+    lastSavedRef.current = savedContent;
+  }, [noteQuery.isSuccess, savedContent]);
 
   const saveMutation = useMutation({
     mutationFn: () => saveLessonNote(enrollmentId, lessonId, content),
+    onError: () => {
+      // Allow the next autosave tick to retry a failed write.
+      lastSavedRef.current = "";
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["lesson-note", enrollmentId, lessonId],
@@ -61,6 +73,7 @@ export const NotesDialog = ({
   // remains available so the user is never trapped by a disabled setting.
   useEffect(() => {
     if (!open || !autosaveEnabled || !lessonId || noteQuery.isLoading) return;
+    if (!isDirty) return;
     if (content === lastSavedRef.current) return;
 
     const timer = setTimeout(() => {
@@ -110,7 +123,9 @@ export const NotesDialog = ({
           <Textarea
             label="Your note"
             value={content}
-            onChange={(event) => setContent(event.target.value)}
+            onChange={(event) =>
+              setDraft({ lessonId, text: event.target.value })
+            }
             rows={8}
             maxLength={MAX_LENGTH}
             placeholder="What clicked, what you want to revisit, the question you still have…"

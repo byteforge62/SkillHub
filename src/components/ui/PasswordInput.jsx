@@ -2,7 +2,7 @@ import { forwardRef, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { fieldStyles } from "./Input";
+import { fieldStyles } from "./fieldStyles";
 
 const PasswordInput = forwardRef(function PasswordInput(
   { id, label, error, hint, className, disabled, ...props },

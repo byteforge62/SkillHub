@@ -44,6 +44,26 @@ const groups = [
         note: "A resource link is compared with the library before it is saved, and an existing entry is surfaced instead of a copy.",
         status: "Shipped",
       },
+      {
+        title: "Live study rooms",
+        note: "Up to five learners edit one shared note, with coloured cursors and a saved copy waiting on reconnect.",
+        status: "Shipped",
+      },
+      {
+        title: "Notifications and activity",
+        note: "Upvotes, doubts and broken links on your work arrive over a socket, and an activity feed shows what the site has been doing.",
+        status: "Shipped",
+      },
+      {
+        title: "Skill paths",
+        note: "Published courses form a graph by shared tag and level, so you can see what to take before what.",
+        status: "Shipped",
+      },
+      {
+        title: "Docker and CI",
+        note: "The stack runs from one compose file, and every pull request is linted and tested by GitHub Actions.",
+        status: "Shipped",
+      },
     ],
   },
   {

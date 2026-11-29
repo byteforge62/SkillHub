@@ -130,7 +130,6 @@ export const ProfileSettings = () => {
     isError,
     refetch,
     updateSetting,
-    updateTheme,
     resetSettings,
     isUpdating,
     updateError,
@@ -209,24 +208,6 @@ export const ProfileSettings = () => {
             />
 
             <div className="mt-4">
-              <SettingRow
-                title="Theme"
-                description="Light matches the paper canvas. Dark suits long reading sessions."
-                control={
-                  <Segmented
-                    label="Theme"
-                    value={settings.theme || "light"}
-                    disabled={isUpdating}
-                    onChange={updateTheme}
-                    options={[
-                      { value: "light", label: "Light" },
-                      { value: "dark", label: "Dark" },
-                      { value: "system", label: "System" },
-                    ]}
-                  />
-                }
-              />
-
               <SettingRow
                 title="Type scale"
                 description="Base reading size across headings, body copy and controls."

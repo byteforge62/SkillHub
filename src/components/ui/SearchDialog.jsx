@@ -20,11 +20,7 @@ export const SearchDialog = ({
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    if (!open) {
-      setQuery("");
-      setActiveIndex(0);
-      return;
-    }
+    if (!open) return undefined;
 
     const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
     return () => window.clearTimeout(timer);
@@ -44,12 +40,16 @@ export const SearchDialog = ({
     );
   }, [items, query]);
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
+  // Clamp rather than sync in an effect: filtering can shorten the list below
+  // the highlighted row.
+  const activeRow = results.length
+    ? Math.min(activeIndex, results.length - 1)
+    : 0;
 
   const go = (item) => {
     if (!item) return;
+    setQuery("");
+    setActiveIndex(0);
     onClose?.();
     if (item.to) navigate(item.to);
   };
@@ -71,7 +71,7 @@ export const SearchDialog = ({
 
     if (event.key === "Enter") {
       event.preventDefault();
-      go(results[activeIndex]);
+      go(results[activeRow]);
     }
   };
 
@@ -91,7 +91,10 @@ export const SearchDialog = ({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             aria-label="Search SkillHub"
@@ -118,12 +121,12 @@ export const SearchDialog = ({
                     <button
                       type="button"
                       role="option"
-                      aria-selected={index === activeIndex}
+                      aria-selected={index === activeRow}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => go(item)}
                       className={[
                         "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
-                        index === activeIndex
+                        index === activeRow
                           ? "bg-sage text-primary-strong"
                           : "text-text-secondary hover:bg-sage/60",
                       ].join(" ")}

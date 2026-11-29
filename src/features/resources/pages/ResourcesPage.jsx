@@ -12,7 +12,8 @@ import {
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import Input, { Textarea, fieldStyles } from "@/components/ui/Input";
+import Input, { Textarea } from "@/components/ui/Input";
+import { fieldStyles } from "@/components/ui/fieldStyles";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";

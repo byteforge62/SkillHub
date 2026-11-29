@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { initialsOf } from "@/lib/initials";
 
 const sizes = {
   xs: "h-6 w-6 text-[10px]",
@@ -7,15 +8,6 @@ const sizes = {
   lg: "h-14 w-14 text-lg",
   xl: "h-20 w-20 text-2xl",
 };
-
-export const initialsOf = (name, email) =>
-  (name || email || "User")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 export const Avatar = ({
   src,
