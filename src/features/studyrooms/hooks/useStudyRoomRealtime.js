@@ -24,6 +24,7 @@ export const useStudyRoomRealtime = ({
   roomId,
   enabled = true,
   onNote,
+  onNoteConflict,
   onPresence,
   onCursor,
   onReconnect,
@@ -34,7 +35,14 @@ export const useStudyRoomRealtime = ({
   const callbacksRef = useRef({});
 
   useEffect(() => {
-    callbacksRef.current = { onNote, onPresence, onCursor, onReconnect, onError };
+    callbacksRef.current = {
+      onNote,
+      onNoteConflict,
+      onPresence,
+      onCursor,
+      onReconnect,
+      onError,
+    };
   });
 
   useEffect(() => {
@@ -66,6 +74,8 @@ export const useStudyRoomRealtime = ({
     const handleDisconnect = () => setConnected(false);
 
     const noteListener = (payload) => callbacksRef.current.onNote?.(payload ?? {});
+    const noteConflictListener = (payload) =>
+      callbacksRef.current.onNoteConflict?.(payload ?? {});
     const presenceListener = (payload) =>
       callbacksRef.current.onPresence?.(payload ?? {});
     const cursorListener = (payload) =>
@@ -79,6 +89,7 @@ export const useStudyRoomRealtime = ({
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleDisconnect);
     socket.on("study_room:note", noteListener);
+    socket.on("study_room:note:conflict", noteConflictListener);
     socket.on("study_room:presence", presenceListener);
     socket.on("study_room:cursor", cursorListener);
     socket.on("error", errorListener);
@@ -89,6 +100,7 @@ export const useStudyRoomRealtime = ({
       socket.off("disconnect", handleDisconnect);
       socket.off("connect_error", handleDisconnect);
       socket.off("study_room:note", noteListener);
+      socket.off("study_room:note:conflict", noteConflictListener);
       socket.off("study_room:presence", presenceListener);
       socket.off("study_room:cursor", cursorListener);
       socket.off("error", errorListener);
@@ -99,8 +111,13 @@ export const useStudyRoomRealtime = ({
   }, [roomId, enabled]);
 
   const sendNote = useCallback(
-    (note) => {
-      socketRef.current?.emit("study_room:note", { roomId, note });
+    (note, noteVersion, clientId) => {
+      socketRef.current?.emit("study_room:note", {
+        roomId,
+        note,
+        noteVersion,
+        clientId,
+      });
     },
     [roomId],
   );

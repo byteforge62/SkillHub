@@ -13,6 +13,7 @@ import Skeleton from "@/components/ui/Skeleton";
 
 import { getSkillTree } from "../api/skillTreeApi";
 import CourseSkillNode from "../components/CourseSkillNode";
+import { SKILL_NODE_HEIGHT, SKILL_NODE_WIDTH } from "../nodeSize";
 
 const nodeTypes = { course: CourseSkillNode };
 
@@ -62,11 +63,8 @@ const layoutTree = (tree) => {
       nodes.push({
         id: item.id,
         type: "course",
-        // The node card is a fixed 220x90. Declaring the size lets React Flow
-        // mark the node measured before its ResizeObserver reports, which is
-        // what makes it visible and clickable on first render.
-        width: 220,
-        height: 90,
+        width: SKILL_NODE_WIDTH,
+        height: SKILL_NODE_HEIGHT,
         position: { x: columnIndex * COLUMN_WIDTH, y: rowIndex * ROW_HEIGHT },
         data: {
           ...item,

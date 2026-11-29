@@ -1,9 +1,13 @@
 import AppRouter from "@/app/router";
+import SessionExpiryListener from "@/app/providers/SessionExpiryListener";
 
 function App() {
   return (
-   <AppRouter/>
-  )
+    <>
+      <SessionExpiryListener />
+      <AppRouter />
+    </>
+  );
 }
 
 export default App

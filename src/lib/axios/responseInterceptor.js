@@ -1,4 +1,20 @@
-import { clearAccessToken, setAccessToken } from "@/features/auth/utils/tokenManager";
+import {
+  clearAccessToken,
+  getAccessToken,
+  setAccessToken,
+} from "../../features/auth/utils/tokenManager.js";
+
+// The listener in app/providers/SessionExpiryListener ends the session: the
+// axios client has no access to the store, the router or the query cache.
+const SESSION_EXPIRED_EVENT = "skillhub:session-expired";
+
+const announceSessionExpired = () => {
+  clearAccessToken();
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+};
 
 // Single-flight refresh: if five requests 401 at once we must not fire five
 // refreshes (each would rotate the session and four would be rejected). The
@@ -29,9 +45,21 @@ export const setupResponseInterceptor = (client) => {
       // excluded so a failed refresh doesn't try to refresh itself.
       if (
         error.response?.status !== 401 ||
-        originalRequest?._retry ||
         originalRequest?.url?.includes("/refresh-token")
       ) {
+        return Promise.reject(error);
+      }
+
+      // A guest has no session to refresh. Without this, every public request
+      // would spend a refresh round-trip and announce an expiry.
+      if (!getAccessToken()) {
+        return Promise.reject(error);
+      }
+
+      // A retried request that is still unauthorised means the refreshed token
+      // was rejected too; the session is over.
+      if (originalRequest?._retry) {
+        announceSessionExpired();
         return Promise.reject(error);
       }
 
@@ -62,7 +90,7 @@ export const setupResponseInterceptor = (client) => {
         return client(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
-        clearAccessToken();
+        announceSessionExpired();
 
         return Promise.reject(refreshError);
       } finally {

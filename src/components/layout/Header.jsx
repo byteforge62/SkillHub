@@ -82,27 +82,22 @@ export const Header = ({ onMenuClick }) => {
   const { markRead, markAllRead, markingAll } = useNotificationActions();
 
   const [searchOpen, setSearchOpen] = useState(false);
-  const [activePopover, setActivePopover] = useState(null);
+  // A popover remembers the screen that opened it, so navigating away closes
+  // it without a second piece of state or a setState inside an effect.
+  const [popover, setPopover] = useState(null);
+  const activePopover =
+    popover && popover.pathname === location.pathname ? popover.name : null;
   const headerRef = useRef(null);
-
-  // A popover belongs to the screen that opened it. Adjusting state while
-  // rendering the changed value closes it on navigation without an extra pass.
-  const [lastPathname, setLastPathname] = useState(location.pathname);
-
-  if (location.pathname !== lastPathname) {
-    setLastPathname(location.pathname);
-    setActivePopover(null);
-  }
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (headerRef.current && !headerRef.current.contains(e.target)) {
-        setActivePopover(null);
+        setPopover(null);
       }
     };
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setActivePopover(null);
+      if (e.key === "Escape") setPopover(null);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
@@ -147,10 +142,14 @@ export const Header = ({ onMenuClick }) => {
   );
 
   const togglePopover = (name) => {
-    setActivePopover((prev) => (prev === name ? null : name));
+    setPopover((current) =>
+      current?.name === name && current.pathname === location.pathname
+        ? null
+        : { name, pathname: location.pathname },
+    );
   };
 
-  const closeNotifications = () => setActivePopover(null);
+  const closePopover = () => setPopover(null);
   const recentNotifications = notifications.slice(0, 5);
 
   return (
@@ -347,7 +346,7 @@ export const Header = ({ onMenuClick }) => {
                               to={notification.link}
                               onClick={() => {
                                 if (!notification.read) markRead(notification._id);
-                                closeNotifications();
+                                closePopover();
                               }}
                               className={className}
                             >
@@ -375,7 +374,7 @@ export const Header = ({ onMenuClick }) => {
 
               <Link
                 to="/activity"
-                onClick={closeNotifications}
+                onClick={closePopover}
                 className="block px-4 py-2.5 text-[13px] font-medium text-primary-strong transition-colors hover:bg-sage/60"
               >
                 View all activity
@@ -407,7 +406,7 @@ export const Header = ({ onMenuClick }) => {
               <div className="p-1.5">
                 <Link
                   to="/profile"
-                  onClick={() => setActivePopover(null)}
+                  onClick={closePopover}
                   className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
                 >
                   <User size={15} aria-hidden="true" />
@@ -416,7 +415,7 @@ export const Header = ({ onMenuClick }) => {
 
                 <Link
                   to="/activity"
-                  onClick={() => setActivePopover(null)}
+                  onClick={closePopover}
                   className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
                 >
                   <Bell size={15} aria-hidden="true" />
@@ -425,7 +424,7 @@ export const Header = ({ onMenuClick }) => {
 
                 <Link
                   to="/profile/settings"
-                  onClick={() => setActivePopover(null)}
+                  onClick={closePopover}
                   className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
                 >
                   <Settings size={15} aria-hidden="true" />

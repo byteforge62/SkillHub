@@ -41,6 +41,7 @@ export const StudyRoomPage = () => {
   const [syncState, setSyncState] = useState("saved");
   const [realtimeError, setRealtimeError] = useState("");
   const [remoteNotice, setRemoteNotice] = useState("");
+  const [conflict, setConflict] = useState(null);
   const [participants, setParticipants] = useState([]);
   const [cursors, setCursors] = useState({});
 
@@ -48,15 +49,64 @@ export const StudyRoomPage = () => {
   const sendTimerRef = useRef(null);
   const cursorSentAtRef = useRef(0);
 
+  // Optimistic-concurrency bookkeeping. `noteVersionRef` is the version the
+  // editor's text is based on, `lastSyncedNoteRef` is the last server-confirmed
+  // text, and the in-flight/queued pair keeps saves serial so version numbers
+  // never overtake each other.
+  const noteRef = useRef("");
+  const noteVersionRef = useRef(0);
+  const lastSyncedNoteRef = useRef("");
+  const inFlightRef = useRef(false);
+  const queuedRef = useRef(false);
+  const conflictRef = useRef(null);
+
+  // Identifies this tab, not this account. The server echoes it back so a
+  // second tab signed in as the same user treats the edit as remote.
+  const clientIdRef = useRef(
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
+
   const room = roomQuery.data?.data;
   const status = roomQuery.error?.response?.status;
   const isMember = Boolean(room?.isMember);
 
   useEffect(() => {
-    if (room && !initializedRef.current) {
-      setNote(room.note || "");
+    if (!room) return;
+
+    const serverNote = room.note || "";
+    const serverVersion = room.noteVersion ?? 0;
+
+    if (!initializedRef.current) {
+      noteRef.current = serverNote;
+      lastSyncedNoteRef.current = serverNote;
+      noteVersionRef.current = serverVersion;
+      setNote(serverNote);
       initializedRef.current = true;
+      return;
     }
+
+    if (serverVersion <= noteVersionRef.current) return;
+
+    // A refetch (for example after a reconnect) can discover edits this tab
+    // never received. Never replace unsaved text silently.
+    if (noteRef.current !== lastSyncedNoteRef.current) {
+      const next = {
+        note: serverNote,
+        noteVersion: serverVersion,
+        updatedBy: String(room.noteUpdatedBy || ""),
+      };
+      conflictRef.current = next;
+      setConflict(next);
+      setSyncState("conflict");
+      return;
+    }
+
+    noteRef.current = serverNote;
+    lastSyncedNoteRef.current = serverNote;
+    noteVersionRef.current = serverVersion;
+    setNote(serverNote);
   }, [room]);
 
   useEffect(
@@ -67,13 +117,93 @@ export const StudyRoomPage = () => {
   );
 
   const handleNoteEvent = (payload) => {
-    setSyncState("saved");
     setRealtimeError("");
 
-    if (String(payload.actorId) !== String(user?._id)) {
-      setNote(payload.note ?? "");
-      setRemoteNotice("A study partner updated the note");
+    const version = Number(payload.noteVersion ?? 0);
+    const isOwnEdit = payload.clientId
+      ? payload.clientId === clientIdRef.current
+      : String(payload.actorId) === String(user?._id);
+
+    if (isOwnEdit) {
+      // Our save was accepted; this echo is the authoritative version.
+      noteVersionRef.current = version;
+      lastSyncedNoteRef.current = payload.note ?? "";
+      inFlightRef.current = false;
+      setSyncState("saved");
+
+      if (queuedRef.current) {
+        queuedRef.current = false;
+        flushNote();
+      }
+      return;
     }
+
+    // A partner's edit landed while this tab has unsaved text. Keep the text
+    // and let the user choose instead of replacing it under them.
+    if (noteRef.current !== lastSyncedNoteRef.current) {
+      const next = {
+        note: payload.note ?? "",
+        noteVersion: version,
+        updatedBy: payload.actorId,
+      };
+      conflictRef.current = next;
+      setConflict(next);
+      setSyncState("conflict");
+      return;
+    }
+
+    noteRef.current = payload.note ?? "";
+    lastSyncedNoteRef.current = noteRef.current;
+    noteVersionRef.current = version;
+    conflictRef.current = null;
+    setConflict(null);
+    setNote(noteRef.current);
+    setSyncState("saved");
+    setRemoteNotice("A study partner updated the note");
+  };
+
+  const handleNoteConflict = (payload) => {
+    // The server refused a stale write; it sent us the current note instead.
+    inFlightRef.current = false;
+    queuedRef.current = false;
+    setRealtimeError("");
+
+    const next = {
+      note: payload.note ?? "",
+      noteVersion: Number(payload.noteVersion ?? 0),
+      updatedBy: payload.updatedBy,
+    };
+    conflictRef.current = next;
+    setConflict(next);
+    setSyncState("conflict");
+  };
+
+  const handleReloadLatest = () => {
+    const latest = conflictRef.current;
+    if (!latest) return;
+
+    noteRef.current = latest.note;
+    lastSyncedNoteRef.current = latest.note;
+    noteVersionRef.current = latest.noteVersion;
+    conflictRef.current = null;
+    setConflict(null);
+    setNote(latest.note);
+    setSyncState("saved");
+    setRemoteNotice("Loaded the latest version of the note");
+  };
+
+  const handleKeepMine = () => {
+    const latest = conflictRef.current;
+    if (!latest) return;
+
+    // Start from the version we conflicted with so the intentional overwrite
+    // is accepted; the text in the editor is what gets saved.
+    noteVersionRef.current = latest.noteVersion;
+    lastSyncedNoteRef.current = latest.note;
+    conflictRef.current = null;
+    setConflict(null);
+    setRemoteNotice("");
+    flushNote();
   };
 
   const handlePresence = (payload) => {
@@ -106,11 +236,21 @@ export const StudyRoomPage = () => {
     roomId,
     enabled: Boolean(isMember),
     onNote: handleNoteEvent,
+    onNoteConflict: handleNoteConflict,
     onPresence: handlePresence,
     onCursor: handleCursor,
     onError: (message) => setRealtimeError(message || "Live sync failed"),
     onReconnect: () => roomQuery.refetch(),
   });
+
+  useEffect(() => {
+    if (connected) return;
+
+    // A dropped socket cannot deliver the echo that clears the in-flight flag,
+    // so reset it; the reconnect refetch resolves any missed edit.
+    inFlightRef.current = false;
+    queuedRef.current = false;
+  }, [connected]);
 
   const totalLines = useMemo(
     () => Math.max(1, String(note || "").split("\n").length),
@@ -125,18 +265,42 @@ export const StudyRoomPage = () => {
     [cursors, user],
   );
 
+  const flushNote = () => {
+    if (conflictRef.current) return;
+
+    // One write in flight at a time; otherwise two sends could carry the same
+    // base version and the second would look like a stale edit.
+    if (inFlightRef.current) {
+      queuedRef.current = true;
+      return;
+    }
+
+    inFlightRef.current = true;
+    setSyncState("saving");
+    sendNote(
+      noteRef.current,
+      noteVersionRef.current,
+      clientIdRef.current,
+    );
+  };
+
   const handleChange = (event) => {
     const value = event.target.value;
+    noteRef.current = value;
     setNote(value);
-    setSyncState("saving");
     setRemoteNotice("");
+
+    if (conflictRef.current) {
+      setSyncState("conflict");
+      return;
+    }
+
+    setSyncState("saving");
 
     if (sendTimerRef.current) clearTimeout(sendTimerRef.current);
 
     // Coalesce keystrokes: one socket write per pause, not per character.
-    sendTimerRef.current = setTimeout(() => {
-      sendNote(value);
-    }, 400);
+    sendTimerRef.current = setTimeout(flushNote, 400);
   };
 
   const handleCaret = (event) => {
@@ -279,7 +443,9 @@ export const StudyRoomPage = () => {
             <span>
               {syncState === "saving"
                 ? "Saving…"
-                : `${note.length} characters · saved`}
+                : syncState === "conflict"
+                  ? "Not saved · resolve the conflict"
+                  : `${note.length} characters · saved`}
             </span>
           </div>
 
@@ -293,6 +459,34 @@ export const StudyRoomPage = () => {
             <p className="mt-3 text-[12.5px] text-text-muted" role="status">
               {remoteNotice}
             </p>
+          )}
+
+          {conflict && (
+            <div
+              role="alert"
+              className="mt-4 rounded-[10px] border border-warning/40 bg-warning-soft/40 px-3.5 py-3"
+            >
+              <p className="text-[13px] font-semibold text-warning">
+                Someone else saved this note
+              </p>
+              <p className="mt-1 text-[12.5px] leading-5 text-text-secondary">
+                Your edits are still in the editor but not saved. Reload their
+                version, or keep yours and overwrite the room&apos;s note.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  iconLeft={RefreshCw}
+                  onClick={handleReloadLatest}
+                >
+                  Reload their version
+                </Button>
+                <Button size="sm" variant="ghost" onClick={handleKeepMine}>
+                  Keep mine and overwrite
+                </Button>
+              </div>
+            </div>
           )}
 
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">

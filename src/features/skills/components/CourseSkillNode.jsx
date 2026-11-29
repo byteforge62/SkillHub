@@ -3,6 +3,7 @@ import { Handle, Position } from "@xyflow/react";
 import { Clock } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { SKILL_NODE_WIDTH } from "../nodeSize";
 
 const levelStyles = {
   Beginner: "bg-sage text-primary-strong",
@@ -15,8 +16,9 @@ const handleClass =
 
 const CourseSkillNode = ({ data, selected }) => (
   <div
+    style={{ width: SKILL_NODE_WIDTH }}
     className={cn(
-      "w-[220px] rounded-[10px] border bg-surface px-3 py-2.5 shadow-[var(--shadow-xs)] transition-colors",
+      "rounded-[10px] border bg-surface px-3 py-2.5 shadow-[var(--shadow-xs)] transition-colors",
       selected ? "border-primary" : "border-line",
     )}
   >
