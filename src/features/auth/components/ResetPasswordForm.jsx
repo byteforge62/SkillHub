@@ -10,7 +10,7 @@ import OtpInput from "@/components/ui/OtpInput";
 import PasswordInput from "@/components/ui/PasswordInput";
 
 import resetPasswordFormSchema from "../validation/resetPasswordFormSchema";
-import useResetPassword from "../hooks/useResetPassword";
+import { useResetPassword } from "../hooks/useAuthMutations";
 
 const ResetPasswordForm = () => {
   const location = useLocation();

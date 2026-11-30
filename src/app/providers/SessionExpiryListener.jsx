@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import router from "@/app/router/routes";
-import { queryClient } from "@/lib/query";
+import queryClient from "@/lib/query";
 import { useAppDispatch } from "@/store/hooks";
 import { sessionCleared } from "@/store/slices/authSlice";
 import { preferencesCleared } from "@/store/slices/preferencesSlice";

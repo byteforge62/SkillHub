@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
 import forgotPasswordFormSchema from "../validation/forgotPasswordFormSchema";
-import useForgotPassword from "../hooks/useForgotPassword";
+import { useForgotPassword } from "../hooks/useAuthMutations";
 
 export const ForgotPasswordForm = () => {
   const forgotPasswordMutation = useForgotPassword();

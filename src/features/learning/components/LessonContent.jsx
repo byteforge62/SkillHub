@@ -18,7 +18,7 @@ import { ContentBlock } from "./RichContent";
 import { ResourceBadges } from "./ResourceBadges";
 import { StudyPackPanel } from "./StudyPackPanel";
 import { getSafeExternalUrl, isContentBlock } from "./lessonBlockUtils";
-import { queryClient } from "@/lib/query";
+import queryClient from "@/lib/query";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 export const LessonContent = ({

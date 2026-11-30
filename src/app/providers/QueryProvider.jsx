@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "@/lib/query";
+import queryClient from "@/lib/query";
 
 const QueryProvider = ({children}) => {
     return (

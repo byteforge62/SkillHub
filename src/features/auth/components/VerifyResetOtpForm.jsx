@@ -9,7 +9,7 @@ import Input from "@/components/ui/Input";
 import OtpInput from "@/components/ui/OtpInput";
 
 import verifyEmailFormSchema from "../validation/verifyEmailFormSchema";
-import useVerifyResetOtp from "../hooks/useVerifyResetOtp";
+import { useVerifyResetOtp } from "../hooks/useAuthMutations";
 
 export const VerifyResetOtpForm = () => {
   const location = useLocation();

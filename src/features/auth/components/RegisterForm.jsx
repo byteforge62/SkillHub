@@ -9,7 +9,7 @@ import Input from "@/components/ui/Input";
 import PasswordInput from "@/components/ui/PasswordInput";
 
 import registerFormSchema from "../validation/registerFormSchema";
-import useRegister from "../hooks/useRegister";
+import { useRegister } from "../hooks/useAuthMutations";
 
 export const RegisterForm = () => {
   const registerMutation = useRegister();
