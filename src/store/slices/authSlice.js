@@ -143,6 +143,5 @@ export const selectCurrentUser = (state) => state.auth.user;
 export const selectAuthStatus = (state) => state.auth.status;
 export const selectAuthError = (state) => state.auth.error;
 export const selectAuthPending = (state) => state.auth.pending;
-export const selectIsAdmin = (state) => state.auth.user?.role === "admin";
 
 export default authSlice.reducer;

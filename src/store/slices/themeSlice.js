@@ -22,6 +22,5 @@ const themeSlice = createSlice({
 
 export const { themeChanged } = themeSlice.actions;
 
-export const selectTheme = (state) => state.theme.theme;
 
 export default themeSlice.reducer;

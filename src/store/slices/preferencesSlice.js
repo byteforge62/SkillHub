@@ -12,7 +12,7 @@ import {
 
 // Mirrors the backend defaults so the UI can render before the request lands
 // and still look correct if it fails.
-export const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = {
   profilePublic: false,
   showActivity: true,
   showProgress: true,
@@ -186,7 +186,6 @@ export const { preferencesPatched, preferencesCleared } =
 
 // Selectors stay one field deep so a component only subscribes to what it
 // renders. `selectPreference` is a stable factory: call it at module scope.
-export const selectPreferencesState = (state) => state.preferences;
 export const selectPreferencesData = (state) => state.preferences.data;
 export const selectPreference = (key) => (state) =>
   state.preferences.data[key];

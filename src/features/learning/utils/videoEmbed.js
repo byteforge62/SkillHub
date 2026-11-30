@@ -346,7 +346,4 @@ export const getSafeEmbedUrl = (value, options) => {
   return source.embeddable ? source.embedUrl : null;
 };
 
-export const isEmbeddableVideoUrl = (value) =>
-  detectVideoSource(value).embeddable;
-
 export default detectVideoSource;

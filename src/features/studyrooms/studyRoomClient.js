@@ -24,14 +24,6 @@ export const joinStudyRoom = async (roomId) => {
   return response.data;
 };
 
-const socketOrigin = () => {
-  const configured = ENV.SOCKET_URL || ENV.API_URL || "";
-
-  return String(configured)
-    .replace(/\/api\/?$/i, "")
-    .replace(/\/+$/, "");
-};
-
 /**
  * Live transport for one study room. The server persists the note before
  * broadcasting, so a reconnect only needs to refetch the room. Callbacks live
@@ -67,7 +59,7 @@ export const useStudyRoomRealtime = ({
   useEffect(() => {
     if (!roomId || !enabled) return undefined;
 
-    const origin = socketOrigin();
+    const origin = ENV.SOCKET_URL;
     const token = getAccessToken();
 
     if (!origin || !token) return undefined;

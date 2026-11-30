@@ -25,7 +25,7 @@ export const getActivityFeed = async (params = {}) => {
   return response.data;
 };
 
-export const NOTIFICATIONS_KEY = ["notifications", "me"];
+const NOTIFICATIONS_KEY = ["notifications", "me"];
 
 export const useNotifications = () => {
   const query = useQuery({
@@ -67,14 +67,6 @@ export const useNotificationActions = () => {
   };
 };
 
-const socketOrigin = () => {
-  const configured = ENV.SOCKET_URL || ENV.API_URL || "";
-
-  return String(configured)
-    .replace(/\/api\/?$/i, "")
-    .replace(/\/+$/, "");
-};
-
 /**
  * One socket for the signed-in user's notification room.
  *
@@ -86,7 +78,7 @@ const useNotificationRealtime = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const origin = socketOrigin();
+    const origin = ENV.SOCKET_URL;
     const token = getAccessToken();
 
     if (!origin || !token) return undefined;

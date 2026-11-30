@@ -24,14 +24,6 @@ const EVENTS = [
   "community:member:changed",
 ];
 
-const socketOrigin = () => {
-  const configured = ENV.SOCKET_URL || ENV.API_URL || "";
-
-  return String(configured)
-    .replace(/\/api\/?$/i, "")
-    .replace(/\/+$/, "");
-};
-
 export const useCommunityRealtime = ({
   communityId,
   handlers,
@@ -49,7 +41,7 @@ export const useCommunityRealtime = ({
   });
 
   useEffect(() => {
-    const origin = socketOrigin();
+    const origin = ENV.SOCKET_URL;
     const token = getAccessToken();
 
     if (!communityId || !origin || !token) return undefined;

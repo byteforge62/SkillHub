@@ -42,7 +42,7 @@ const TIME_VERBS = {
   repository: "browse",
 };
 
-export const PRICING_BADGES = {
+const PRICING_BADGES = {
   free: { label: "Free", className: "bg-mint text-primary-strong" },
   freemium: { label: "Freemium", className: "bg-warning-soft text-warning" },
   paid: {
@@ -53,7 +53,7 @@ export const PRICING_BADGES = {
 };
 
 /** "https://www.github.com/..." -> "GitHub"; unknown hosts show their hostname. */
-export const resourceHostLabel = (value) => {
+const resourceHostLabel = (value) => {
   if (typeof value !== "string" || !value.trim()) return null;
 
   try {

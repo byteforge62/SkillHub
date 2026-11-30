@@ -89,7 +89,7 @@ export const Markdown = ({ children, className }) => {
    Code
    --------------------------------------------------------------- */
 
-export const CodeBlock = ({ code, language, className }) => {
+const CodeBlock = ({ code, language, className }) => {
   const [copied, setCopied] = useState(false);
   const value = String(code ?? "");
   const label = language || "code";
@@ -151,7 +151,7 @@ export const CodeBlock = ({ code, language, className }) => {
    Video
    --------------------------------------------------------------- */
 
-export const VideoEmbed = ({ data, title, className }) => {
+const VideoEmbed = ({ data, title, className }) => {
   const source = detectVideoSource(data?.url, {
     startSeconds: data?.startSeconds,
     endSeconds: data?.endSeconds,
