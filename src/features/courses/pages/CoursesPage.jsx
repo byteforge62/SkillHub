@@ -22,7 +22,7 @@ export const CoursesPage = () => {
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("All levels");
 
-  const courses = data?.data?.courses ?? [];
+  const courses = useMemo(() => data?.data?.courses ?? [], [data]);
 
   const levels = useMemo(() => {
     const available = new Set(courses.map((course) => course.level).filter(Boolean));

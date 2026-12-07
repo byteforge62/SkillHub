@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { io } from "socket.io-client";
 
 import ENV from "@/app/config/env";
 import apiClient, { getAccessToken } from "@/lib/axios";
@@ -83,22 +82,32 @@ const useNotificationRealtime = () => {
 
     if (!origin || !token) return undefined;
 
-    const socket = io(origin, {
-      auth: { token },
-      transports: ["websocket"],
-      reconnectionDelay: 1500,
-      reconnectionDelayMax: 10000,
+    let socket;
+    let handleNotification;
+    let cancelled = false;
+
+    import("socket.io-client").then(({ io }) => {
+      if (cancelled) return;
+      socket = io(origin, {
+        auth: { token },
+        transports: ["websocket"],
+        reconnectionDelay: 1500,
+        reconnectionDelayMax: 10000,
+      });
+
+      handleNotification = () => {
+        queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+      };
+
+      socket.on("notification:new", handleNotification);
     });
 
-    const handleNotification = () => {
-      queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
-    };
-
-    socket.on("notification:new", handleNotification);
-
     return () => {
-      socket.off("notification:new", handleNotification);
-      socket.disconnect();
+      cancelled = true;
+      if (socket) {
+        if (handleNotification) socket.off("notification:new", handleNotification);
+        socket.disconnect();
+      }
     };
   }, [queryClient]);
 };

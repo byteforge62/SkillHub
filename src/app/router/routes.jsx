@@ -1,3 +1,5 @@
+/* eslint-disable react-refresh/only-export-components */
+import { lazy } from "react";
 import { createHashRouter } from "react-router-dom";
 
 import PublicLayout from "@/layouts/PublicLayout";
@@ -6,47 +8,42 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import NotFoundPage from "./NotFoundPage";
 
-import { LandingPage } from "@/features/home/pages/LandingPage";
-
-import LoginPage from "@/features/auth/pages/LoginPage";
-import { RegisterPage } from "@/features/auth/pages/RegisterPage";
-import { ForgotPasswordPage } from "@/features/auth/pages/ForgotPasswordPage";
-import VerifyEmailPage from "@/features/auth/pages/VerifyEmailPage";
-import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
-import { VerifyResetOtpPage } from "@/features/auth/pages/VerifyResetOtpPage";
-import { UnauthorizedPage } from "@/features/auth/pages/UnauthorizedPage";
-
-import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
-import { CoursesPage } from "@/features/courses/pages/CoursesPage";
-import { CourseDetailsPage } from "@/features/courses/pages/CourseDetailsPage";
-import { SearchPage } from "@/features/search/pages/SearchPage";
-import { StudyRoomsPage } from "@/features/studyrooms/pages/StudyRoomsPage";
-import { StudyRoomPage } from "@/features/studyrooms/pages/StudyRoomPage";
-import { SkillTreePage } from "@/features/skills/pages/SkillTreePage";
-import { ActivityFeedPage } from "@/features/notifications/pages/ActivityFeedPage";
-import { ResourcesPage } from "@/features/resources/pages/ResourcesPage";
-import { MyLearningPage } from "@/features/enrollment/pages/MyLearningPage";
-import { LearningPage } from "@/features/learning/pages/LearningPage";
-
-import { StudioPage } from "@/features/studio/pages/StudioPage";
-import {
-  CourseEditorPage,
-  NewCoursePage,
-} from "@/features/studio/pages/CourseEditorPage";
-
-import { ToolsPage } from "@/features/tools/pages/ToolsPage";
-import { ToolRoute } from "@/features/tools/toolRoutes";
-
-import { EventsPage } from "@/features/events/pages/EventsPage";
-import { EventDetailsPage } from "@/features/events/pages/EventDetailsPage";
-import { EventManagementPage } from "@/features/events/pages/EventManagementPage";
-
-import { CommunitiesPage } from "@/features/community/pages/CommunitiesPage";
-import { CommunityDetailPage } from "@/features/community/pages/CommunityDetailPage";
-
-import { ProfilePage } from "@/features/profile/pages/ProfilePage";
-import { ProfileEdit } from "@/features/profile/pages/ProfileEdit";
-import { ProfileSettings } from "@/features/profile/pages/ProfileSettings";
+const LandingPage = lazy(() => import("@/features/home/pages/LandingPage"));
+const UnauthorizedPage = lazy(() => import("@/features/auth/pages/UnauthorizedPage"));
+const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
+const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
+const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
+const VerifyEmailPage = lazy(() => import("@/features/auth/pages/VerifyEmailPage"));
+const VerifyResetOtpPage = lazy(() => import("@/features/auth/pages/VerifyResetOtpPage"));
+const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPasswordPage"));
+const DashboardPage = lazy(() => import("@/features/dashboard/pages/DashboardPage"));
+const CoursesPage = lazy(() => import("@/features/courses/pages/CoursesPage"));
+const CourseDetailsPage = lazy(() => import("@/features/courses/pages/CourseDetailsPage"));
+const SearchPage = lazy(() => import("@/features/search/pages/SearchPage"));
+const ResourcesPage = lazy(() => import("@/features/resources/pages/ResourcesPage"));
+const StudyRoomsPage = lazy(() => import("@/features/studyrooms/pages/StudyRoomsPage"));
+const StudyRoomPage = lazy(() => import("@/features/studyrooms/pages/StudyRoomPage"));
+const SkillTreePage = lazy(() => import("@/features/skills/pages/SkillTreePage"));
+const ActivityFeedPage = lazy(() => import("@/features/notifications/pages/ActivityFeedPage"));
+const MyLearningPage = lazy(() => import("@/features/enrollment/pages/MyLearningPage"));
+const StudioPage = lazy(() => import("@/features/studio/pages/StudioPage"));
+const CourseEditorPage = lazy(() => import("@/features/studio/pages/CourseEditorPage"));
+const NewCoursePage = lazy(() =>
+  import("@/features/studio/pages/CourseEditorPage").then((m) => ({ default: m.NewCoursePage }))
+);
+const ToolsPage = lazy(() => import("@/features/tools/pages/ToolsPage"));
+const ToolRoute = lazy(() =>
+  import("@/features/tools/toolRoutes").then((m) => ({ default: m.ToolRoute }))
+);
+const EventsPage = lazy(() => import("@/features/events/pages/EventsPage"));
+const EventDetailsPage = lazy(() => import("@/features/events/pages/EventDetailsPage"));
+const EventManagementPage = lazy(() => import("@/features/events/pages/EventManagementPage"));
+const CommunitiesPage = lazy(() => import("@/features/community/pages/CommunitiesPage"));
+const CommunityDetailPage = lazy(() => import("@/features/community/pages/CommunityDetailPage"));
+const ProfilePage = lazy(() => import("@/features/profile/pages/ProfilePage"));
+const ProfileEdit = lazy(() => import("@/features/profile/pages/ProfileEdit"));
+const ProfileSettings = lazy(() => import("@/features/profile/pages/ProfileSettings"));
+const LearningPage = lazy(() => import("@/features/learning/pages/LearningPage"));
 
 const router = createHashRouter([
   {

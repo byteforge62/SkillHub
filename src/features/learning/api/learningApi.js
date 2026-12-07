@@ -15,6 +15,13 @@ export const getLessonById = async (lessonId) => {
   return response.data;
 };
 
+export const getRecommendedVideos = async ({ course, topic, tags } = {}) => {
+  const response = await apiClient.get("/learning/videos", {
+    params: { course, topic, tags },
+  });
+  return response.data;
+};
+
 export const getResourceById = async(resourceId) => {
   const response = await apiClient.get(`/resources/${resourceId}`);
   return response.data;

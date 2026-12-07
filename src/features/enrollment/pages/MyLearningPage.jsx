@@ -35,7 +35,7 @@ export const MyLearningPage = () => {
     queryFn: getMyEnrollments,
   });
 
-  const enrollments = response?.data ?? [];
+  const enrollments = useMemo(() => response?.data ?? [], [response]);
 
   const activeCount = enrollments.filter((item) => item.status === "active").length;
   const completedCount = enrollments.filter(

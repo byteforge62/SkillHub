@@ -23,6 +23,8 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { SUPPORTED_CODE_LANGUAGES } from "@/lib/syntax";
 import { ContentBlock } from "@/features/learning/components/RichContent";
+import { validateVisualScene } from "@/features/learning/components/visual/visualSceneUtils";
+import VisualSceneEditor from "./VisualSceneEditor";
 import {
   detectVideoSource,
   formatTimecode,
@@ -149,11 +151,20 @@ const toEditableBlocks = (lesson) => {
   return blocks.length > 0 ? blocks : [newBlock("text")];
 };
 
-const buildPayload = ({ title, description, minutes, isPreview, blocks }) => ({
+const buildPayload = ({
+  title,
+  description,
+  minutes,
+  isPreview,
+  blocks,
+  visualScene,
+}) => ({
   title: title.trim(),
   description: description.trim(),
   duration: Math.max(0, Math.round(Number(minutes) || 0)),
   isPreview: Boolean(isPreview),
+  // null is the explicit "no visual" value, so clearing a scene persists.
+  visualScene: visualScene ?? null,
   blocks: blocks
     .map((block) => {
       if (block.linked) {
@@ -619,6 +630,7 @@ const LessonAuthoringEditor = ({
   const [minutes, setMinutes] = useState(String(lesson?.duration ?? 10));
   const [isPreview, setIsPreview] = useState(Boolean(lesson?.isPreview));
   const [blocks, setBlocks] = useState(initial);
+  const [visualScene, setVisualScene] = useState(lesson?.visualScene ?? null);
   const [activeKey, setActiveKey] = useState(initial[0]?.key || null);
   const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState("");
@@ -714,8 +726,18 @@ const LessonAuthoringEditor = ({
       }
     }
 
+    if (visualScene) {
+      const sceneError = validateVisualScene(visualScene);
+      if (sceneError) {
+        setError(sceneError);
+        return;
+      }
+    }
+
     setError("");
-    onSubmit(buildPayload({ title, description, minutes, isPreview, blocks }));
+    onSubmit(
+      buildPayload({ title, description, minutes, isPreview, blocks, visualScene }),
+    );
   };
 
   const previewBlocks = buildPayload({
@@ -724,6 +746,7 @@ const LessonAuthoringEditor = ({
     minutes,
     isPreview,
     blocks,
+    visualScene,
   }).blocks;
 
   return (
@@ -897,6 +920,10 @@ const LessonAuthoringEditor = ({
             triple backticks for a code fence.
           </p>
         </div>
+      </div>
+
+      <div className="mt-4 border-t border-border-subtle pt-4">
+        <VisualSceneEditor value={visualScene} onChange={setVisualScene} />
       </div>
 
       {error && (

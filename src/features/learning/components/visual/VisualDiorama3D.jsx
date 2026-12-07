@@ -1,0 +1,233 @@
+import { useEffect, useRef } from "react";
+import {
+  AmbientLight,
+  BoxGeometry,
+  BufferGeometry,
+  CanvasTexture,
+  Clock,
+  Color,
+  DirectionalLight,
+  Group,
+  Line,
+  LineBasicMaterial,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Scene,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import { cn } from "@/lib/cn";
+import { categoryMeta, normalizeVisualScene } from "./visualSceneUtils";
+
+/**
+ * Lazily loaded 3D diorama.
+ *
+ * This module is only reachable through `React.lazy(() => import(...))`, so
+ * Three.js stays in its own async chunk and is never evaluated while the rest
+ * of the lesson bundle boots. Everything touching `window`, `document` or WebGL
+ * runs inside an effect, which keeps SSR/Node builds safe.
+ */
+const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const normalized = normalizeVisualScene(scene);
+    if (!normalized) {
+      onUnsupported?.();
+      return undefined;
+    }
+
+    let renderer;
+
+    try {
+      renderer = new WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "low-power",
+      });
+    } catch {
+      onUnsupported?.();
+      return undefined;
+    }
+
+    if (!renderer.getContext()) {
+      onUnsupported?.();
+      renderer.dispose?.();
+      return undefined;
+    }
+
+    const canvas = renderer.domElement;
+    const disposables = [];
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    container.appendChild(canvas);
+
+    const root = new Scene();
+    const camera = new PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 1.6, 11);
+    camera.lookAt(0, 0, 0);
+
+    root.add(new AmbientLight(0xffffff, 1.7));
+    const keyLight = new DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(5, 8, 6);
+    root.add(keyLight);
+
+    const group = new Group();
+    root.add(group);
+
+    const xs = normalized.nodes.map((node) => node.x);
+    const ys = normalized.nodes.map((node) => node.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const span = Math.max(maxX - minX, maxY - minY, 1);
+    const scale = 7 / span;
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+
+    const positions = new Map(
+      normalized.nodes.map((node) => [
+        node.id,
+        new Vector3((node.x - centerX) * scale, -(node.y - centerY) * scale, 0),
+      ]),
+    );
+
+    const boxGeometry = new BoxGeometry(1.5, 0.95, 0.4);
+    disposables.push(boxGeometry);
+
+    const makeLabel = (text) => {
+      const labelCanvas = document.createElement("canvas");
+      labelCanvas.width = 512;
+      labelCanvas.height = 128;
+      const context = labelCanvas.getContext("2d");
+
+      if (context) {
+        context.clearRect(0, 0, 512, 128);
+        context.fillStyle = "#12201a";
+        context.font = "600 34px 'Inter', system-ui, sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        const clipped = text.length > 22 ? `${text.slice(0, 21)}…` : text;
+        context.fillText(clipped, 256, 64);
+      }
+
+      const texture = new CanvasTexture(labelCanvas);
+      texture.colorSpace = SRGBColorSpace;
+      const material = new SpriteMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false,
+      });
+      disposables.push(texture, material);
+
+      const sprite = new Sprite(material);
+      sprite.scale.set(2.6, 0.65, 1);
+      sprite.position.set(0, 0.85, 0.2);
+      return sprite;
+    };
+
+    normalized.nodes.forEach((node) => {
+      const meta = categoryMeta(node.category);
+      const material = new MeshStandardMaterial({
+        color: new Color(meta.accent),
+        roughness: 0.5,
+        metalness: 0.05,
+      });
+      disposables.push(material);
+
+      const mesh = new Mesh(boxGeometry, material);
+      mesh.position.copy(positions.get(node.id));
+      mesh.add(makeLabel(node.label));
+      group.add(mesh);
+    });
+
+    normalized.edges.forEach((edge) => {
+      const from = positions.get(edge.from);
+      const to = positions.get(edge.to);
+      if (!from || !to) return;
+
+      const geometry = new BufferGeometry().setFromPoints([from, to]);
+      const material = new LineBasicMaterial({ color: 0x9fb5a9 });
+      disposables.push(geometry, material);
+
+      group.add(new Line(geometry, material));
+    });
+
+    const resize = () => {
+      const width = container.clientWidth || 640;
+      const height = container.clientHeight || 320;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      camera.aspect = width / Math.max(height, 1);
+      camera.updateProjectionMatrix();
+    };
+
+    resize();
+
+    const observer =
+      typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
+    observer?.observe(container);
+
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      onUnsupported?.();
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost, false);
+
+    const clock = new Clock();
+    let frameId = 0;
+
+    const renderFrame = () => {
+      frameId = window.requestAnimationFrame(renderFrame);
+      const elapsed = clock.getElapsedTime();
+
+      if (!prefersReducedMotion) {
+        group.rotation.y = Math.sin(elapsed * 0.35) * 0.24;
+      }
+
+      renderer.render(root, camera);
+    };
+
+    renderFrame();
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      observer?.disconnect();
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+
+      disposables.forEach((item) => item.dispose?.());
+
+      renderer.dispose();
+      renderer.forceContextLoss?.();
+
+      if (canvas.parentNode === container) {
+        container.removeChild(canvas);
+      }
+    };
+  }, [scene, onUnsupported]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={cn("h-full w-full", className)}
+      aria-hidden="true"
+    />
+  );
+};
+
+export default VisualDiorama3D;

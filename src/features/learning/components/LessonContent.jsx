@@ -17,12 +17,17 @@ import { QuizResult } from "./quiz/QuizResult";
 import { ContentBlock } from "./RichContent";
 import { ResourceBadges } from "./ResourceBadges";
 import { StudyPackPanel } from "./StudyPackPanel";
+import VisualErrorBoundary from "./visual/VisualErrorBoundary";
+import VisualLessonExplorer from "./visual/VisualLessonExplorer";
+import VideoRecommendations from "./VideoRecommendations";
 import { getSafeExternalUrl, isContentBlock } from "./lessonBlockUtils";
 import queryClient from "@/lib/query";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 export const LessonContent = ({
   lesson,
+  courseTitle,
+  courseTags,
 }) => {
 
   const [quizStarted, setQuizStarted] = useState(false);
@@ -235,6 +240,12 @@ export const LessonContent = ({
 
       {/* Lesson Blocks */}
       <div className="space-y-5 px-6 py-7 sm:px-8">
+        {lesson.visualScene && !showOnlyQuiz && (
+          <VisualErrorBoundary>
+            <VisualLessonExplorer scene={lesson.visualScene} />
+          </VisualErrorBoundary>
+        )}
+
         {blocks.length === 0 ? (
           <p className="text-[13px] leading-6 text-text-muted">
             This lesson does not contain any content yet.
@@ -689,6 +700,12 @@ export const LessonContent = ({
             }
           })
         )}
+
+        <VideoRecommendations
+          courseTitle={courseTitle}
+          lessonTitle={lesson.title}
+          tags={courseTags}
+        />
       </div >
     </Card >
   );
