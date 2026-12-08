@@ -18,6 +18,62 @@ import {
 const messageOf = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
 
+const CONNECTION = {
+  live: {
+    label: "Live",
+    className: "bg-sage/70 text-primary-strong",
+    Icon: Wifi,
+  },
+  connecting: {
+    label: "Connecting…",
+    className: "bg-warning-soft/60 text-warning",
+    Icon: WifiOff,
+  },
+  reconnecting: {
+    label: "Reconnecting…",
+    className: "bg-warning-soft/60 text-warning",
+    Icon: WifiOff,
+  },
+  ended: {
+    label: "Ended",
+    className: "border border-line bg-background text-text-muted",
+    Icon: WifiOff,
+  },
+  offline: {
+    label: "Live sync off",
+    className: "border border-line bg-background text-text-muted",
+    Icon: WifiOff,
+  },
+};
+
+const ConnectionBadge = ({ status }) => {
+  const { label, className, Icon } = CONNECTION[status] || CONNECTION.offline;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${className}`}
+    >
+      <Icon size={12} aria-hidden="true" />
+      {label}
+    </span>
+  );
+};
+
+/** "Closes in 1h 24m" from the room's two-hour limit. */
+const closingLabel = (expiresAt, now) => {
+  if (!expiresAt) return null;
+
+  const remaining = new Date(expiresAt).getTime() - now;
+  if (remaining <= 0) return "Closing now";
+
+  const minutes = Math.ceil(remaining / 60000);
+  if (minutes < 60) return `Closes in ${minutes}m`;
+
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest > 0 ? `Closes in ${hours}h ${rest}m` : `Closes in ${hours}h`;
+};
+
 const caretPosition = (element) => {
   const before = element.value.slice(0, element.selectionStart ?? 0);
   const lines = before.split("\n");
@@ -47,6 +103,8 @@ export const StudyRoomPage = () => {
   const [conflict, setConflict] = useState(null);
   const [participants, setParticipants] = useState([]);
   const [cursors, setCursors] = useState({});
+  const [endedReason, setEndedReason] = useState("");
+  const [now, setNow] = useState(() => Date.now());
 
   const initializedRef = useRef(false);
   const sendTimerRef = useRef(null);
@@ -70,6 +128,7 @@ export const StudyRoomPage = () => {
   const room = roomQuery.data?.data;
   const status = roomQuery.error?.response?.status;
   const isMember = Boolean(room?.isMember);
+  const closesInLabel = closingLabel(room?.expiresAt, now);
 
   useEffect(() => {
     if (!room) return;
@@ -281,7 +340,12 @@ export const StudyRoomPage = () => {
     );
   };
 
-  const { connected, sendNote, sendCursor } = useStudyRoomRealtime({
+  const {
+    connected,
+    status: connectionStatus,
+    sendNote,
+    sendCursor,
+  } = useStudyRoomRealtime({
     roomId,
     enabled: Boolean(isMember),
     onNote: handleNoteEvent,
@@ -291,7 +355,19 @@ export const StudyRoomPage = () => {
     onCursor: handleCursor,
     onError: (message) => setRealtimeError(message || "Live sync failed"),
     onReconnect: () => roomQuery.refetch(),
+    onEnded: (payload) => {
+      setEndedReason(payload.reason || "ended");
+      setRealtimeError("");
+    },
   });
+
+  // Recompute the closing time once a minute; the label is not a live clock.
+  useEffect(() => {
+    if (!room?.expiresAt) return undefined;
+
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [room?.expiresAt]);
 
   useEffect(() => {
     if (connected) return;
@@ -394,7 +470,24 @@ export const StudyRoomPage = () => {
         </div>
       )}
 
-      {roomQuery.isError && status !== 403 && (
+      {roomQuery.isError && status === 410 && (
+        <Card className="mt-5">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
+            This study room has ended
+          </h2>
+          <p className="mt-1.5 text-[13px] leading-6 text-text-secondary">
+            Rooms close two hours after they are created, and shortly after the
+            last learner leaves. The shared note is kept with the room.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button as={Link} to="/rooms" size="sm">
+              Open a new room
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {roomQuery.isError && status !== 403 && status !== 410 && (
         <Card className="mt-5">
           <p className="text-[13px] leading-6 text-error" role="alert">
             {messageOf(
@@ -459,20 +552,7 @@ export const StudyRoomPage = () => {
             title={room.title}
             description={room.topic || "A shared note for this study session."}
             action={
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
-                  connected
-                    ? "bg-sage/70 text-primary-strong"
-                    : "bg-warning-soft/60 text-warning"
-                }`}
-              >
-                {connected ? (
-                  <Wifi size={12} aria-hidden="true" />
-                ) : (
-                  <WifiOff size={12} aria-hidden="true" />
-                )}
-                {connected ? "Live" : "Reconnecting…"}
-              </span>
+              <ConnectionBadge status={endedReason ? "ended" : connectionStatus} />
             }
           />
 
@@ -490,9 +570,12 @@ export const StudyRoomPage = () => {
                 {courseTitle}
               </Link>
             )}
+            {!endedReason && closesInLabel && <span>{closesInLabel}</span>}
             <span>
-              {syncState === "saving"
-                ? "Saving…"
+              {endedReason
+                ? "Room ended · editing is closed"
+                : syncState === "saving"
+                  ? "Saving…"
                 : syncState === "conflict"
                   ? "Not saved · resolve the conflict"
                   : syncState === "rejected"
@@ -500,6 +583,28 @@ export const StudyRoomPage = () => {
                     : `${note.length} characters · saved`}
             </span>
           </div>
+
+          {endedReason && (
+            <div
+              role="status"
+              className="mt-4 rounded-[10px] border border-line bg-background px-3.5 py-3"
+            >
+              <p className="text-[13px] font-semibold text-text-primary">
+                {endedReason === "expired"
+                  ? "This room reached its two-hour limit"
+                  : "This room closed when everyone left"}
+              </p>
+              <p className="mt-1 text-[12.5px] leading-5 text-text-secondary">
+                The note is still saved with the room, but edits are closed.
+                Open a new room to keep studying together.
+              </p>
+              <div className="mt-3">
+                <Button as={Link} to="/rooms" size="sm" variant="secondary">
+                  Back to rooms
+                </Button>
+              </div>
+            </div>
+          )}
 
           {realtimeError && (
             <p className="mt-3 text-[13px] text-error" role="alert">
@@ -585,10 +690,11 @@ export const StudyRoomPage = () => {
                   onSelect={handleCaret}
                   onClick={handleCaret}
                   onKeyUp={handleCaret}
+                  disabled={Boolean(endedReason)}
                   placeholder="Start typing. Everyone in the room sees your cursor in their own colour."
                   maxLength={20000}
                   spellCheck="true"
-                  className="h-[420px] w-full resize-none rounded-[10px] border border-line bg-background-subtle px-3 py-2.5 font-mono text-[13px] leading-6 text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus-visible:ring-2 focus-visible:ring-primary/30"
+                  className="h-[420px] w-full resize-none rounded-[10px] border border-line bg-background-subtle px-3 py-2.5 font-mono text-[13px] leading-6 text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
