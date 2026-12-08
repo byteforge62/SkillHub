@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import {
@@ -21,13 +21,16 @@ import VisualErrorBoundary from "./visual/VisualErrorBoundary";
 import VisualLessonExplorer from "./visual/VisualLessonExplorer";
 import VideoRecommendations from "./VideoRecommendations";
 import { getSafeExternalUrl, isContentBlock } from "./lessonBlockUtils";
+import { detectVideoSource } from "@/features/learning/utils/videoEmbed";
 import queryClient from "@/lib/query";
 import toolRegistry from "@/features/tools/toolRegistry";
 
 export const LessonContent = ({
   lesson,
   courseTitle,
+  sectionTitle,
   courseTags,
+  courseCategory,
 }) => {
 
   const [quizStarted, setQuizStarted] = useState(false);
@@ -46,6 +49,32 @@ export const LessonContent = ({
   const blocks = [...(lesson?.blocks || [])].sort(
     (a, b) => a.order - b.order
   );
+
+  // YouTube videos explicitly added by the creator via a "video" block. When
+  // present, these take precedence over auto-recommended videos.
+  const authorVideos = useMemo(() => {
+    return blocks
+      .filter((block) => block?.type === "video" && block?.data?.url)
+      .map((block) => {
+        const source = detectVideoSource(block.data.url, {
+          startSeconds: block.data.startSeconds,
+          endSeconds: block.data.endSeconds,
+        });
+        if (!source?.embeddable || source.provider !== "youtube" || !source.id) {
+          return null;
+        }
+        return {
+          videoId: source.id,
+          title: block.data.title || source.rangeLabel || "Lesson video",
+          channelTitle: "Added by instructor",
+          thumbnailUrl: source.thumbnail,
+          embedUrl: source.embedUrl,
+          watchUrl: source.watchUrl,
+          publishedAt: null,
+        };
+      })
+      .filter(Boolean);
+  }, [blocks]);
 
   const resourceBlocks = blocks.filter((block) => block.type === "resource");
   const resourceQueries = useQueries({
@@ -703,8 +732,11 @@ export const LessonContent = ({
 
         <VideoRecommendations
           courseTitle={courseTitle}
+          sectionTitle={sectionTitle}
           lessonTitle={lesson.title}
           tags={courseTags}
+          category={courseCategory}
+          authorVideos={authorVideos}
         />
       </div >
     </Card >

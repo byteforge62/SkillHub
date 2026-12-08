@@ -9,37 +9,46 @@ const SKELETON_KEYS = ["one", "two", "three"];
 
 const VideoRecommendations = ({
   courseTitle,
+  sectionTitle,
   lessonTitle,
   tags = [],
+  category,
+  authorVideos = [],
   className,
 }) => {
   const tagKey = Array.isArray(tags) ? tags.join(",") : String(tags || "");
   const [activeId, setActiveId] = useState(null);
 
+  const hasAuthorVideos = Array.isArray(authorVideos) && authorVideos.length > 0;
+
   const query = useQuery({
-    queryKey: ["learning-videos", courseTitle || "", lessonTitle || "", tagKey],
+    queryKey: ["learning-videos", courseTitle || "", sectionTitle || "", lessonTitle || "", tagKey],
     queryFn: () =>
       getRecommendedVideos({
         course: courseTitle,
+        section: sectionTitle,
         topic: lessonTitle,
         tags: tagKey,
+        category,
       }),
-    enabled: Boolean(lessonTitle),
+    enabled: Boolean(lessonTitle) && !hasAuthorVideos,
     staleTime: 24 * 60 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     retry: false,
   });
 
   const data = query.data?.data;
-  const videos = useMemo(
+  const recommendedVideos = useMemo(
     () => (Array.isArray(data?.videos) ? data.videos.slice(0, 4) : []),
     [data],
   );
 
+  const videos = hasAuthorVideos ? authorVideos.slice(0, 4) : recommendedVideos;
+
   const searchUrl =
     data?.searchUrl ||
     `https://www.youtube.com/results?search_query=${encodeURIComponent(
-      [courseTitle, lessonTitle, "tutorial"].filter(Boolean).join(" "),
+      [courseTitle, sectionTitle, lessonTitle, "tutorial"].filter(Boolean).join(" "),
     )}`;
 
   const activeVideo = videos.find((video) => video.videoId === activeId) || null;

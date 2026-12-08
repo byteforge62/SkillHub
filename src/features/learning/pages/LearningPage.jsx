@@ -577,7 +577,13 @@ const LearningWorkspace = ({ courseId }) => {
                       key={selectedLesson._id}
                       lesson={lessonData?.data}
                       courseTitle={course.title}
+                      sectionTitle={selectedSection?.title}
                       courseTags={course.tags}
+                      courseCategory={
+                        typeof course.category === "object"
+                          ? course.category?.name
+                          : course.category
+                      }
                     />
                   ) : (
                     <div className="flex min-h-[520px] items-center justify-center px-6 text-center text-[13px] text-text-muted">
