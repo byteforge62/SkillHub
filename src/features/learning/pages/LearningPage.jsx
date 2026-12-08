@@ -229,7 +229,7 @@ const LearningWorkspace = ({ courseId }) => {
       {/* Progress Card */}
       <Card padded={false} className="overflow-hidden">
         <CourseThumbnail
-          imageUrl={course.imageUrl}
+          imageUrl={course.thumbnail || course.imageUrl}
           title={course.title}
           categoryName={
             typeof course.category === "object"
@@ -411,7 +411,7 @@ const LearningWorkspace = ({ courseId }) => {
           </Link>
 
           <CourseThumbnail
-            imageUrl={course.imageUrl}
+            imageUrl={course.thumbnail || course.imageUrl}
             title={course.title}
             className="hidden h-9 w-14 shrink-0 sm:block"
             rounded="rounded-lg"

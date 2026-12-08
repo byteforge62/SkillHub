@@ -162,7 +162,7 @@ export const StudioPage = () => {
                       className="course-row group flex flex-col gap-4 px-4 py-4 transition-colors hover:bg-sage/40 sm:flex-row sm:items-center sm:px-5"
                     >
                       <CourseThumbnail
-                        imageUrl={course.imageUrl}
+                        imageUrl={course.thumbnail || course.imageUrl}
                         title={course.title}
                         categoryName={categoryName}
                         className="h-16 w-full shrink-0 sm:h-[64px] sm:w-[104px]"

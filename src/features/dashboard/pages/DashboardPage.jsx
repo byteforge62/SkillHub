@@ -160,7 +160,7 @@ export const DashboardPage = () => {
     month: "long",
   }).format(new Date());
 
-  const media = spotlightCourse?.imageUrl;
+  const media = spotlightCourse?.thumbnail || spotlightCourse?.imageUrl;
 
   const otherActive = active.filter((item) => item._id !== spotlight?._id);
 

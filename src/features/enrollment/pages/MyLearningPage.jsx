@@ -166,7 +166,7 @@ export const MyLearningPage = () => {
                       className="course-row flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-2"
                     >
                       <CourseThumbnail
-                        imageUrl={course?.imageUrl}
+                        imageUrl={course?.thumbnail || course?.imageUrl}
                         title={course?.title || "Course"}
                         categoryName={
                           typeof course?.category === "object"

@@ -52,7 +52,7 @@ const SectionHead = ({ title, description, to, linkLabel }) => (
 const CatalogRow = ({ course }) => (
   <Link to={`/courses/${course._id}`} className="catalog__row">
     <CourseThumbnail
-      imageUrl={course.imageUrl}
+      imageUrl={course.thumbnail || course.imageUrl}
       title={course.title}
       categoryName={categoryNameOf(course)}
       className="catalog__cover"

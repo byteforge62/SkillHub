@@ -202,7 +202,7 @@ export const CoursesPage = () => {
                       className="course-row group flex items-center gap-4 py-4 transition-colors hover:bg-sage/40 sm:gap-5 sm:px-2"
                     >
                       <CourseThumbnail
-                        imageUrl={course.imageUrl}
+                        imageUrl={course.thumbnail || course.imageUrl}
                         title={course.title}
                         categoryName={
                           typeof course.category === "object"

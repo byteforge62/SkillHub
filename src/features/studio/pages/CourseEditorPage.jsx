@@ -359,7 +359,7 @@ const PublishingTab = ({ course }) => {
         done: course.title?.length >= 3 && course.description?.length >= 20,
       },
       { label: "Category and level", done: Boolean(course.category) },
-      { label: "Cover image", done: Boolean(course.imageUrl) },
+      { label: "Cover image", done: Boolean(course.thumbnail || course.imageUrl) },
       { label: "At least one section", done: (course.sectionCount ?? 0) > 0 },
       { label: "At least one published lesson", done: (course.lessonCount ?? 0) > 0 },
     ],
@@ -647,7 +647,7 @@ export const CourseEditorPage = () => {
               </p>
 
               <CourseThumbnail
-                imageUrl={course.imageUrl}
+                imageUrl={course.thumbnail || course.imageUrl}
                 title={course.title}
                 categoryName={
                   typeof course.category === "object" ? course.category?.name : undefined

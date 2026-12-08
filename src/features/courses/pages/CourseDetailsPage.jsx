@@ -246,7 +246,7 @@ export const CourseDetailsPage = () => {
         <aside className="lg:sticky lg:top-[76px]">
           <div className="rounded-[14px] border border-line bg-surface p-4">
             <CourseThumbnail
-              imageUrl={course.imageUrl}
+              imageUrl={course.thumbnail || course.imageUrl}
               title={course.title}
               categoryName={categoryName}
               className="aspect-[16/10] w-full"
