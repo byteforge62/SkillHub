@@ -122,6 +122,14 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
   // instead of leaving an empty canvas.
   const handleUnsupported = useCallback(() => setViewMode("diagram"), []);
 
+  // The 3D view reports the node id it hit; selecting it is the same action as
+  // clicking a node on the 2D map, so the inspector stays in sync either way.
+  const handleNodeClick3D = useCallback((nodeId) => {
+    setPlaying(false);
+    setStepIndex(-1);
+    setSelectedId(nodeId);
+  }, []);
+
   const activeStep = stepIndex >= 0 ? steps[stepIndex] : null;
 
   useEffect(() => {
@@ -142,6 +150,8 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
     if (!activeStep) return new Set();
     return new Set([activeStep.edge.from, activeStep.edge.to]);
   }, [activeStep]);
+
+  const activeNodeIdList = useMemo(() => [...activeNodeIds], [activeNodeIds]);
 
   const focusNode = useMemo(() => {
     if (!normalized) return null;
@@ -334,6 +344,10 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
                 <VisualDiorama3D
                   scene={normalized}
                   onUnsupported={handleUnsupported}
+                  activeNodeIds={activeNodeIdList}
+                  activeEdge={activeStep?.edge || null}
+                  focusNodeId={focusNode?.id || null}
+                  onSelectNode={handleNodeClick3D}
                 />
               </Suspense>
             </VisualErrorBoundary>

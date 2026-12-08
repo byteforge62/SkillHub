@@ -101,6 +101,18 @@ export const createLesson = async (sectionId, payload) => {
   return response.data;
 };
 
+export const searchLessonSources = async (query) => {
+  const response = await apiClient.get("/lesson-sources/search", {
+    params: { q: query },
+  });
+  return response.data;
+};
+
+export const readLessonSource = async (url) => {
+  const response = await apiClient.post("/lesson-sources/read", { url });
+  return response.data;
+};
+
 export const updateLesson = async (lessonId, payload) => {
   const response = await apiClient.patch(`/lessons/${lessonId}`, payload);
   return response.data;
@@ -134,6 +146,8 @@ export default {
   deleteSection,
   getSectionLessons,
   createLesson,
+  searchLessonSources,
+  readLessonSource,
   updateLesson,
   publishLesson,
   deleteLesson,

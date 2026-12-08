@@ -13,10 +13,12 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Raycaster,
   Scene,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -30,9 +32,32 @@ import { categoryMeta, normalizeVisualScene } from "./visualSceneUtils";
  * Three.js stays in its own async chunk and is never evaluated while the rest
  * of the lesson bundle boots. Everything touching `window`, `document` or WebGL
  * runs inside an effect, which keeps SSR/Node builds safe.
+ *
+ * The scene is built once per visual. Selection and flow position are read from
+ * a ref inside the render loop, so stepping through the flow costs no rebuild.
  */
-const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
+const VisualDiorama3D = ({
+  scene,
+  onUnsupported,
+  onSelectNode,
+  activeNodeIds,
+  activeEdge,
+  focusNodeId,
+  className,
+}) => {
   const containerRef = useRef(null);
+  const selectRef = useRef(onSelectNode);
+  const stateRef = useRef({ active: [], edge: null, focus: null });
+
+  // Kept in refs so a new step or click never tears down the WebGL context.
+  useEffect(() => {
+    selectRef.current = onSelectNode;
+    stateRef.current = {
+      active: Array.isArray(activeNodeIds) ? activeNodeIds : [],
+      edge: activeEdge || null,
+      focus: focusNodeId || null,
+    };
+  }, [onSelectNode, activeNodeIds, activeEdge, focusNodeId]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -141,10 +166,16 @@ const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
       return sprite;
     };
 
+    const meshes = [];
+
     normalized.nodes.forEach((node) => {
       const meta = categoryMeta(node.category);
       const material = new MeshStandardMaterial({
         color: new Color(meta.accent),
+        // The emissive channel is what selection and flow steps animate; it
+        // starts dark so an untouched scene looks flat and calm.
+        emissive: new Color(meta.accent),
+        emissiveIntensity: 0.04,
         roughness: 0.5,
         metalness: 0.05,
       });
@@ -152,9 +183,14 @@ const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
 
       const mesh = new Mesh(boxGeometry, material);
       mesh.position.copy(positions.get(node.id));
+      mesh.userData.nodeId = node.id;
       mesh.add(makeLabel(node.label));
       group.add(mesh);
+
+      meshes.push({ id: node.id, mesh, material });
     });
+
+    const lines = [];
 
     normalized.edges.forEach((edge) => {
       const from = positions.get(edge.from);
@@ -162,10 +198,15 @@ const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
       if (!from || !to) return;
 
       const geometry = new BufferGeometry().setFromPoints([from, to]);
-      const material = new LineBasicMaterial({ color: 0x9fb5a9 });
+      const material = new LineBasicMaterial({
+        color: 0x9fb5a9,
+        transparent: true,
+        opacity: 1,
+      });
       disposables.push(geometry, material);
 
       group.add(new Line(geometry, material));
+      lines.push({ from: edge.from, to: edge.to, material });
     });
 
     const resize = () => {
@@ -189,16 +230,69 @@ const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
     };
     canvas.addEventListener("webglcontextlost", handleContextLost, false);
 
+    // Clicking a block in 3D is the same gesture as clicking a node on the 2D
+    // map: it focuses that node in the inspector.
+    const raycaster = new Raycaster();
+    const pointer = new Vector2();
+
+    const handlePointerDown = (event) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+
+      const hit = raycaster.intersectObjects(
+        meshes.map((entry) => entry.mesh),
+        false,
+      )[0];
+
+      const nodeId = hit?.object?.userData?.nodeId;
+      if (nodeId) selectRef.current?.(nodeId);
+    };
+    canvas.addEventListener("pointerdown", handlePointerDown, false);
+
     const clock = new Clock();
     let frameId = 0;
 
     const renderFrame = () => {
       frameId = window.requestAnimationFrame(renderFrame);
       const elapsed = clock.getElapsedTime();
+      const { active, edge, focus } = stateRef.current;
+      const activeIds = new Set(active);
+      const pulse = prefersReducedMotion ? 1 : 0.6 + Math.sin(elapsed * 2.2) * 0.4;
 
       if (!prefersReducedMotion) {
         group.rotation.y = Math.sin(elapsed * 0.35) * 0.24;
       }
+
+      meshes.forEach(({ id, mesh, material }) => {
+        const isFocus = id === focus;
+        const isActive = activeIds.has(id);
+        const targetScale = isFocus ? 1.16 : isActive ? 1.06 : 1;
+        const targetLift = isFocus ? 0.35 : 0;
+        const targetGlow = isFocus ? 0.5 * pulse + 0.18 : isActive ? 0.3 : 0.04;
+
+        // Ease toward the target so stepping the flow reads as motion rather
+        // than a jump, and snapping still happens instantly on reduced motion.
+        const ease = prefersReducedMotion ? 1 : 0.14;
+        mesh.scale.x += (targetScale - mesh.scale.x) * ease;
+        mesh.scale.y += (targetScale - mesh.scale.y) * ease;
+        mesh.scale.z += (targetScale - mesh.scale.z) * ease;
+        mesh.position.z += (targetLift - mesh.position.z) * ease;
+        material.emissiveIntensity +=
+          (targetGlow - material.emissiveIntensity) * ease;
+      });
+
+      lines.forEach(({ from, to, material }) => {
+        const isActive =
+          Boolean(edge) && edge.from === from && edge.to === to;
+
+        material.color.setHex(isActive ? 0x16a880 : 0x9fb5a9);
+        material.opacity = edge ? (isActive ? 1 : 0.22) : 1;
+      });
 
       renderer.render(root, camera);
     };
@@ -209,6 +303,7 @@ const VisualDiorama3D = ({ scene, onUnsupported, className }) => {
       window.cancelAnimationFrame(frameId);
       observer?.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("pointerdown", handlePointerDown);
 
       disposables.forEach((item) => item.dispose?.());
 

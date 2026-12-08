@@ -6,6 +6,7 @@ import {
   Bold,
   Code2,
   Eye,
+  Globe,
   Heading2,
   ImagePlus,
   Italic,
@@ -24,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { SUPPORTED_CODE_LANGUAGES } from "@/lib/syntax";
 import { ContentBlock } from "@/features/learning/components/RichContent";
 import { validateVisualScene } from "@/features/learning/components/visual/visualSceneUtils";
+import LessonImportPanel from "./LessonImportPanel";
 import VisualSceneEditor from "./VisualSceneEditor";
 import {
   detectVideoSource,
@@ -633,6 +635,7 @@ const LessonAuthoringEditor = ({
   const [visualScene, setVisualScene] = useState(lesson?.visualScene ?? null);
   const [activeKey, setActiveKey] = useState(initial[0]?.key || null);
   const [showPreview, setShowPreview] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [error, setError] = useState("");
 
   const activeBlock = blocks.find((block) => block.key === activeKey) || blocks[0];
@@ -669,6 +672,34 @@ const LessonAuthoringEditor = ({
     setBlocks((previous) => [...previous, block]);
     setActiveKey(block.key);
     setShowPreview(false);
+  };
+
+  /**
+   * Fills the form from a source on the web. The imported text becomes one
+   * Markdown block; a draft that already has content keeps it and receives the
+   * source as an extra block, so importing never silently discards writing.
+   */
+  const applyImportedDraft = (draft) => {
+    if (!draft) return;
+
+    setTitle(String(draft.title || "").slice(0, 200));
+    setDescription(String(draft.description || "").slice(0, 1000));
+    setMinutes(String(draft.durationMinutes ?? 10));
+
+    const imported = { ...newBlock("text"), content: String(draft.content || "") };
+
+    setBlocks((previous) => {
+      const written = previous.filter(
+        (block) => String(block.content || block.code || block.url || "").trim() !== "",
+      );
+
+      return written.length > 0 ? [...written, imported] : [imported];
+    });
+
+    setActiveKey(imported.key);
+    setShowPreview(false);
+    setImportOpen(false);
+    setError("");
   };
 
   const submit = (event) => {
@@ -751,6 +782,23 @@ const LessonAuthoringEditor = ({
 
   return (
     <form onSubmit={submit} className="mt-3 rounded-[12px] border border-line bg-background p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11.5px] text-text-muted">
+          Write the lesson yourself, or start from a source on the web.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          iconLeft={Globe}
+          onClick={() => setImportOpen((open) => !open)}
+        >
+          {importOpen ? "Hide import" : "Import from the web"}
+        </Button>
+      </div>
+
+      {importOpen && <LessonImportPanel onApply={applyImportedDraft} />}
+
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_150px]">
         <label className="block">
           <span className="text-[12.5px] font-medium text-text-secondary">Lesson title</span>
