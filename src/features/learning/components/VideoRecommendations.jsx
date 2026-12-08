@@ -1,35 +1,104 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Play, RefreshCw, Video, X } from "lucide-react";
+import { Clock3, ExternalLink, Play, RefreshCw, SlidersHorizontal, Video, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { getRecommendedVideos } from "../api/learningApi";
+import { youtubeSearchUrl } from "../utils/youtubeSearchUrl";
 
-const SKELETON_KEYS = ["one", "two", "three"];
+const MAX_CARDS = 4;
+const SKELETON_COUNT = 3;
+
+const FILTER_GROUPS = [
+  {
+    key: "duration",
+    label: "Length",
+    Icon: Clock3,
+    options: [
+      { id: "any", label: "Any length", short: "Any" },
+      { id: "short", label: "Under 4 min", short: "< 4m" },
+      { id: "medium", label: "4–20 min", short: "4–20m" },
+      { id: "long", label: "20+ min", short: "20m+" },
+    ],
+  },
+  {
+    key: "quality",
+    label: "Quality",
+    Icon: SlidersHorizontal,
+    options: [
+      { id: "any", label: "Any quality", short: "Any" },
+      { id: "hd", label: "HD", short: "HD" },
+      { id: "popular", label: "Popular", short: "Popular" },
+    ],
+  },
+];
+
+const formatDuration = (seconds) => {
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+
+  const totalMinutes = Math.round(seconds / 60);
+  if (totalMinutes < 60) return `${Math.max(1, totalMinutes)} min`;
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+};
+
+const formatViews = (views) => {
+  if (!Number.isFinite(views) || views <= 0) return null;
+  if (views >= 1_000_000) return `${(views / 1_000_000).toFixed(1)}M views`;
+  if (views >= 1_000) return `${Math.round(views / 1_000)}K views`;
+  return `${views} views`;
+};
+
+const FilterChip = ({ active, onClick, label, shortLabel }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-pressed={active}
+    aria-label={label}
+    className={cn(
+      "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5",
+      active
+        ? "border-primary bg-primary/10 text-primary-strong"
+        : "border-line bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
+    )}
+  >
+    <span className="sm:hidden">{shortLabel || label}</span>
+    <span className="hidden sm:inline">{label}</span>
+  </button>
+);
 
 const VideoRecommendations = ({
   courseTitle,
   sectionTitle,
   lessonTitle,
-  tags = [],
   category,
   authorVideos = [],
   className,
 }) => {
-  const tagKey = Array.isArray(tags) ? tags.join(",") : String(tags || "");
   const [activeId, setActiveId] = useState(null);
+  const [filters, setFilters] = useState({ duration: "any", quality: "any" });
 
   const hasAuthorVideos = Array.isArray(authorVideos) && authorVideos.length > 0;
+  const filtersActive = filters.duration !== "any" || filters.quality !== "any";
 
   const query = useQuery({
-    queryKey: ["learning-videos", courseTitle || "", sectionTitle || "", lessonTitle || "", tagKey],
+    queryKey: [
+      "learning-videos",
+      courseTitle || "",
+      sectionTitle || "",
+      lessonTitle || "",
+      filters.duration,
+      filters.quality,
+    ],
     queryFn: () =>
       getRecommendedVideos({
         course: courseTitle,
         section: sectionTitle,
         topic: lessonTitle,
-        tags: tagKey,
         category,
+        ...filters,
       }),
     enabled: Boolean(lessonTitle) && !hasAuthorVideos,
     staleTime: 24 * 60 * 60 * 1000,
@@ -38,22 +107,25 @@ const VideoRecommendations = ({
   });
 
   const data = query.data?.data;
-  const recommendedVideos = useMemo(
-    () => (Array.isArray(data?.videos) ? data.videos.slice(0, 4) : []),
-    [data],
-  );
+  const videos = (hasAuthorVideos ? authorVideos : data?.videos || []).slice(0, MAX_CARDS);
 
-  const videos = hasAuthorVideos ? authorVideos.slice(0, 4) : recommendedVideos;
-
-  const searchUrl =
-    data?.searchUrl ||
-    `https://www.youtube.com/results?search_query=${encodeURIComponent(
+  // Built locally so the link always carries the active filters, even when the
+  // API response predates them.
+  const searchUrl = youtubeSearchUrl(
+    data?.query ||
       [courseTitle, sectionTitle, lessonTitle, "tutorial"].filter(Boolean).join(" "),
-    )}`;
+    filters,
+  );
 
   const activeVideo = videos.find((video) => video.videoId === activeId) || null;
 
   if (!lessonTitle) return null;
+
+  const emptyMessage = query.isError
+    ? "Video suggestions are unavailable right now."
+    : filtersActive
+      ? "No videos matched these length and quality filters."
+      : "No videos matched this lesson yet.";
 
   return (
     <section
@@ -76,8 +148,9 @@ const VideoRecommendations = ({
             Recommended video walkthroughs
           </h3>
           <p className="mt-1 text-[12px] leading-5 text-text-muted">
-            Free tutorials picked automatically from the lesson title — no links
-            to maintain.
+            {hasAuthorVideos
+              ? "Hand-picked by the course author for this lesson."
+              : "Relevant tutorials matched to this lesson title, ranked by keyword overlap."}
           </p>
         </div>
 
@@ -91,6 +164,31 @@ const VideoRecommendations = ({
           <ExternalLink size={11} aria-hidden="true" />
         </a>
       </div>
+
+      {!hasAuthorVideos && (
+        <div className="mt-3 space-y-1.5 rounded-[10px] border border-line/70 bg-surface/60 p-2 sm:space-y-2 sm:p-2.5">
+          {FILTER_GROUPS.map(({ key, label, Icon, options }) => (
+            <div key={key} className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+                <Icon size={11} aria-hidden="true" />
+                {label}
+              </span>
+
+              {options.map((option) => (
+                <FilterChip
+                  key={option.id}
+                  active={filters[key] === option.id}
+                  onClick={() =>
+                    setFilters((current) => ({ ...current, [key]: option.id }))
+                  }
+                  label={option.label}
+                  shortLabel={option.short}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
 
       {activeVideo && (
         <div className="mt-4 overflow-hidden rounded-[12px] border border-line bg-surface">
@@ -113,7 +211,9 @@ const VideoRecommendations = ({
                 {activeVideo.title}
               </p>
               <p className="truncate text-[11px] text-text-muted">
-                {activeVideo.channelTitle}
+                {[activeVideo.channelTitle, formatDuration(activeVideo.durationSeconds)]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
 
@@ -131,9 +231,9 @@ const VideoRecommendations = ({
 
       {query.isLoading && (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {SKELETON_KEYS.map((key) => (
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
             <div
-              key={key}
+              key={index}
               className="overflow-hidden rounded-[12px] border border-line bg-surface"
             >
               <div className="skeleton aspect-video w-full" />
@@ -150,6 +250,8 @@ const VideoRecommendations = ({
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => {
             const isActive = video.videoId === activeId;
+            const durationLabel = formatDuration(video.durationSeconds);
+            const viewsLabel = formatViews(video.viewCount);
 
             return (
               <li key={video.videoId}>
@@ -174,6 +276,11 @@ const VideoRecommendations = ({
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
+                    {durationLabel && (
+                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        {durationLabel}
+                      </span>
+                    )}
                     <span className="absolute inset-0 flex items-center justify-center bg-forest/20 opacity-0 transition-opacity group-hover:opacity-100">
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-primary-strong shadow-[var(--shadow-md)]">
                         <Play size={13} aria-hidden="true" />
@@ -187,7 +294,7 @@ const VideoRecommendations = ({
                     </span>
                     <span className="mt-auto flex items-center justify-between gap-2 pt-1">
                       <span className="truncate text-[11px] text-text-muted">
-                        {video.channelTitle}
+                        {[video.channelTitle, viewsLabel].filter(Boolean).join(" · ")}
                       </span>
                       <span className="shrink-0 text-[11px] font-medium text-primary-strong">
                         {isActive ? "Playing" : "Watch inline"}
@@ -204,13 +311,20 @@ const VideoRecommendations = ({
       {!query.isLoading && videos.length === 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-line bg-surface px-4 py-3">
           <p className="text-[12.5px] leading-5 text-text-muted">
-            {query.isError
-              ? "Video suggestions are unavailable right now."
-              : "No videos matched this lesson yet."}{" "}
-            You can still find a walkthrough on YouTube.
+            {emptyMessage} You can still find a walkthrough on YouTube.
           </p>
 
           <div className="flex items-center gap-2">
+            {filtersActive && (
+              <button
+                type="button"
+                onClick={() => setFilters({ duration: "any", quality: "any" })}
+                className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11.5px] font-medium text-text-secondary hover:bg-sage"
+              >
+                Clear filters
+              </button>
+            )}
+
             {query.isError && (
               <button
                 type="button"

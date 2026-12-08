@@ -29,7 +29,6 @@ export const LessonContent = ({
   lesson,
   courseTitle,
   sectionTitle,
-  courseTags,
   courseCategory,
 }) => {
 
@@ -268,7 +267,7 @@ export const LessonContent = ({
       </div>
 
       {/* Lesson Blocks */}
-      <div className="space-y-5 px-6 py-7 sm:px-8">
+      <div className="space-y-5 px-4 py-6 sm:px-8 sm:py-7">
         {lesson.visualScene && !showOnlyQuiz && (
           <VisualErrorBoundary>
             <VisualLessonExplorer scene={lesson.visualScene} />
@@ -734,7 +733,6 @@ export const LessonContent = ({
           courseTitle={courseTitle}
           sectionTitle={sectionTitle}
           lessonTitle={lesson.title}
-          tags={courseTags}
           category={courseCategory}
           authorVideos={authorVideos}
         />

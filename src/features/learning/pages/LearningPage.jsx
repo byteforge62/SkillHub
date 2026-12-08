@@ -578,7 +578,6 @@ const LearningWorkspace = ({ courseId }) => {
                       lesson={lessonData?.data}
                       courseTitle={course.title}
                       sectionTitle={selectedSection?.title}
-                      courseTags={course.tags}
                       courseCategory={
                         typeof course.category === "object"
                           ? course.category?.name
