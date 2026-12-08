@@ -5,6 +5,8 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import VisualLessonExplorer from "@/features/learning/components/visual/VisualLessonExplorer";
 import VisualErrorBoundary from "@/features/learning/components/visual/VisualErrorBoundary";
+import NodeGlyph from "@/features/learning/components/visual/visualNodeIcons";
+import { VISUAL_PRESETS } from "./visualScenePresets";
 import {
   MAX_VISUAL_EDGES,
   MAX_VISUAL_NODES,
@@ -58,14 +60,14 @@ const VisualSceneEditor = ({ value, onChange }) => {
     onChange({ ...value, nodes });
   };
 
-  const addNode = () => {
+  const addNode = (category = "server") => {
     if (value.nodes.length >= MAX_VISUAL_NODES) return;
     const nodes = [
       ...value.nodes,
       {
         id: nextNodeId(value.nodes),
         label: "",
-        category: "server",
+        category,
         x: 90 + (value.nodes.length % 3) * 260,
         y: 140 + Math.floor(value.nodes.length / 3) * 150,
         hoverSummary: "",
@@ -195,6 +197,76 @@ const VisualSceneEditor = ({ value, onChange }) => {
               placeholder="How a request reaches the database"
             />
           </label>
+        </div>
+
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+              Node library
+            </p>
+            <span className="text-[11px] tabular-nums text-text-muted">
+              {value.nodes.length}/{MAX_VISUAL_NODES}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {NODE_CATEGORIES.map((category) => (
+              <button
+                key={category.value}
+                type="button"
+                disabled={value.nodes.length >= MAX_VISUAL_NODES}
+                onClick={() => addNode(category.value)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-primary-strong disabled:opacity-40"
+                title={`Add a ${category.label.toLowerCase()} node`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-4 w-4 items-center justify-center rounded-[4px]"
+                  style={{ background: category.surface, color: category.ink }}
+                >
+                  <NodeGlyph category={category.value} size={10} />
+                </span>
+                {category.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-2 text-[11.5px] leading-5 text-text-muted">
+            Every type gets its own icon on the 2D map and its own model in the 3D
+            view, so a server reads as a server and a database as a database.
+          </p>
+        </div>
+
+        <div>
+          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+            Start from the library
+          </p>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            {VISUAL_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  if (
+                    (value.nodes.length > 1 || value.edges.length > 0) &&
+                    !window.confirm("Replace the current diagram with this template?")
+                  ) {
+                    return;
+                  }
+                  onChange(preset.build());
+                }}
+                className="rounded-[10px] border border-line bg-canvas/50 p-3 text-left transition-colors hover:border-primary/40 hover:bg-sage/40"
+              >
+                <span className="block text-[12.5px] font-semibold text-text-primary">
+                  {preset.label}
+                </span>
+                <span className="mt-0.5 block text-[11.5px] leading-4 text-text-muted">
+                  {preset.description}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div>

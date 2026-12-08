@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/cn";
 import VisualErrorBoundary from "./VisualErrorBoundary";
 import VisualSceneSvg from "./VisualSceneSvg";
+import NodeGlyph from "./visualNodeIcons";
 import {
   buildVisualSteps,
   categoryMeta,
@@ -54,6 +55,14 @@ const SceneNode = ({ data }) => {
         style={{ width: 8, height: 8, background: meta.accent, border: "2px solid #ffffff" }}
       />
 
+      {/* Live halo: the ring pulses only while this node is the current step. */}
+      {data.isActive && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1 rounded-[15px] border border-primary/40 motion-safe:animate-pulse"
+        />
+      )}
+
       <div
         className={cn(
           "rounded-[12px] border bg-surface px-3.5 py-3 transition-all duration-200",
@@ -70,15 +79,22 @@ const SceneNode = ({ data }) => {
         <div className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
-            style={{ background: meta.accent }}
-          />
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
+            style={{ background: meta.surface, color: meta.ink }}
+          >
+            <NodeGlyph category={data.category} size={13} />
+          </span>
           <span
             className="truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
             style={{ color: meta.ink }}
           >
             {meta.label}
           </span>
+          {data.step ? (
+            <span className="ml-auto shrink-0 rounded-full bg-sage px-1.5 py-0.5 text-[9.5px] font-semibold tabular-nums text-primary-strong">
+              {data.step}
+            </span>
+          ) : null}
         </div>
 
         <p className="mt-1.5 text-[13px] font-semibold leading-5 text-text-primary">
@@ -174,9 +190,11 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
         category: node.category,
         hoverSummary: node.hoverSummary,
         isActive: activeNodeIds.has(node.id) || node.id === focusNode?.id,
+        step:
+          activeStep && activeStep.edge.to === node.id ? activeStep.step : null,
       },
     }));
-  }, [normalized, activeNodeIds, focusNode]);
+  }, [normalized, activeNodeIds, focusNode, activeStep]);
 
   const flowEdges = useMemo(() => {
     if (!normalized) return [];

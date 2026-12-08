@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
   AmbientLight,
-  BoxGeometry,
   BufferGeometry,
   CanvasTexture,
   Clock,
@@ -10,7 +9,6 @@ import {
   Group,
   Line,
   LineBasicMaterial,
-  Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
   Raycaster,
@@ -24,6 +22,7 @@ import {
 } from "three";
 import { cn } from "@/lib/cn";
 import { categoryMeta, normalizeVisualScene } from "./visualSceneUtils";
+import { createNodeModel } from "./visualNode3dModels";
 
 /**
  * Lazily loaded 3D diorama.
@@ -132,9 +131,6 @@ const VisualDiorama3D = ({
       ]),
     );
 
-    const boxGeometry = new BoxGeometry(1.5, 0.95, 0.4);
-    disposables.push(boxGeometry);
-
     const makeLabel = (text) => {
       const labelCanvas = document.createElement("canvas");
       labelCanvas.width = 512;
@@ -181,13 +177,36 @@ const VisualDiorama3D = ({
       });
       disposables.push(material);
 
-      const mesh = new Mesh(boxGeometry, material);
-      mesh.position.copy(positions.get(node.id));
-      mesh.userData.nodeId = node.id;
-      mesh.add(makeLabel(node.label));
-      group.add(mesh);
+      // Insets and accents (rack slots, a screen face, crate bands) use the
+      // light surface tone from the palette so the prop reads at a glance
+      // instead of being one flat silhouette.
+      const detailMaterial = new MeshStandardMaterial({
+        color: new Color(meta.surface),
+        emissive: new Color(meta.accent),
+        emissiveIntensity: 0.02,
+        roughness: 0.65,
+        metalness: 0.02,
+      });
+      disposables.push(detailMaterial);
 
-      meshes.push({ id: node.id, mesh, material });
+      // Each category has its own prop instead of a shared box: a monitor, a
+      // rack, stacked platters, queued cards, a badge or a crate.
+      const model = createNodeModel(node.category, {
+        body: material,
+        detail: detailMaterial,
+      });
+      model.geometries.forEach((geometry) => disposables.push(geometry));
+
+      const object = model.group;
+      object.position.copy(positions.get(node.id));
+      object.add(makeLabel(node.label));
+      // The raycaster walks the whole prop, so every child needs the id.
+      object.traverse((child) => {
+        child.userData.nodeId = node.id;
+      });
+      group.add(object);
+
+      meshes.push({ id: node.id, object, materials: [material, detailMaterial] });
     });
 
     const lines = [];
@@ -245,8 +264,8 @@ const VisualDiorama3D = ({
       raycaster.setFromCamera(pointer, camera);
 
       const hit = raycaster.intersectObjects(
-        meshes.map((entry) => entry.mesh),
-        false,
+        meshes.map((entry) => entry.object),
+        true,
       )[0];
 
       const nodeId = hit?.object?.userData?.nodeId;
@@ -268,7 +287,7 @@ const VisualDiorama3D = ({
         group.rotation.y = Math.sin(elapsed * 0.35) * 0.24;
       }
 
-      meshes.forEach(({ id, mesh, material }) => {
+      meshes.forEach(({ id, object, materials }) => {
         const isFocus = id === focus;
         const isActive = activeIds.has(id);
         const targetScale = isFocus ? 1.16 : isActive ? 1.06 : 1;
@@ -278,12 +297,14 @@ const VisualDiorama3D = ({
         // Ease toward the target so stepping the flow reads as motion rather
         // than a jump, and snapping still happens instantly on reduced motion.
         const ease = prefersReducedMotion ? 1 : 0.14;
-        mesh.scale.x += (targetScale - mesh.scale.x) * ease;
-        mesh.scale.y += (targetScale - mesh.scale.y) * ease;
-        mesh.scale.z += (targetScale - mesh.scale.z) * ease;
-        mesh.position.z += (targetLift - mesh.position.z) * ease;
-        material.emissiveIntensity +=
-          (targetGlow - material.emissiveIntensity) * ease;
+        object.scale.x += (targetScale - object.scale.x) * ease;
+        object.scale.y += (targetScale - object.scale.y) * ease;
+        object.scale.z += (targetScale - object.scale.z) * ease;
+        object.position.z += (targetLift - object.position.z) * ease;
+        materials.forEach((material) => {
+          material.emissiveIntensity +=
+            (targetGlow - material.emissiveIntensity) * ease;
+        });
       });
 
       lines.forEach(({ from, to, material }) => {
