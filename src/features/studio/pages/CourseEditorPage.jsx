@@ -7,6 +7,7 @@ import {
   Check,
   ImagePlus,
   Layers,
+  Plus,
   Rocket,
   Trash2,
 } from "lucide-react";
@@ -58,6 +59,7 @@ const emptyForm = {
   price: "0",
   cohortLabel: "",
   tags: "",
+  externalResources: [],
 };
 
 const toFormState = (course) => ({
@@ -71,6 +73,10 @@ const toFormState = (course) => ({
   price: String(course?.price ?? 0),
   cohortLabel: course?.cohortLabel || "",
   tags: (course?.tags || []).filter((tag) => tag !== DEMO_TAG).join(", "),
+  externalResources: (course?.externalResources || []).map((resource) => ({
+    title: resource?.title || "",
+    url: resource?.url || "",
+  })),
 });
 
 const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) => {
@@ -79,6 +85,28 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
 
   const setField = (key) => (event) =>
     setForm((previous) => ({ ...previous, [key]: event.target.value }));
+
+  const addExternalResource = () =>
+    setForm((previous) => ({
+      ...previous,
+      externalResources: [...(previous.externalResources || []), { title: "", url: "" }],
+    }));
+
+  const removeExternalResource = (index) =>
+    setForm((previous) => ({
+      ...previous,
+      externalResources: (previous.externalResources || []).filter(
+        (_, itemIndex) => itemIndex !== index,
+      ),
+    }));
+
+  const updateExternalResource = (index, key, value) =>
+    setForm((previous) => ({
+      ...previous,
+      externalResources: (previous.externalResources || []).map((resource, itemIndex) =>
+        itemIndex === index ? { ...resource, [key]: value } : resource,
+      ),
+    }));
 
   const submit = (event) => {
     event.preventDefault();
@@ -115,11 +143,28 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
         .map((tag) => tag.trim())
         .filter(Boolean)
         .slice(0, 10),
+      externalResources: (form.externalResources || [])
+        .map((resource) => ({
+          title: String(resource.title || "").trim(),
+          url: String(resource.url || "").trim(),
+        }))
+        .filter((resource) => resource.title && resource.url)
+        .slice(0, 20),
     });
   };
 
   return (
     <form onSubmit={submit} className="space-y-5">
+      <div className="flex items-center gap-2 rounded-[10px] bg-sage/60 px-3 py-2">
+        <Layers size={14} className="text-primary-strong" aria-hidden="true" />
+        <span className="text-[12.5px] font-semibold text-text-primary">
+          Course details
+        </span>
+        <span className="ml-auto text-[11.5px] text-text-muted">
+          Everything stays a draft until you publish it.
+        </span>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Course title" error={errors.title} className="sm:col-span-2">
           <input
@@ -228,6 +273,63 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
             maxLength={3000}
           />
         </Field>
+
+        <div className="sm:col-span-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[13px] font-medium text-text-secondary">
+              External resources
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              iconLeft={Plus}
+              onClick={addExternalResource}
+            >
+              Add link
+            </Button>
+          </div>
+          <p className="mt-1 text-[12px] text-text-muted">
+            Links learners can open directly — docs, videos, repositories. Up to 20.
+          </p>
+
+          {(form.externalResources || []).length > 0 && (
+            <div className="mt-3 space-y-2">
+              {(form.externalResources || []).map((resource, index) => (
+                <div
+                  key={index}
+                  className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto]"
+                >
+                  <input
+                    className={fieldClass}
+                    value={resource.title}
+                    onChange={(event) =>
+                      updateExternalResource(index, "title", event.target.value)
+                    }
+                    placeholder="Resource title"
+                    maxLength={200}
+                  />
+                  <input
+                    className={fieldClass}
+                    value={resource.url}
+                    onChange={(event) =>
+                      updateExternalResource(index, "url", event.target.value)
+                    }
+                    placeholder="https://…"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove resource"
+                    onClick={() => removeExternalResource(index)}
+                    className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-text-muted hover:bg-error-soft hover:text-error"
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border-subtle pt-4">

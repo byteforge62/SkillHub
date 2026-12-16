@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   CheckCircle2,
   Clock3,
+  ExternalLink,
   Languages,
   Layers,
   RefreshCw,
@@ -17,6 +18,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 
 import { getCourseById } from "../api/courseApi";
+import { getSafeExternalUrl } from "@/features/learning/components/lessonBlockUtils";
 
 import useMyEnrollments from "@/features/enrollment/hooks/useEnrollment";
 import useEnrollInCourse from "@/features/enrollment/hooks/useErollInCourse";
@@ -203,6 +205,42 @@ export const CourseDetailsPage = () => {
               </p>
             </section>
           )}
+
+          {Array.isArray(course.externalResources) &&
+            course.externalResources.length > 0 && (
+              <section aria-labelledby="resources-heading" className="mt-8">
+                <h2
+                  id="resources-heading"
+                  className="text-[16px] font-semibold tracking-[-0.01em] text-text-primary"
+                >
+                  External resources
+                </h2>
+                <ul className="mt-3 space-y-2">
+                  {course.externalResources.map((resource, index) => {
+                    const safeUrl = getSafeExternalUrl(resource?.url);
+                    return (
+                      <li key={`${resource?.url}-${index}`}>
+                        {safeUrl ? (
+                          <a
+                            href={safeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-[14px] font-medium text-primary-strong hover:underline"
+                          >
+                            <ExternalLink size={14} aria-hidden="true" />
+                            {resource?.title || safeUrl}
+                          </a>
+                        ) : (
+                          <span className="text-[14px] text-text-muted">
+                            {resource?.title || "Invalid link"}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
 
           {course.createdBy && (
             <section
