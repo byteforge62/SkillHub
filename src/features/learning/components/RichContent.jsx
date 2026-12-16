@@ -20,6 +20,7 @@ import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { cn } from "@/lib/cn";
 import { normalizeCodeLanguage, SyntaxHighlighter } from "@/lib/syntax";
 import { getSafeExternalUrl } from "./lessonBlockUtils";
+import VisualLessonExplorer from "./visual/VisualLessonExplorer";
 import { detectVideoSource } from "../utils/videoEmbed";
 
 /* ---------------------------------------------------------------
@@ -324,6 +325,9 @@ export const ContentBlock = ({ block }) => {
       return <VideoEmbed data={block.data} />;
     case "callout":
       return <Callout data={block.data} />;
+    case "visual":
+      if (!block.data) return null;
+      return <VisualLessonExplorer scene={block.data} compact />;
     default:
       return null;
   }

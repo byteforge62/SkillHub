@@ -678,6 +678,17 @@ export const LessonContent = ({
                   </div>
                 );
 
+              case "visual": {
+                if (!block.data) return null;
+                return (
+                  <div key={block._id} className="lg:col-span-12">
+                    <VisualErrorBoundary>
+                      <VisualLessonExplorer scene={block.data} />
+                    </VisualErrorBoundary>
+                  </div>
+                );
+              }
+
               case "tool": {
                 const tool = toolRegistry.find(
                   (item) => item.id === block.data?.toolId

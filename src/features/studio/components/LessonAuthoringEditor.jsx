@@ -10,6 +10,7 @@ import {
   Heading2,
   ImagePlus,
   Italic,
+  LayoutGrid,
   Link2,
   List,
   ListOrdered,
@@ -42,6 +43,7 @@ const BLOCK_TYPES = [
   { type: "video", label: "Video", icon: Video },
   { type: "image", label: "Image", icon: ImagePlus },
   { type: "callout", label: "Callout", icon: MessageSquareQuote },
+  { type: "visual", label: "Flow chart", icon: LayoutGrid },
 ];
 
 const CALLOUT_VARIANTS = [
@@ -78,6 +80,8 @@ const newBlock = (type) => {
       return { ...base, url: "", alt: "", caption: "" };
     case "callout":
       return { ...base, variant: "note", title: "", content: "" };
+    case "visual":
+      return { ...base, scene: null };
     default:
       return { ...base, content: "" };
   }
@@ -140,6 +144,8 @@ const toEditableBlocks = (lesson) => {
         };
       case "text":
         return { key: nextKey(), type: "text", content: data.content || "" };
+      case "visual":
+        return { key: nextKey(), type: "visual", scene: data || null };
       default:
         return {
           key: nextKey(),
@@ -210,6 +216,9 @@ const buildPayload = ({
             content: block.content,
           },
         };
+      }
+      if (block.type === "visual") {
+        return { type: "visual", data: block.scene };
       }
       return { type: "text", data: { content: block.content } };
     })
@@ -601,6 +610,13 @@ const BlockFields = ({ block, onChange }) => {
         </div>
       );
 
+    case "visual":
+      return (
+        <div className="space-y-3">
+          <VisualSceneEditor value={block.scene} onChange={(scene) => set({ scene })} />
+        </div>
+      );
+
     default:
       return (
         <MarkdownField
@@ -753,6 +769,10 @@ const LessonAuthoringEditor = ({
       }
       if (block.type === "callout" && !block.content.trim()) {
         setError("A callout needs content.");
+        return;
+      }
+      if (block.type === "visual" && !block.scene) {
+        setError("A flow chart block needs a diagram. Use the central store or build one.");
         return;
       }
     }
