@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import VisualLessonExplorer from "@/features/learning/components/visual/VisualLessonExplorer";
 import VisualErrorBoundary from "@/features/learning/components/visual/VisualErrorBoundary";
 import NodeGlyph from "@/features/learning/components/visual/visualNodeIcons";
-import { VISUAL_PRESETS } from "./visualScenePresets";
+import { BASE_DIAGRAMS, mergeDiagrams } from "./visualSceneLibrary";
 import {
   MAX_VISUAL_EDGES,
   MAX_VISUAL_NODES,
@@ -48,6 +48,7 @@ const blankScene = () => ({
 
 const VisualSceneEditor = ({ value, onChange }) => {
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [selectedLibrary, setSelectedLibrary] = useState(() => new Set());
 
   const error = useMemo(() => validateVisualScene(value), [value]);
 
@@ -132,9 +133,27 @@ const VisualSceneEditor = ({ value, onChange }) => {
             </p>
           </div>
 
-          <Button size="sm" variant="secondary" iconLeft={Plus} onClick={() => onChange(blankScene())}>
-            Add visual
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              className={cn(fieldClass, "h-9")}
+              value=""
+              onChange={(event) => {
+                const diagram = BASE_DIAGRAMS.find((item) => item.id === event.target.value);
+                if (diagram) onChange(diagram.build());
+              }}
+              aria-label="Start from a base diagram"
+            >
+              <option value="">Start from the store…</option>
+              {BASE_DIAGRAMS.map((diagram) => (
+                <option key={diagram.id} value={diagram.id}>
+                  {diagram.label}
+                </option>
+              ))}
+            </select>
+            <Button size="sm" variant="secondary" iconLeft={Plus} onClick={() => onChange(blankScene())}>
+              Blank
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -238,34 +257,89 @@ const VisualSceneEditor = ({ value, onChange }) => {
         </div>
 
         <div>
-          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
-            Start from the library
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+              Central store of base diagrams
+            </p>
+            <span className="text-[11px] tabular-nums text-text-muted">
+              {selectedLibrary.size} selected
+            </span>
+          </div>
+          <p className="mb-2 text-[11.5px] leading-5 text-text-muted">
+            Pick one or several pre-built diagrams and merge them into this
+            scene. Their nodes and connections are added side by side.
           </p>
 
           <div className="grid gap-2 sm:grid-cols-2">
-            {VISUAL_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => {
-                  if (
-                    (value.nodes.length > 1 || value.edges.length > 0) &&
-                    !window.confirm("Replace the current diagram with this template?")
-                  ) {
-                    return;
-                  }
-                  onChange(preset.build());
-                }}
-                className="rounded-[10px] border border-line bg-canvas/50 p-3 text-left transition-colors hover:border-primary/40 hover:bg-sage/40"
-              >
-                <span className="block text-[12.5px] font-semibold text-text-primary">
-                  {preset.label}
-                </span>
-                <span className="mt-0.5 block text-[11.5px] leading-4 text-text-muted">
-                  {preset.description}
-                </span>
-              </button>
-            ))}
+            {BASE_DIAGRAMS.map((diagram) => {
+              const checked = selectedLibrary.has(diagram.id);
+              return (
+                <label
+                  key={diagram.id}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2.5 rounded-[10px] border p-3 transition-colors",
+                    checked
+                      ? "border-primary bg-mint/40"
+                      : "border-line bg-canvas/50 hover:border-primary/40 hover:bg-sage/40",
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() =>
+                      setSelectedLibrary((previous) => {
+                        const next = new Set(previous);
+                        if (next.has(diagram.id)) next.delete(diagram.id);
+                        else next.add(diagram.id);
+                        return next;
+                      })
+                    }
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[12.5px] font-semibold text-text-primary">
+                      {diagram.label}
+                    </span>
+                    <span className="mt-0.5 block text-[11.5px] leading-4 text-text-muted">
+                      {diagram.description}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={selectedLibrary.size === 0}
+              onClick={() => {
+                const chosen = BASE_DIAGRAMS.filter((diagram) =>
+                  selectedLibrary.has(diagram.id),
+                );
+                const merged = mergeDiagrams(chosen, value);
+                onChange(merged);
+                setSelectedLibrary(new Set());
+              }}
+            >
+              Merge selected into scene
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={selectedLibrary.size === 0}
+              onClick={() => {
+                const chosen = BASE_DIAGRAMS.filter((diagram) =>
+                  selectedLibrary.has(diagram.id),
+                );
+                const merged = mergeDiagrams(chosen, null);
+                onChange(merged);
+                setSelectedLibrary(new Set());
+              }}
+            >
+              Replace with selected
+            </Button>
           </div>
         </div>
 
