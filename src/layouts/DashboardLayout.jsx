@@ -11,8 +11,12 @@ export const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
   const isDashboard = pathname === "/dashboard";
+  // The course editor is its own canvas window with a top toolbar, so the
+  // shared header is hidden there to give the canvas the full height.
+  const isStudioCanvas = /^\/studio\/(?!new\/?$)[^/]+\/?$/.test(pathname);
   const isWide =
     isDashboard ||
+    isStudioCanvas ||
     pathname === "/learning" ||
     pathname === "/courses" ||
     pathname === "/search" ||
@@ -27,18 +31,21 @@ export const DashboardLayout = () => {
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="app-main min-h-screen lg:pl-[248px]">
-        {/* The dashboard uses its own compact top strip so the whole view fits. */}
-        {!isDashboard && (
+        {/* The dashboard and the studio canvas use their own top tools so the
+            whole view fits on one screen. */}
+        {!isDashboard && !isStudioCanvas && (
           <Header onMenuClick={() => setSidebarOpen((prev) => !prev)} />
         )}
 
         <main
           className={cn(
-            isDashboard
-              ? "px-4 pb-5 pt-5 sm:px-6 lg:px-8"
-              : isWide
-                ? "px-4 pb-16 pt-6 sm:px-6 lg:px-8"
-                : "px-4 pb-20 pt-8 sm:px-6 lg:px-10",
+            isStudioCanvas
+              ? "px-2 pb-2 pt-2 lg:px-3 lg:pb-2.5 lg:pt-2.5"
+              : isDashboard
+                ? "px-4 pb-5 pt-5 sm:px-6 lg:px-8"
+                : isWide
+                  ? "px-4 pb-16 pt-6 sm:px-6 lg:px-8"
+                  : "px-4 pb-20 pt-8 sm:px-6 lg:px-10",
           )}
         >
           <div
@@ -47,7 +54,8 @@ export const DashboardLayout = () => {
               pathname === "/learning" ||
               pathname === "/courses" ||
               pathname === "/search" ||
-              pathname === "/studio"
+              pathname === "/studio" ||
+              isStudioCanvas
                 ? "max-w-none"
                 : isDashboard
                   ? "max-w-[1360px]"

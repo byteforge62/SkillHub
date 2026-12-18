@@ -1,0 +1,414 @@
+import { useMemo, useRef, useState } from "react";
+import {
+  BookOpen,
+  Check,
+  FolderTree,
+  Minus,
+  Plus,
+} from "lucide-react";
+
+import { cn } from "@/lib/cn";
+
+export const NODE_WIDTH = 252;
+export const TOPIC_HEIGHT = 84;
+export const LESSON_HEIGHT = 70;
+export const LESSON_GAP = 20;
+
+const MIN_ZOOM = 0.6;
+const MAX_ZOOM = 1.4;
+const ZOOM_STEP = 0.1;
+
+const nodeHeight = (node) =>
+  node.kind === "topic" ? TOPIC_HEIGHT : LESSON_HEIGHT;
+
+const structurePath = (fromPos, toPos, fromHeight) => {
+  const x1 = fromPos.x + NODE_WIDTH / 2;
+  const y1 = fromPos.y + fromHeight;
+  const x2 = toPos.x + NODE_WIDTH / 2;
+  const y2 = toPos.y;
+  const pull = Math.max(Math.abs(y2 - y1) * 0.45, 36);
+
+  return `M ${x1} ${y1} C ${x1} ${y1 + pull}, ${x2} ${y2 - pull}, ${x2} ${y2}`;
+};
+
+const linkPath = (fromPos, fromHeight, toPos, toHeight) => {
+  const x1 = fromPos.x + NODE_WIDTH / 2;
+  const y1 = fromPos.y + fromHeight / 2;
+  const x2 = toPos.x + NODE_WIDTH / 2;
+  const y2 = toPos.y + toHeight / 2;
+  const direction = x2 >= x1 ? 1 : -1;
+  const pull = Math.max(Math.abs(x2 - x1) * 0.4, 60) * direction;
+
+  return `M ${x1} ${y1} C ${x1 + pull} ${y1}, ${x2 - pull} ${y2}, ${x2} ${y2}`;
+};
+
+/**
+ * The studio canvas: a large dotted workspace with topic and lesson nodes.
+ * Node positions come from the parent so they can be saved per course.
+ */
+const StudioCanvasBoard = ({
+  nodes,
+  edges,
+  positions,
+  activeTool,
+  selection,
+  connectionSource,
+  onMoveNode,
+  onNodeClick,
+  onBackgroundClick,
+  overlay = null,
+}) => {
+  const containerRef = useRef(null);
+  const dragRef = useRef(null);
+  const movedRef = useRef(false);
+  const suppressClickRef = useRef(false);
+  const [draggingId, setDraggingId] = useState(null);
+  const [pointerPos, setPointerPos] = useState(null);
+  const [zoom, setZoom] = useState(1);
+
+  const nodeMap = useMemo(() => {
+    const map = new Map();
+    nodes.forEach((node) => map.set(node.id, node));
+    return map;
+  }, [nodes]);
+
+  const bounds = useMemo(() => {
+    let maxX = 1200;
+    let maxY = 720;
+
+    nodes.forEach((node) => {
+      const position = positions[node.id];
+      if (!position) return;
+      maxX = Math.max(maxX, position.x + NODE_WIDTH + 180);
+      maxY = Math.max(maxY, position.y + nodeHeight(node) + 180);
+    });
+
+    return { width: maxX, height: maxY };
+  }, [nodes, positions]);
+
+  const canvasPoint = (event) => {
+    const container = containerRef.current;
+    if (!container) return { x: 0, y: 0 };
+    const rect = container.getBoundingClientRect();
+
+    return {
+      x: (event.clientX - rect.left + container.scrollLeft) / zoom,
+      y: (event.clientY - rect.top + container.scrollTop) / zoom,
+    };
+  };
+
+  const handlePointerDown = (event, node) => {
+    if (activeTool !== "node" || event.button !== 0) return;
+    const position = positions[node.id] || { x: 0, y: 0 };
+    dragRef.current = {
+      id: node.id,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: position.x,
+      originY: position.y,
+    };
+    movedRef.current = false;
+    setDraggingId(node.id);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event, node) => {
+    if (!dragRef.current || dragRef.current.id !== node.id) return;
+    const dx = event.clientX - dragRef.current.startX;
+    const dy = event.clientY - dragRef.current.startY;
+
+    if (!movedRef.current && Math.hypot(dx, dy) > 4) {
+      movedRef.current = true;
+    }
+    if (!movedRef.current) return;
+
+    onMoveNode(node.id, {
+      x: Math.max(16, dragRef.current.originX + dx / zoom),
+      y: Math.max(16, dragRef.current.originY + dy / zoom),
+    });
+  };
+
+  const handlePointerUp = (event, node) => {
+    if (!dragRef.current || dragRef.current.id !== node.id) return;
+    const wasMoved = movedRef.current;
+    dragRef.current = null;
+    movedRef.current = false;
+    setDraggingId(null);
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+
+    // A drag must not also count as a click on the node it started from.
+    if (wasMoved) suppressClickRef.current = true;
+  };
+
+  const handleCanvasPointerMove = (event) => {
+    if (activeTool !== "node" || !connectionSource) return;
+    setPointerPos(canvasPoint(event));
+  };
+
+  const sourceNode = connectionSource ? nodeMap.get(connectionSource) : null;
+  const sourcePosition = sourceNode ? positions[sourceNode.id] : null;
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerMove={handleCanvasPointerMove}
+      onPointerLeave={() => setPointerPos(null)}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget || event.target.dataset?.canvasBg) {
+          onBackgroundClick?.();
+        }
+      }}
+      className={cn(
+        "relative min-h-[46vh] flex-1 overflow-auto bg-paper lg:min-h-0",
+        activeTool === "node" && "cursor-grab",
+      )}
+      style={{
+        backgroundImage:
+          "radial-gradient(circle, rgba(16, 35, 27, 0.12) 1px, transparent 1px)",
+        backgroundSize: "22px 22px",
+      }}
+    >
+      <div
+        data-canvas-bg="true"
+        style={{
+          width: bounds.width * zoom,
+          height: bounds.height * zoom,
+        }}
+      >
+        <div
+          data-canvas-bg="true"
+          className="relative"
+          style={{
+            width: bounds.width,
+            height: bounds.height,
+            transform: `scale(${zoom})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <svg
+            data-canvas-bg="true"
+            width={bounds.width}
+            height={bounds.height}
+            className="pointer-events-none absolute left-0 top-0"
+            aria-hidden="true"
+          >
+            {edges.map((edge) => {
+              const fromNode = nodeMap.get(edge.from);
+              const toNode = nodeMap.get(edge.to);
+              const fromPos = positions[edge.from];
+              const toPos = positions[edge.to];
+              if (!fromNode || !toNode || !fromPos || !toPos) return null;
+
+              const highlighted =
+                selection?.kind === "lesson"
+                  ? edge.to === `lesson:${selection.id}` ||
+                    (edge.kind === "custom" &&
+                      (edge.from === `lesson:${selection.id}` ||
+                        edge.to === `lesson:${selection.id}`))
+                  : selection?.kind === "topic"
+                    ? edge.from === `topic:${selection.id}`
+                    : connectionSource === edge.from || connectionSource === edge.to;
+
+              const path =
+                edge.kind === "structure"
+                  ? structurePath(fromPos, toPos, nodeHeight(fromNode))
+                  : linkPath(
+                      fromPos,
+                      nodeHeight(fromNode),
+                      toPos,
+                      nodeHeight(toNode),
+                    );
+
+              return (
+                <path
+                  key={edge.id}
+                  d={path}
+                  fill="none"
+                  stroke={
+                    highlighted
+                      ? "var(--color-primary)"
+                      : edge.kind === "custom"
+                        ? "var(--color-text-muted)"
+                        : "var(--color-sage-deep)"
+                  }
+                  strokeWidth={highlighted ? 2.2 : 1.6}
+                  strokeDasharray={edge.kind === "custom" ? "6 5" : undefined}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+
+            {sourceNode && sourcePosition && pointerPos && (
+              <path
+                d={`M ${sourcePosition.x + NODE_WIDTH / 2} ${
+                  sourcePosition.y + nodeHeight(sourceNode) / 2
+                } L ${pointerPos.x} ${pointerPos.y}`}
+                fill="none"
+                stroke="var(--color-primary)"
+                strokeWidth="1.8"
+                strokeDasharray="5 5"
+                strokeLinecap="round"
+              />
+            )}
+          </svg>
+
+          {nodes.map((node) => {
+            const position = positions[node.id] || { x: 0, y: 0 };
+            const isTopic = node.kind === "topic";
+            const isSelected =
+              (selection?.kind === "lesson" &&
+                node.id === `lesson:${selection.id}`) ||
+              (selection?.kind === "topic" && node.id === `topic:${selection.id}`);
+            const isConnectionSource = connectionSource === node.id;
+            const height = nodeHeight(node);
+
+            return (
+              <button
+                key={node.id}
+                type="button"
+                aria-label={`${isTopic ? "Topic" : "Lesson"}: ${node.title}`}
+                aria-pressed={isSelected || isConnectionSource}
+                onClick={() => {
+                  if (suppressClickRef.current) {
+                    suppressClickRef.current = false;
+                    return;
+                  }
+                  onNodeClick(node);
+                }}
+                onPointerDown={(event) => handlePointerDown(event, node)}
+                onPointerMove={(event) => handlePointerMove(event, node)}
+                onPointerUp={(event) => handlePointerUp(event, node)}
+                style={{
+                  left: position.x,
+                  top: position.y,
+                  width: NODE_WIDTH,
+                  height,
+                  touchAction: activeTool === "node" ? "none" : undefined,
+                }}
+                className={cn(
+                  "absolute flex select-none items-center gap-2.5 overflow-hidden rounded-[12px] border bg-surface px-3 text-left shadow-[var(--shadow-sm)] transition-[border-color,box-shadow,opacity]",
+                  isTopic ? "border-l-[4px] border-l-primary" : "pl-4",
+                  isSelected || isConnectionSource
+                    ? "border-primary ring-2 ring-primary/30 shadow-[var(--shadow-card)]"
+                    : "border-line hover:border-border-strong hover:shadow-[var(--shadow-card)]",
+                  draggingId === node.id && "opacity-80 shadow-[var(--shadow-lg)]",
+                  activeTool === "node"
+                    ? "cursor-grab active:cursor-grabbing"
+                    : "cursor-pointer",
+                )}
+              >
+                {!isTopic && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 top-0 w-[3px] bg-sage-deep"
+                  />
+                )}
+
+                <span
+                  className={cn(
+                    "flex shrink-0 items-center justify-center rounded-[9px]",
+                    isTopic
+                      ? "h-8 w-8 bg-forest-deep text-white"
+                      : "h-7 w-7 bg-sage text-primary-strong",
+                  )}
+                >
+                  {isTopic ? (
+                    <FolderTree size={15} aria-hidden="true" />
+                  ) : (
+                    <BookOpen size={13} aria-hidden="true" />
+                  )}
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={cn(
+                      "block truncate font-semibold tracking-[-0.01em] text-text-primary",
+                      isTopic ? "text-[12.5px]" : "text-[12px]",
+                    )}
+                  >
+                    {node.title}
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-text-muted">
+                    <span className="truncate">{node.meta}</span>
+                    {!isTopic && node.status === "published" && (
+                      <span className="inline-flex items-center gap-0.5 text-success">
+                        <Check size={10} aria-hidden="true" />
+                        Published
+                      </span>
+                    )}
+                  </span>
+                </span>
+
+                {isConnectionSource && (
+                  <span className="absolute right-2 top-2 rounded-[5px] bg-primary px-1.5 py-0.5 text-[9.5px] font-semibold text-white">
+                    From
+                  </span>
+                )}
+
+                {activeTool === "node" && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-surface bg-primary"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {overlay && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+          {overlay}
+        </div>
+      )}
+
+      {nodes.length > 0 && !overlay && (
+        <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-line bg-surface/90 px-3 py-1 text-[11.5px] text-text-muted shadow-[var(--shadow-xs)]">
+          {activeTool === "node"
+            ? "Drag a node to move it. Click one node, then another, to connect or disconnect them."
+            : activeTool === "lesson"
+              ? "Click a lesson node to edit it. Use Add lesson on the top bar."
+              : activeTool === "topic"
+                ? "Click a topic node to edit it. Use Add topic on the top bar."
+                : "Your course canvas. Switch tools on the top bar."}
+        </div>
+      )}
+
+      <div className="sticky bottom-3 left-full z-10 ml-auto mr-3 flex w-fit items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-[var(--shadow-md)]">
+        <button
+          type="button"
+          aria-label="Zoom out"
+          disabled={zoom <= MIN_ZOOM}
+          onClick={() =>
+            setZoom((value) => Math.max(MIN_ZOOM, Number((value - ZOOM_STEP).toFixed(2))))
+          }
+          className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-sage hover:text-primary-strong disabled:opacity-40"
+        >
+          <Minus size={13} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Reset zoom to 100%"
+          onClick={() => setZoom(1)}
+          className="min-w-[46px] rounded-full px-2 py-1 text-[11.5px] font-medium tabular-nums text-text-secondary hover:bg-sage"
+        >
+          {Math.round(zoom * 100)}%
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          disabled={zoom >= MAX_ZOOM}
+          onClick={() =>
+            setZoom((value) => Math.min(MAX_ZOOM, Number((value + ZOOM_STEP).toFixed(2))))
+          }
+          className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-sage hover:text-primary-strong disabled:opacity-40"
+        >
+          <Plus size={13} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default StudioCanvasBoard;
