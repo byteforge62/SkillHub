@@ -10,6 +10,7 @@ export const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
   const isDashboard = pathname === "/dashboard";
+  const isWide = isDashboard || pathname === "/learning";
 
   // One socket for the signed-in user's notification room, mounted once for
   // the whole workspace so the bell updates on every page.
@@ -29,13 +30,19 @@ export const DashboardLayout = () => {
           className={cn(
             isDashboard
               ? "px-4 pb-5 pt-5 sm:px-6 lg:px-8"
-              : "px-4 pb-20 pt-8 sm:px-6 lg:px-10",
+              : isWide
+                ? "px-4 pb-16 pt-6 sm:px-6 lg:px-8"
+                : "px-4 pb-20 pt-8 sm:px-6 lg:px-10",
           )}
         >
           <div
             className={cn(
               "mx-auto w-full",
-              isDashboard ? "max-w-[1360px]" : "max-w-[1160px]",
+              pathname === "/learning"
+                ? "max-w-none"
+                : isDashboard
+                  ? "max-w-[1360px]"
+                  : "max-w-[1160px]",
             )}
           >
             <Outlet

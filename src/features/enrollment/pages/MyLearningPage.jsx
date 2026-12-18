@@ -1,18 +1,31 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BookOpen, RefreshCw, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Play,
+  RefreshCw,
+  Sparkles,
+  User,
+} from "lucide-react";
 
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import CourseThumbnail from "@/components/ui/CourseThumbnail";
 import EmptyState from "@/components/ui/EmptyState";
-import PageHeader from "@/components/ui/PageHeader";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Skeleton from "@/components/ui/Skeleton";
 import Tabs from "@/components/ui/Tabs";
 
 import { getMyEnrollments } from "../api/enrollmentApi";
+import {
+  BranchBloomArt,
+  CompletionRing,
+  LeafMark,
+} from "../components/LearningArt";
 
 const FILTERS = [
   { value: "all", label: "All" },
@@ -26,6 +39,21 @@ const statusBadge = (status) => {
   if (status === "dropped") return { variant: "neutral", label: "Dropped" };
   return { variant: "neutral", label: "Unavailable" };
 };
+
+const formatDuration = (minutes) => {
+  const value = Number(minutes) || 0;
+  if (value <= 0) return null;
+  if (value < 60) return `${value}m`;
+
+  const hours = Math.floor(value / 60);
+  const rest = value % 60;
+  return rest > 0 ? `${hours}h ${rest}m` : `${hours}h`;
+};
+
+const categoryOf = (course) =>
+  typeof course?.category === "object"
+    ? course.category?.name
+    : course?.category;
 
 export const MyLearningPage = () => {
   const [filter, setFilter] = useState("all");
@@ -54,218 +82,288 @@ export const MyLearningPage = () => {
     [enrollments, filter],
   );
 
+  const stats = [
+    { label: "In progress", value: activeCount },
+    { label: "Completed", value: completedCount },
+    { label: "Lessons finished", value: lessonsComplete },
+  ];
+
   return (
-    <div>
-      <PageHeader
-        title="My learning"
-        description="Every course you have joined, with the progress SkillHub has recorded."
-        action={
-          <Button as={Link} to="/courses" variant="secondary" size="sm">
-            Find a course
-          </Button>
-        }
-      />
+    <div className="pb-4">
+      {/* Banner — deep forest with branch art and quick stats */}
+      <section className="forest-mesh paper-texture relative overflow-hidden rounded-[16px] px-5 py-6 text-text-on-dark sm:px-8 sm:py-8">
+        <span
+          aria-hidden="true"
+          className="architectural-grid pointer-events-none absolute inset-0 opacity-40"
+        />
+        <BranchBloomArt className="pointer-events-none absolute -right-10 -top-12 hidden h-80 w-80 text-white/15 lg:block" />
 
-      <div className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1fr)_248px] lg:gap-12">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <Tabs
-              items={FILTERS.map((item) => ({
-                ...item,
-                count:
-                  item.value === "all"
-                    ? enrollments.length
-                    : enrollments.filter((entry) => entry.status === item.value)
-                        .length,
-              }))}
-              value={filter}
-              onChange={setFilter}
-              size="sm"
-              ariaLabel="Filter enrollments"
-            />
+        <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-[13px] text-text-on-dark-secondary">
+              <span className="accent-rule" aria-hidden="true" />
+              Workspace
+            </p>
 
-            {!isLoading && !isError && (
-              <p className="text-[12.5px] text-text-muted">
-                {lessonsComplete} lessons finished
-              </p>
-            )}
+            <h1 className="mt-2.5 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.032em] text-white sm:text-[36px]">
+              My learning
+            </h1>
+
+            <p className="mt-2.5 max-w-xl text-[14px] leading-[1.65] text-text-on-dark-secondary">
+              Every course you have joined, with its thumbnail, description,
+              next lesson and the progress SkillHub has recorded.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Button as={Link} to="/courses" iconRight={ArrowRight}>
+                Find a course
+              </Button>
+              {activeCount > 0 && (
+                <Button as={Link} to="/dashboard" variant="onDark">
+                  Go to dashboard
+                </Button>
+              )}
+            </div>
           </div>
 
-          <div className="mt-1">
-            {isLoading && (
-              <div className="divide-y divide-line" role="status">
-                {[0, 1, 2, 3].map((item) => (
-                  <div key={item} className="py-4">
-                    <Skeleton className="h-[72px] rounded-[10px]" />
-                  </div>
-                ))}
-                <span className="sr-only">Loading your enrollments...</span>
+          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-white/15 bg-white/10 lg:min-w-[360px]">
+            {stats.map((stat) => (
+              <div key={stat.label} className="bg-forest-deep/60 px-3 py-3.5 sm:px-4">
+                <dt className="text-[11.5px] leading-tight text-text-on-dark-muted">
+                  {stat.label}
+                </dt>
+                <dd className="mt-1.5 font-display text-[24px] font-bold leading-none tracking-[-0.03em] tabular-nums text-white">
+                  {stat.value}
+                </dd>
               </div>
-            )}
+            ))}
+          </dl>
+        </div>
+      </section>
 
-            {isError && (
-              <EmptyState
-                tone="error"
-                icon={RefreshCw}
-                title="Your courses couldn't be loaded"
-                description="We could not reach your enrollments. Try again in a moment."
-                action={
-                  <Button variant="secondary" size="sm" onClick={() => refetch()}>
-                    Try again
-                  </Button>
-                }
-              />
-            )}
+      <div className="mt-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+          <Tabs
+            items={FILTERS.map((item) => ({
+              ...item,
+              count:
+                item.value === "all"
+                  ? enrollments.length
+                  : enrollments.filter((entry) => entry.status === item.value)
+                      .length,
+            }))}
+            value={filter}
+            onChange={setFilter}
+            size="sm"
+            ariaLabel="Filter enrollments"
+          />
 
-            {!isLoading && !isError && enrollments.length === 0 && (
-              <EmptyState
-                icon={Sparkles}
-                title="You haven't enrolled yet"
-                description="Pick a course from the catalog and your progress will be tracked here, lesson by lesson."
-                action={
-                  <Button as={Link} to="/courses" size="sm">
-                    Explore courses
-                  </Button>
-                }
-              />
-            )}
+          {!isLoading && !isError && (
+            <p className="inline-flex items-center gap-1.5 text-[12.5px] text-text-muted">
+              <LeafMark size={13} className="text-primary" />
+              {enrollments.length}{" "}
+              {enrollments.length === 1 ? "course" : "courses"} ·{" "}
+              {lessonsComplete} lessons finished
+            </p>
+          )}
+        </div>
 
-            {!isLoading && !isError && enrollments.length > 0 && visible.length === 0 && (
-              <EmptyState
-                icon={BookOpen}
-                title="Nothing in this view"
-                description="No course matches this filter yet."
-                action={
-                  <Button variant="secondary" size="sm" onClick={() => setFilter("all")}>
-                    Show all courses
-                  </Button>
-                }
-              />
-            )}
+        <div className="mt-5">
+          {isLoading && (
+            <div
+              className="grid gap-4 xl:grid-cols-2"
+              role="status"
+              aria-label="Loading your courses"
+            >
+              {[0, 1, 2, 3].map((item) => (
+                <Skeleton key={item} className="h-60 rounded-[16px]" />
+              ))}
+              <span className="sr-only">Loading your enrollments...</span>
+            </div>
+          )}
 
-            {!isLoading && !isError && visible.length > 0 && (
-              <ul className="divide-y divide-line border-b border-line">
-                {visible.map((enrollment) => {
-                  const course =
-                    typeof enrollment.courseId === "object"
-                      ? enrollment.courseId
-                      : null;
-                  const progress = Math.min(
-                    100,
-                    Math.max(0, enrollment.progress || 0),
-                  );
-                  const badge = statusBadge(enrollment.status);
-                  const isDropped = enrollment.status === "dropped";
-                  const total = enrollment.totalLessons ?? course?.lessonCount ?? 0;
-                  const done = enrollment.completedLessonsCount ?? 0;
-                  const current = enrollment.currentLesson;
+          {isError && (
+            <EmptyState
+              tone="error"
+              icon={RefreshCw}
+              title="Your courses couldn't be loaded"
+              description="We could not reach your enrollments. Try again in a moment."
+              action={
+                <Button variant="secondary" size="sm" onClick={() => refetch()}>
+                  Try again
+                </Button>
+              }
+            />
+          )}
 
-                  return (
-                    <li
-                      key={enrollment._id}
-                      className="course-row flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-2"
-                    >
+          {!isLoading && !isError && enrollments.length === 0 && (
+            <EmptyState
+              icon={Sparkles}
+              title="You haven't enrolled yet"
+              description="Pick a course from the catalog and your progress will be tracked here, lesson by lesson."
+              action={
+                <Button as={Link} to="/courses" size="sm">
+                  Explore courses
+                </Button>
+              }
+            />
+          )}
+
+          {!isLoading && !isError && enrollments.length > 0 && visible.length === 0 && (
+            <EmptyState
+              icon={BookOpen}
+              title="Nothing in this view"
+              description="No course matches this filter yet."
+              action={
+                <Button variant="secondary" size="sm" onClick={() => setFilter("all")}>
+                  Show all courses
+                </Button>
+              }
+            />
+          )}
+
+          {!isLoading && !isError && visible.length > 0 && (
+            <ul className="grid gap-4 xl:grid-cols-2">
+              {visible.map((enrollment) => {
+                const course =
+                  typeof enrollment.courseId === "object"
+                    ? enrollment.courseId
+                    : null;
+                const progress = Math.min(
+                  100,
+                  Math.max(0, Math.round(enrollment.progress || 0)),
+                );
+                const badge = statusBadge(enrollment.status);
+                const isDropped = enrollment.status === "dropped";
+                const isCompleted = enrollment.status === "completed";
+                const total = enrollment.totalLessons ?? course?.lessonCount ?? 0;
+                const done = enrollment.completedLessonsCount ?? 0;
+                const current =
+                  enrollment.currentLesson ?? enrollment.lastAccessedLesson;
+                const categoryName = categoryOf(course);
+                const duration = formatDuration(course?.duration);
+                const title = course?.title || "Course unavailable";
+
+                return (
+                  <li
+                    key={enrollment._id}
+                    className="group flex min-w-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-[var(--shadow-card)] sm:flex-row"
+                  >
+                    <div className="relative w-full shrink-0 sm:w-[210px] lg:w-[240px]">
                       <CourseThumbnail
                         imageUrl={course?.thumbnail || course?.imageUrl}
-                        title={course?.title || "Course"}
-                        categoryName={
-                          typeof course?.category === "object"
-                            ? course.category?.name
-                            : course?.category
-                        }
-                        className="h-20 w-full shrink-0 sm:h-16 sm:w-24"
-                        rounded="rounded-[8px]"
+                        title={title}
+                        categoryName={categoryName}
+                        className="h-44 w-full sm:h-full sm:min-h-[224px]"
+                        rounded="rounded-none"
+                        iconSize={26}
                       >
-                        {!isDropped && (
-                          <span className="absolute inset-x-0 bottom-0 h-[3px] bg-black/25">
-                            <span
-                              className="block h-full bg-primary"
-                              style={{ width: `${progress}%` }}
-                            />
-                          </span>
-                        )}
-                      </CourseThumbnail>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-text-primary">
-                            {course?.title || "Course unavailable"}
-                          </h2>
+                        <span className="absolute left-3 top-3">
                           <Badge variant={badge.variant} size="sm">
                             {badge.label}
                           </Badge>
+                        </span>
+                      </CourseThumbnail>
+
+                      {categoryName && (
+                        <span className="absolute bottom-3 left-3 rounded-[6px] bg-forest-deep/85 px-2 py-1 text-[11px] font-medium text-white">
+                          {categoryName}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-primary-strong">
+                            <LeafMark size={12} className="shrink-0 text-primary" />
+                            <span className="truncate">
+                              {[course?.level, course?.language]
+                                .filter(Boolean)
+                                .join(" · ") || "Self-paced course"}
+                            </span>
+                          </p>
+
+                          <h2 className="mt-1 line-clamp-2 text-[17px] font-semibold leading-[1.3] tracking-[-0.02em] text-text-primary group-hover:text-primary-strong">
+                            {title}
+                          </h2>
                         </div>
 
-                        <p className="mt-1 truncate text-[12px] text-text-muted">
-                          {[
-                            course?.createdBy?.fullname,
-                            course?.level,
-                            current?.title ? `Next: ${current.title}` : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "Course record"}
-                        </p>
-
                         {!isDropped && (
-                          <div className="mt-2.5 flex items-center gap-3 sm:max-w-sm">
-                            <ProgressBar value={progress} size="sm" className="flex-1" />
-                            <span className="shrink-0 text-[12px] tabular-nums text-text-muted">
-                              {done}/{total || "—"}
-                            </span>
-                          </div>
+                          <CompletionRing value={progress} size={46} />
                         )}
                       </div>
 
-                      {course?._id && !isDropped && (
-                        <Button
-                          as={Link}
-                          to={`/learning/${course._id}`}
-                          variant="secondary"
-                          size="sm"
-                          className="w-fit shrink-0"
-                          iconRight={ArrowRight}
-                        >
-                          {enrollment.status === "completed" ? "Review" : "Continue"}
-                        </Button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+                      <p className="line-clamp-3 text-[13px] leading-[1.6] text-text-secondary">
+                        {course?.description ||
+                          "This course has no description yet."}
+                      </p>
+
+                      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-text-muted">
+                        {course?.createdBy?.fullname && (
+                          <li className="inline-flex items-center gap-1.5">
+                            <User size={13} aria-hidden="true" />
+                            {course.createdBy.fullname}
+                          </li>
+                        )}
+                        {duration && (
+                          <li className="inline-flex items-center gap-1.5">
+                            <Clock size={13} aria-hidden="true" />
+                            {duration}
+                          </li>
+                        )}
+                        <li className="inline-flex items-center gap-1.5">
+                          <BookOpen size={13} aria-hidden="true" />
+                          {done}/{total || "—"} lessons
+                        </li>
+                      </ul>
+
+                      <div className="mt-auto border-t border-line pt-3">
+                        {!isDropped && (
+                          <div className="flex items-center gap-3">
+                            <ProgressBar
+                              value={progress}
+                              size="sm"
+                              className="flex-1"
+                            />
+                            <span className="shrink-0 text-[11.5px] tabular-nums text-text-muted">
+                              {progress}%
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                          <p className="min-w-0 flex-1 truncate text-[12px] text-text-muted">
+                            {isCompleted
+                              ? "All lessons complete"
+                              : isDropped
+                                ? "This enrollment is no longer active"
+                                : current?.title
+                                  ? `Next: ${current.title}`
+                                  : "Next lesson ready"}
+                          </p>
+
+                          {course?._id && !isDropped && (
+                            <Button
+                              as={Link}
+                              to={`/learning/${course._id}`}
+                              variant={isCompleted ? "secondary" : "primary"}
+                              size="sm"
+                              iconLeft={isCompleted ? CheckCircle2 : Play}
+                              className="shrink-0"
+                            >
+                              {isCompleted ? "Review" : "Continue"}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
-
-        <aside className="min-w-0">
-          <section aria-labelledby="activity-heading">
-            <h2 id="activity-heading" className="section-title">
-              Your activity
-            </h2>
-
-            <dl className="mt-3 divide-y divide-line border-y border-line">
-              {[
-                { label: "In progress", value: activeCount },
-                { label: "Completed", value: completedCount },
-                { label: "Lessons finished", value: lessonsComplete },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="flex items-baseline justify-between gap-3 py-2.5"
-                >
-                  <dt className="text-[13px] text-text-secondary">{stat.label}</dt>
-                  <dd className="text-[15px] font-semibold tabular-nums text-text-primary">
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <p className="mt-4 text-[13px] leading-6 text-text-muted">
-              Progress is recorded as you finish lessons and quizzes inside each
-              course.
-            </p>
-          </section>
-        </aside>
       </div>
     </div>
   );
