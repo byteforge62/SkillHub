@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
+import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import { cn } from "@/lib/cn";
 import useNotificationRealtime from "@/features/notifications/notificationClient";
 
@@ -14,7 +15,8 @@ export const DashboardLayout = () => {
     isDashboard ||
     pathname === "/learning" ||
     pathname === "/courses" ||
-    pathname === "/search";
+    pathname === "/search" ||
+    pathname === "/studio";
 
   // One socket for the signed-in user's notification room, mounted once for
   // the whole workspace so the bell updates on every page.
@@ -44,16 +46,19 @@ export const DashboardLayout = () => {
               "mx-auto w-full",
               pathname === "/learning" ||
               pathname === "/courses" ||
-              pathname === "/search"
+              pathname === "/search" ||
+              pathname === "/studio"
                 ? "max-w-none"
                 : isDashboard
                   ? "max-w-[1360px]"
                   : "max-w-[1160px]",
             )}
           >
-            <Outlet
-              context={{ onMenuClick: () => setSidebarOpen((prev) => !prev) }}
-            />
+            <ErrorBoundary resetKey={pathname}>
+              <Outlet
+                context={{ onMenuClick: () => setSidebarOpen((prev) => !prev) }}
+              />
+            </ErrorBoundary>
           </div>
         </main>
       </div>

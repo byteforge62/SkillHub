@@ -45,6 +45,8 @@ const TITLES = {
   "/rooms": "Study rooms",
   "/skills": "Skill paths",
   "/activity": "Activity",
+  "/studio": "Creator studio",
+  "/studio/new": "New course",
 };
 
 const titleFor = (pathname) => {
@@ -55,6 +57,7 @@ const titleFor = (pathname) => {
   if (pathname.startsWith("/tools/")) return "Tool";
   if (pathname.startsWith("/communities/")) return "Community";
   if (pathname.startsWith("/rooms/")) return "Study room";
+  if (pathname.startsWith("/studio/")) return "Course studio";
   return "Workspace";
 };
 
