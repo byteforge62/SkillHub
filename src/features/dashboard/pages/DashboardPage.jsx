@@ -34,6 +34,12 @@ import {
   selectPreferencesLoading,
   selectWeeklyGoal,
 } from "@/store/slices/preferencesSlice";
+import {
+  GoalRing,
+  LeafGlyph,
+  ProgressRing,
+  SprigArt,
+} from "../components/DashboardArt";
 
 const greetingFor = (hour) => {
   if (hour < 12) return "Good morning";
@@ -95,15 +101,26 @@ const quickActions = [
   { label: "Tools", to: "/tools", icon: Wrench },
 ];
 
-const Panel = ({ title, action, children, className }) => (
+const Panel = ({ title, action, children, className, decor }) => (
   <section
-    className={`flex min-h-0 flex-col rounded-[12px] border border-line bg-surface p-4 ${className || ""}`}
+    className={`relative flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-line bg-surface p-4 ${className || ""}`}
   >
-    <div className="mb-2.5 flex shrink-0 items-baseline justify-between gap-3">
-      <h2 className="section-title">{title}</h2>
+    {decor && (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-10 -right-8 h-36 w-36 text-primary/10"
+      >
+        {decor}
+      </span>
+    )}
+    <div className="relative mb-2.5 flex shrink-0 items-baseline justify-between gap-3">
+      <h2 className="section-title flex items-center gap-1.5">
+        <LeafGlyph size={14} className="shrink-0 text-primary" />
+        {title}
+      </h2>
       {action}
     </div>
-    {children}
+    <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
   </section>
 );
 
@@ -197,6 +214,10 @@ export const DashboardPage = () => {
             <Menu size={18} aria-hidden="true" />
           </button>
 
+          <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-primary-muted bg-primary-soft text-primary-strong sm:flex">
+            <LeafGlyph size={20} />
+          </span>
+
           <div className="min-w-0">
             <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.028em] text-text-primary sm:text-[22px]">
               {greetingFor(new Date().getHours())}, {firstName || "Learner"}
@@ -263,6 +284,7 @@ export const DashboardPage = () => {
           <Panel
             title="Continue learning"
             className="shrink-0"
+            decor={<SprigArt className="h-full w-full" />}
             action={
               <Link
                 to="/learning"
@@ -310,11 +332,16 @@ export const DashboardPage = () => {
                       : formatMinutes(spotlight?.minutesRemaining)}
                   </p>
 
-                  <div className="mt-2.5 flex items-center gap-3">
-                    <ProgressBar value={progress} size="sm" className="flex-1" />
-                    <span className="shrink-0 text-[12px] font-semibold tabular-nums text-primary-strong">
-                      {doneLessons}/{totalLessons || "—"} · {progress}%
-                    </span>
+                  <div className="mt-2.5 flex items-center gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <ProgressBar value={progress} size="sm" />
+                      <p className="mt-1.5 text-[11.5px] text-text-muted">
+                        <span className="font-semibold text-text-primary">
+                          {doneLessons} of {totalLessons || "—"}
+                        </span>{" "}
+                        lessons complete
+                      </p>
+                    </div>
                   </div>
 
                   <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -361,7 +388,9 @@ export const DashboardPage = () => {
                   </div>
                 </div>
 
-                <div className="relative hidden h-[128px] w-[190px] shrink-0 overflow-hidden rounded-[10px] bg-forest-deep sm:block">
+                <ProgressRing value={progress} size={58} />
+
+                <div className="relative hidden h-[128px] w-[170px] shrink-0 overflow-hidden rounded-[10px] bg-forest-deep xl:block">
                   {media ? (
                     <img
                       src={media}
@@ -444,7 +473,8 @@ export const DashboardPage = () => {
                   })}
                 </ul>
               ) : (
-                <p className="text-[13px] text-text-muted">
+                <p className="flex items-center gap-2 text-[13px] text-text-muted">
+                  <LeafGlyph size={16} className="shrink-0 text-primary/60" />
                   Other active courses will appear here.
                 </p>
               )}
@@ -503,7 +533,8 @@ export const DashboardPage = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-text-muted">
+                <p className="flex items-start gap-2 text-[13px] text-text-muted">
+                  <LeafGlyph size={16} className="mt-0.5 shrink-0 text-primary/60" />
                   {catalog.length > 0
                     ? "You are enrolled in every published course."
                     : "New courses will appear here once they are published."}
@@ -673,12 +704,11 @@ const WeeklyGoalBlock = () => {
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <p className="flex items-baseline gap-1">
-          <span className="text-[22px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-text-primary">
-            {isLoading ? "—" : hours}
-          </span>
-          <span className="text-[11.5px] text-text-secondary">h / week</span>
-        </p>
+        {isLoading ? (
+          <Skeleton className="h-14 w-14 rounded-full" />
+        ) : (
+          <GoalRing hours={hours} size={56} />
+        )}
         <Link
           to="/profile/settings"
           className="text-[12px] font-medium text-primary-strong hover:underline"
