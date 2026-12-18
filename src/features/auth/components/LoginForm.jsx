@@ -57,6 +57,15 @@ export const LoginForm = () => {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        {loginMutation.error && (
+          <p
+            role="alert"
+            className="rounded-[10px] border border-error/30 bg-error-soft/60 px-3 py-2 text-[13px] leading-5 text-error"
+          >
+            {loginMutation.error}
+          </p>
+        )}
+
         <Input
           id="email"
           label="Email address"

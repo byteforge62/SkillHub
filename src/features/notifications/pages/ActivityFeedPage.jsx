@@ -8,6 +8,7 @@ import {
   Link2,
   MessageSquare,
   RefreshCw,
+  ShieldAlert,
 } from "lucide-react";
 
 import Avatar from "@/components/ui/Avatar";
@@ -30,6 +31,7 @@ const iconFor = (type) => {
   if (type === "like") return Heart;
   if (type === "comment" || type === "reply") return MessageSquare;
   if (type === "resource_link_broken") return Link2;
+  if (type === "login_attempt") return ShieldAlert;
   return Bell;
 };
 

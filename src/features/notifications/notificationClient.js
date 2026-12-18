@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import ENV from "@/app/config/env";
 import apiClient, { getAccessToken } from "@/lib/axios";
@@ -95,8 +96,17 @@ const useNotificationRealtime = () => {
         reconnectionDelayMax: 10000,
       });
 
-      handleNotification = () => {
+      handleNotification = (notification) => {
         queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+
+        // A blocked sign-in from another device needs an immediate, visible
+        // warning, not just a new row in the bell.
+        if (notification?.type === "login_attempt") {
+          toast.warning(
+            notification.message ||
+              "Someone tried to sign in to your account from another device.",
+          );
+        }
       };
 
       socket.on("notification:new", handleNotification);
