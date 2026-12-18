@@ -17,7 +17,9 @@ import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 import Tabs from "@/components/ui/Tabs";
+import VoiceSearchButton from "@/components/ui/VoiceSearchButton";
 import { getSafeExternalUrl } from "@/features/learning/components/lessonBlockUtils";
+import useVoiceSearch from "@/hooks/useVoiceSearch";
 
 import { searchContent } from "../api/searchApi";
 
@@ -59,6 +61,13 @@ export const SearchPage = () => {
 
     return () => window.clearTimeout(timer);
   }, [term]);
+
+  const voice = useVoiceSearch({
+    onResult: (transcript) => {
+      setTerm(transcript);
+      setQuery(transcript);
+    },
+  });
 
   const { data, isFetching, isError, error, refetch } = useQuery({
     queryKey: ["search", query, type],
@@ -125,11 +134,25 @@ export const SearchPage = () => {
             type="search"
             value={term}
             autoFocus
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder="Search by title, tag or description"
+            onChange={(event) => {
+              setTerm(event.target.value);
+              voice.clearError();
+            }}
+            placeholder={
+              voice.listening
+                ? "Listening… say a course title or topic"
+                : "Search by title, tag or description"
+            }
             maxLength={200}
             aria-describedby="search-hint"
-            className="h-11 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-[14px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+            className="h-11 w-full rounded-[10px] border border-line bg-surface pl-9 pr-12 text-[14px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+          />
+
+          <VoiceSearchButton
+            listening={voice.listening}
+            supported={voice.supported}
+            onClick={voice.toggle}
+            className="absolute right-1.5 top-1/2 h-8 w-8 -translate-y-1/2"
           />
         </div>
 
@@ -142,10 +165,29 @@ export const SearchPage = () => {
         </Button>
       </form>
 
-      <p id="search-hint" className="mt-2 text-[12.5px] text-text-muted">
-        Results update as you type. Search matches course titles, tags and
-        descriptions.
-      </p>
+      <div className="mt-2 min-h-5">
+        {voice.listening ? (
+          <p
+            role="status"
+            className="inline-flex items-center gap-2 text-[12.5px] font-medium text-primary-strong"
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 animate-pulse rounded-full bg-primary"
+            />
+            Listening… speak now. The course name or topic will fill the box.
+          </p>
+        ) : voice.error ? (
+          <p role="alert" className="text-[12.5px] text-error">
+            {voice.error}
+          </p>
+        ) : (
+          <p id="search-hint" className="text-[12.5px] text-text-muted">
+            Results update as you type. Search matches course titles, tags and
+            descriptions. Use the microphone to search by voice.
+          </p>
+        )}
+      </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs

@@ -18,6 +18,8 @@ import CourseThumbnail from "@/components/ui/CourseThumbnail";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import Tabs from "@/components/ui/Tabs";
+import VoiceSearchButton from "@/components/ui/VoiceSearchButton";
+import useVoiceSearch from "@/hooks/useVoiceSearch";
 
 import useCourses from "../hooks/useCourses";
 import { LeafMark, ShelfArt, StarIcon } from "../components/CourseDiscoverArt";
@@ -55,6 +57,10 @@ export const CoursesPage = () => {
   const [level, setLevel] = useState("All levels");
   const [category, setCategory] = useState("All categories");
   const [sort, setSort] = useState("popular");
+
+  const voice = useVoiceSearch({
+    onResult: (transcript) => setSearch(transcript),
+  });
 
   const courses = useMemo(() => data?.data?.courses ?? [], [data]);
 
@@ -216,21 +222,37 @@ export const CoursesPage = () => {
                 id="course-search"
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by title, topic, tag or instructor"
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  voice.clearError();
+                }}
+                placeholder={
+                  voice.listening
+                    ? "Listening… say a course title or topic"
+                    : "Search by title, topic, tag or instructor"
+                }
                 maxLength={100}
-                className="h-10 w-full rounded-[10px] border border-line bg-surface pl-9 pr-9 text-[13.5px] text-text-primary shadow-[var(--shadow-xs)] placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="h-10 w-full rounded-[10px] border border-line bg-surface pl-9 pr-20 text-[13.5px] text-text-primary shadow-[var(--shadow-xs)] placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-text-primary"
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              )}
+
+              <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+                <VoiceSearchButton
+                  listening={voice.listening}
+                  supported={voice.supported}
+                  onClick={voice.toggle}
+                  className="h-7 w-7"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-text-primary"
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <Link
@@ -241,6 +263,23 @@ export const CoursesPage = () => {
               <ArrowUpRight size={12} aria-hidden="true" />
             </Link>
           </div>
+
+          {voice.listening ? (
+            <p
+              role="status"
+              className="mt-2 inline-flex items-center gap-2 text-[12.5px] font-medium text-primary-strong"
+            >
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 animate-pulse rounded-full bg-primary"
+              />
+              Listening… speak the course name or topic.
+            </p>
+          ) : voice.error ? (
+            <p role="alert" className="mt-2 text-[12.5px] text-error">
+              {voice.error}
+            </p>
+          ) : null}
         </div>
       </section>
 
