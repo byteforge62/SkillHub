@@ -90,55 +90,66 @@ export const MyLearningPage = () => {
 
   return (
     <div className="pb-4">
-      {/* Banner — deep forest with branch art and quick stats */}
-      <section className="forest-mesh paper-texture relative overflow-hidden rounded-[16px] px-5 py-6 text-text-on-dark sm:px-8 sm:py-8">
-        <span
-          aria-hidden="true"
-          className="architectural-grid pointer-events-none absolute inset-0 opacity-40"
-        />
-        <BranchBloomArt className="pointer-events-none absolute -right-10 -top-12 hidden h-80 w-80 text-white/15 lg:block" />
+      {/* Compact modern header — breadcrumb, title, actions and stat chips */}
+      <section className="sage-mesh relative overflow-hidden rounded-[16px] border border-line px-5 py-5 sm:px-6 sm:py-6">
+        <BranchBloomArt className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 text-primary/10" />
 
-        <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0 max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-[13px] text-text-on-dark-secondary">
-              <span className="accent-rule" aria-hidden="true" />
-              Workspace
-            </p>
+        <div className="relative flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-[12px] text-text-muted"
+            >
+              <Link
+                to="/dashboard"
+                className="transition-colors hover:text-primary-strong"
+              >
+                Dashboard
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-text-secondary">My learning</span>
+            </nav>
 
-            <h1 className="mt-2.5 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.032em] text-white sm:text-[36px]">
+            <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-text-primary sm:text-[28px]">
               My learning
             </h1>
 
-            <p className="mt-2.5 max-w-xl text-[14px] leading-[1.65] text-text-on-dark-secondary">
+            <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.6] text-text-secondary">
               Every course you have joined, with its thumbnail, description,
-              next lesson and the progress SkillHub has recorded.
+              next lesson and recorded progress.
             </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <Button as={Link} to="/courses" iconRight={ArrowRight}>
-                Find a course
-              </Button>
-              {activeCount > 0 && (
-                <Button as={Link} to="/dashboard" variant="onDark">
-                  Go to dashboard
-                </Button>
-              )}
-            </div>
           </div>
 
-          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-white/15 bg-white/10 lg:min-w-[360px]">
-            {stats.map((stat) => (
-              <div key={stat.label} className="bg-forest-deep/60 px-3 py-3.5 sm:px-4">
-                <dt className="text-[11.5px] leading-tight text-text-on-dark-muted">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1.5 font-display text-[24px] font-bold leading-none tracking-[-0.03em] tabular-nums text-white">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button as={Link} to="/courses" size="sm" iconRight={ArrowRight}>
+              Find a course
+            </Button>
+            {activeCount > 0 && (
+              <Button
+                as={Link}
+                to="/dashboard"
+                size="sm"
+                variant="secondary"
+              >
+                Dashboard
+              </Button>
+            )}
+          </div>
         </div>
+
+        <dl className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="inline-flex items-baseline gap-2 rounded-[8px] border border-line bg-surface/80 px-2.5 py-1.5 text-[12px] text-text-muted"
+            >
+              <dt>{stat.label}</dt>
+              <dd className="font-semibold tabular-nums text-text-primary">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <div className="mt-7">
