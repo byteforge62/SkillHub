@@ -7,9 +7,16 @@ import {
   Bookmark,
   BookOpen,
   CalendarDays,
+  GraduationCap,
+  Library,
+  Network,
   NotebookPen,
+  PenLine,
   Play,
   RefreshCw,
+  Search,
+  Users,
+  Wrench,
 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
@@ -73,6 +80,61 @@ const timeOf = (value) => {
     hour12: false,
   }).format(date);
 };
+
+/**
+ * Quick actions surface the main destinations of the workspace in one place,
+ * so a learner can jump to any part of the app without opening the sidebar.
+ */
+const quickActions = [
+  {
+    label: "My learning",
+    description: "Pick up your enrolled courses",
+    to: "/learning",
+    icon: BookOpen,
+  },
+  {
+    label: "Browse courses",
+    description: "Find your next course",
+    to: "/courses",
+    icon: GraduationCap,
+  },
+  {
+    label: "Create a course",
+    description: "Start building in the studio",
+    to: "/studio/new",
+    icon: PenLine,
+  },
+  {
+    label: "Search",
+    description: "Find courses, lessons and people",
+    to: "/search",
+    icon: Search,
+  },
+  {
+    label: "Resources",
+    description: "Guides, links and references",
+    to: "/resources",
+    icon: Library,
+  },
+  {
+    label: "Study rooms",
+    description: "Learn together in a session",
+    to: "/rooms",
+    icon: NotebookPen,
+  },
+  {
+    label: "Skill paths",
+    description: "Grow your skill map",
+    to: "/skills",
+    icon: Network,
+  },
+  {
+    label: "Tools",
+    description: "Practice with a developer tool",
+    to: "/tools",
+    icon: Wrench,
+  },
+];
 
 const SpotlightSkeleton = () => (
   <div className="grid gap-6 border-y border-line py-6 lg:grid-cols-[1.4fr_1fr]">
@@ -164,39 +226,131 @@ export const DashboardPage = () => {
 
   const otherActive = active.filter((item) => item._id !== spotlight?._id);
 
+  const stats = [
+    { label: "Active courses", value: active.length },
+    { label: "Lessons complete", value: lessonsComplete },
+    { label: "Courses finished", value: completed.length },
+  ];
+
   return (
     <div className="pb-6">
-      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-[13px] text-text-muted">{today}</p>
-          <h1 className="mt-1 text-[26px] font-semibold leading-[1.2] tracking-[-0.025em] sm:text-[30px]">
-            {greetingFor(new Date().getHours())}, {firstName || "Learner"}
-          </h1>
+      {/* Hero band — deep forest, greeting, headline stats and primary action */}
+      <section
+        aria-labelledby="dashboard-hero-heading"
+        className="forest-mesh paper-texture relative overflow-hidden rounded-[16px] px-5 py-6 text-text-on-dark sm:px-8 sm:py-8"
+      >
+        <span
+          aria-hidden="true"
+          className="architectural-grid pointer-events-none absolute inset-0 opacity-40"
+        />
+
+        <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-[13px] text-text-on-dark-secondary">
+              <span className="accent-rule" aria-hidden="true" />
+              {today}
+            </p>
+
+            <h1
+              id="dashboard-hero-heading"
+              className="mt-2.5 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.032em] text-white sm:text-[36px]"
+            >
+              {greetingFor(new Date().getHours())}, {firstName || "Learner"}
+            </h1>
+
+            <p className="mt-2.5 max-w-lg text-[14px] leading-[1.65] text-text-on-dark-secondary">
+              {spotlight
+                ? "Your next lesson is ready. Keep the streak going."
+                : "Choose a course and start building your skills today."}
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Button
+                as={Link}
+                to={
+                  spotlightCourse?._id
+                    ? `/learning/${spotlightCourse._id}`
+                    : "/courses"
+                }
+                iconLeft={Play}
+              >
+                {spotlight ? "Resume learning" : "Browse courses"}
+              </Button>
+
+              <Button
+                as={Link}
+                to="/courses"
+                variant="onDark"
+                iconRight={ArrowUpRight}
+              >
+                Explore the catalog
+              </Button>
+            </div>
+          </div>
+
+          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-white/15 bg-white/10 lg:min-w-[340px]">
+            {stats.map((stat) => (
+              <div key={stat.label} className="bg-forest-deep/60 px-3 py-3.5 sm:px-4">
+                <dt className="text-[11.5px] leading-tight text-text-on-dark-muted">
+                  {stat.label}
+                </dt>
+                <dd className="mt-1.5 font-display text-[24px] font-bold leading-none tracking-[-0.03em] tabular-nums text-white">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Quick actions — every main destination one click away */}
+      <section aria-labelledby="quick-actions-heading" className="mt-8">
+        <div className="mb-3 flex items-baseline justify-between gap-4">
+          <h2 id="quick-actions-heading" className="section-title">
+            Quick actions
+          </h2>
+          <span className="hidden text-[12.5px] text-text-muted sm:block">
+            Jump straight to what you need
+          </span>
         </div>
 
-        <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px] text-text-muted">
-          <div className="flex items-baseline gap-1.5">
-            <dt>Active courses</dt>
-            <dd className="font-semibold tabular-nums text-text-primary">
-              {active.length}
-            </dd>
-          </div>
-          <div className="flex items-baseline gap-1.5">
-            <dt>Lessons complete</dt>
-            <dd className="font-semibold tabular-nums text-text-primary">
-              {lessonsComplete}
-            </dd>
-          </div>
-          <div className="flex items-baseline gap-1.5">
-            <dt>Courses finished</dt>
-            <dd className="font-semibold tabular-nums text-text-primary">
-              {completed.length}
-            </dd>
-          </div>
-        </dl>
-      </header>
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          {quickActions.map((action) => {
+            const Icon = action.icon;
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,0.95fr)] lg:gap-12">
+            return (
+              <li key={action.to}>
+                <Link
+                  to={action.to}
+                  className="group flex h-full items-start gap-3 rounded-[12px] border border-line bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong hover:bg-mint-soft hover:shadow-[var(--shadow-card)] sm:p-4"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-primary-soft text-primary-strong transition-colors group-hover:bg-primary group-hover:text-on-primary">
+                    <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[13.5px] font-semibold tracking-[-0.01em] text-text-primary group-hover:text-primary-strong">
+                        {action.label}
+                      </span>
+                      <ArrowUpRight
+                        size={13}
+                        aria-hidden="true"
+                        className="shrink-0 text-text-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary-strong"
+                      />
+                    </span>
+                    <span className="mt-0.5 block text-[12px] leading-[1.5] text-text-muted">
+                      {action.description}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,0.95fr)] lg:gap-12">
         <div className="min-w-0">
           <section aria-labelledby="continue-heading">
             <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -475,6 +629,58 @@ export const DashboardPage = () => {
         <aside className="min-w-0 space-y-9">
           <WeeklyGoalBlock />
 
+          <section aria-labelledby="community-heading">
+            <h2 id="community-heading" className="section-title">
+              Connect
+            </h2>
+
+            <div className="mt-3 grid gap-2">
+              <Link
+                to="/communities"
+                className="group flex items-center gap-3 rounded-[10px] border border-line bg-surface px-3.5 py-3 transition-colors hover:border-border-strong hover:bg-mint-soft"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-primary-soft text-primary-strong">
+                  <Users size={15} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
+                    Communities
+                  </span>
+                  <span className="block text-[12px] text-text-muted">
+                    Join a group and share progress
+                  </span>
+                </span>
+                <ArrowUpRight
+                  size={13}
+                  aria-hidden="true"
+                  className="shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary-strong"
+                />
+              </Link>
+
+              <Link
+                to="/events/manage"
+                className="group flex items-center gap-3 rounded-[10px] border border-line bg-surface px-3.5 py-3 transition-colors hover:border-border-strong hover:bg-mint-soft"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-primary-soft text-primary-strong">
+                  <CalendarDays size={15} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
+                    Host an event
+                  </span>
+                  <span className="block text-[12px] text-text-muted">
+                    Plan a live session for learners
+                  </span>
+                </span>
+                <ArrowUpRight
+                  size={13}
+                  aria-hidden="true"
+                  className="shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary-strong"
+                />
+              </Link>
+            </div>
+          </section>
+
           <section aria-labelledby="events-heading">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 id="events-heading" className="section-title">
@@ -590,7 +796,7 @@ const WeeklyGoalBlock = () => {
   return (
     <section
       aria-labelledby="goal-heading"
-      className="border-t border-line pt-5"
+      className="rounded-[12px] border border-line bg-surface p-5"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="goal-heading" className="section-title">
