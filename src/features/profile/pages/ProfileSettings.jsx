@@ -21,6 +21,9 @@ import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 import Tabs from "@/components/ui/Tabs";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
+import { useAppDispatch } from "@/store/hooks";
+import { logoutOtherDevices } from "@/store/slices/authSlice";
+import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 
 import { useProfileSettings } from "../hooks/useProfileSettings";
@@ -138,6 +141,20 @@ export const ProfileSettings = () => {
 
   const [tab, setTab] = useState("appearance");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [isFreeingSession, setIsFreeingSession] = useState(false);
+  const dispatch = useAppDispatch();
+
+  const handleFreeOtherSession = async () => {
+    setIsFreeingSession(true);
+    try {
+      const message = await dispatch(logoutOtherDevices()).unwrap();
+      toast.success(message || "Other sessions logged out.");
+    } catch (message) {
+      toast.error(message || "Could not log out the other session.");
+    } finally {
+      setIsFreeingSession(false);
+    }
+  };
 
   if (userLoading || isLoading) {
     return (
@@ -628,6 +645,24 @@ export const ProfileSettings = () => {
                   </dd>
                 </div>
               </dl>
+
+              <div className="mt-5">
+                <SettingRow
+                  title="Active session on another device"
+                  description="If your account is signed in on another device, log it out here. This frees your account without waiting for the idle timeout."
+                  control={
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={isFreeingSession}
+                      iconLeft={MonitorSmartphone}
+                      onClick={handleFreeOtherSession}
+                    >
+                      Log out other device
+                    </Button>
+                  }
+                />
+              </div>
 
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <Button

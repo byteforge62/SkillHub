@@ -60,6 +60,20 @@ export const loginUser = createAsyncThunk(
   },
 );
 
+export const logoutOtherDevices = createAsyncThunk(
+  "auth/logoutOtherDevices",
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data: response } = await apiClient.post("/logout-other-devices");
+      return response.message || "Other sessions logged out.";
+    } catch (error) {
+      return rejectWithValue(
+        messageFrom(error, "Could not log out the other session."),
+      );
+    }
+  },
+);
+
 export const logoutUser = createAsyncThunk(
   "auth/logout",
   async (_, { rejectWithValue }) => {
