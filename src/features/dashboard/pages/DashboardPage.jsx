@@ -332,17 +332,12 @@ export const DashboardPage = () => {
                       : formatMinutes(spotlight?.minutesRemaining)}
                   </p>
 
-                  <div className="mt-2.5 flex items-center gap-2.5">
-                    <div className="min-w-0 flex-1">
-                      <ProgressBar value={progress} size="sm" />
-                      <p className="mt-1.5 text-[11.5px] text-text-muted">
-                        <span className="font-semibold text-text-primary">
-                          {doneLessons} of {totalLessons || "—"}
-                        </span>{" "}
-                        lessons complete
-                      </p>
-                    </div>
-                  </div>
+                  <p className="mt-2 text-[11.5px] text-text-muted">
+                    <span className="font-semibold text-text-primary">
+                      {doneLessons} of {totalLessons || "—"}
+                    </span>{" "}
+                    lessons complete
+                  </p>
 
                   <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                     <Button
