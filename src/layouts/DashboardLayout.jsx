@@ -11,7 +11,10 @@ export const DashboardLayout = () => {
   const { pathname } = useLocation();
   const isDashboard = pathname === "/dashboard";
   const isWide =
-    isDashboard || pathname === "/learning" || pathname === "/courses";
+    isDashboard ||
+    pathname === "/learning" ||
+    pathname === "/courses" ||
+    pathname === "/search";
 
   // One socket for the signed-in user's notification room, mounted once for
   // the whole workspace so the bell updates on every page.
@@ -39,7 +42,9 @@ export const DashboardLayout = () => {
           <div
             className={cn(
               "mx-auto w-full",
-              pathname === "/learning" || pathname === "/courses"
+              pathname === "/learning" ||
+              pathname === "/courses" ||
+              pathname === "/search"
                 ? "max-w-none"
                 : isDashboard
                   ? "max-w-[1360px]"
