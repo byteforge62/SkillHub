@@ -29,6 +29,7 @@ import {
   useNotifications,
 } from "@/features/notifications/notificationClient";
 import toolRegistry from "@/features/tools/toolRegistry";
+import useCourses from "@/features/courses/hooks/useCourses";
 
 const TITLES = {
   "/dashboard": "Workspace",
@@ -80,6 +81,7 @@ export const Header = ({ onMenuClick }) => {
     refetch: refetchNotifications,
   } = useNotifications();
   const { markRead, markAllRead, markingAll } = useNotificationActions();
+  const coursesQuery = useCourses({ page: 1, limit: 50 });
 
   const [searchOpen, setSearchOpen] = useState(false);
   // A popover remembers the screen that opened it, so navigating away closes
@@ -119,7 +121,30 @@ export const Header = ({ onMenuClick }) => {
   }, []);
 
   const searchItems = useMemo(
-    () => [
+    () => {
+      const courses = coursesQuery.data?.data?.courses ?? [];
+      const categoryOf = (course) =>
+        typeof course.category === "object"
+          ? course.category?.name
+          : course.category;
+
+      const courseItems = courses.map((course) => ({
+        label: course.title,
+        to: `/courses/${course._id}`,
+        group: "Courses",
+        description:
+          [categoryOf(course), course.level, course.createdBy?.fullname]
+            .filter(Boolean)
+            .join(" · ") || "Course",
+        keywords: [
+          course.description,
+          ...(Array.isArray(course.tags) ? course.tags : []),
+        ].filter(Boolean),
+        icon: GraduationCap,
+      }));
+
+      return [
+      ...courseItems,
       { label: "Dashboard", to: "/dashboard", group: "Pages", description: "Your learning overview", icon: BookOpen },
       { label: "My learning", to: "/learning", group: "Pages", description: "Enrolled courses", icon: GraduationCap },
       { label: "Course catalog", to: "/courses", group: "Pages", description: "Browse all courses", icon: Sparkles },
@@ -137,8 +162,9 @@ export const Header = ({ onMenuClick }) => {
         description: tool.description,
         icon: Wrench,
       })),
-    ],
-    [],
+      ];
+    },
+    [coursesQuery.data],
   );
 
   const togglePopover = (name) => {

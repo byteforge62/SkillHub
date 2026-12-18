@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -28,6 +28,7 @@ const TYPES = [
 ];
 
 const MIN_QUERY_LENGTH = 2;
+const DEBOUNCE_MS = 350;
 
 const metaLine = (result) =>
   [
@@ -48,6 +49,16 @@ export const SearchPage = () => {
   const [term, setTerm] = useState("");
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
+
+  // Live search: results follow what is typed, with a short debounce so every
+  // keypress does not fire a request.
+  useEffect(() => {
+    const next = term.trim();
+    const delay = next.length < MIN_QUERY_LENGTH ? 0 : DEBOUNCE_MS;
+    const timer = window.setTimeout(() => setQuery(next), delay);
+
+    return () => window.clearTimeout(timer);
+  }, [term]);
 
   const { data, isFetching, isError, error, refetch } = useQuery({
     queryKey: ["search", query, type],
@@ -74,11 +85,23 @@ export const SearchPage = () => {
     setQuery(next);
   };
 
+  const applySuggestion = (suggestion) => {
+    setTerm(suggestion);
+    setQuery(suggestion);
+  };
+
+  const suggestions = [
+    "Beginner courses",
+    "JavaScript",
+    "Design",
+    "Data and analytics",
+  ];
+
   return (
     <div>
       <PageHeader
         title="Search"
-        description="Describe what you want to learn. Courses and resources are ranked by meaning, not just matching words."
+        description="Type a title, tag or description. Results appear as you type, matched by meaning and by the words you use."
         action={
           <Badge variant="outline" size="sm" icon={Sparkles}>
             Semantic
@@ -101,9 +124,11 @@ export const SearchPage = () => {
             id="semantic-search"
             type="search"
             value={term}
+            autoFocus
             onChange={(event) => setTerm(event.target.value)}
-            placeholder="e.g. how to center a div, intro to statistics"
+            placeholder="Search by title, tag or description"
             maxLength={200}
+            aria-describedby="search-hint"
             className="h-11 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-[14px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
         </div>
@@ -117,7 +142,12 @@ export const SearchPage = () => {
         </Button>
       </form>
 
-      <div className="mt-4">
+      <p id="search-hint" className="mt-2 text-[12.5px] text-text-muted">
+        Results update as you type. Search matches course titles, tags and
+        descriptions.
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs
           items={TYPES}
           value={type}
@@ -125,6 +155,22 @@ export const SearchPage = () => {
           size="sm"
           ariaLabel="Filter search results"
         />
+
+        {!hasQuery && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[12px] text-text-muted">Try:</span>
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => applySuggestion(suggestion)}
+                className="rounded-full border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-mint-soft hover:text-primary-strong"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-6">
@@ -173,7 +219,11 @@ export const SearchPage = () => {
 
         {hasQuery && !isError && results.length > 0 && (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 pb-2"
+              role="status"
+              aria-live="polite"
+            >
               <p className="text-[13px] text-text-muted">
                 <span className="font-medium text-text-primary">
                   {results.length}
@@ -181,11 +231,13 @@ export const SearchPage = () => {
                 {results.length === 1 ? "match" : "matches"} for “{query}”
               </p>
 
-              {data?.data?.provider && (
-                <p className="text-[12px] text-text-muted">
-                  Ranked by {data.data.provider} embeddings
-                </p>
-              )}
+              <p className="text-[12px] text-text-muted">
+                {data?.data?.provider === "keyword"
+                  ? "Matched by title, tags and description"
+                  : data?.data?.provider
+                    ? `Ranked by meaning and keywords`
+                    : null}
+              </p>
             </div>
 
             <ul className="space-y-3">
@@ -224,6 +276,16 @@ export const SearchPage = () => {
                           <p className="mt-1 line-clamp-2 text-[13px] leading-6 text-text-secondary">
                             {result.description}
                           </p>
+                        )}
+
+                        {Array.isArray(result.tags) && result.tags.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {result.tags.map((tag) => (
+                              <Badge key={tag} variant="soft" size="sm">
+                                {tag}
+                              </Badge>
+                            ))}
+                          </div>
                         )}
 
                         {detail && (

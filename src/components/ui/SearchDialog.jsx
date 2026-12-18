@@ -31,13 +31,17 @@ export const SearchDialog = ({
 
     if (!normalized) return items;
 
-    return items.filter((item) =>
+    const matches = items.filter((item) =>
       [item.label, item.description, item.group, ...(item.keywords || [])]
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
         .includes(normalized),
     );
+
+    // Keep the list short: course titles, tags and descriptions are searched
+    // too, so cap the visible rows while typing.
+    return matches.slice(0, 20);
   }, [items, query]);
 
   // Clamp rather than sync in an effect: filtering can shorten the list below
