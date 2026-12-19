@@ -53,19 +53,23 @@ import StudioCanvasBoard, {
 const DEMO_TAG = "skillhub-demo";
 
 const fieldClass =
-  "h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 text-[13.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
+  "h-11 w-full rounded-xl border border-line bg-background px-3.5 text-[13px] text-text-primary shadow-[inset_0_1px_2px_rgba(16,35,27,0.04)] transition-colors placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-4 focus:ring-primary/10";
 
 const compactFieldClass =
-  "h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-[13px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
+  "h-10 w-full rounded-xl border border-line bg-background px-3 text-[13px] text-text-primary shadow-[inset_0_1px_2px_rgba(16,35,27,0.04)] transition-colors placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-4 focus:ring-primary/10";
 
 const Field = ({ label, hint, error, children, className }) => (
   <label className={cn("block", className)}>
-    <span className="text-[13px] font-medium text-text-secondary">{label}</span>
+    <span className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+      {label}
+    </span>
     <div className="mt-1.5">{children}</div>
     {error ? (
-      <span className="mt-1 block text-[12px] text-error">{error}</span>
+      <span className="mt-1.5 block text-[11.5px] font-medium text-error">{error}</span>
     ) : (
-      hint && <span className="mt-1 block text-[12px] text-text-muted">{hint}</span>
+      hint && (
+        <span className="mt-1.5 block text-[11.5px] leading-5 text-text-muted">{hint}</span>
+      )
     )}
   </label>
 );
@@ -180,18 +184,22 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
   };
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <div className="flex items-center gap-2 rounded-[10px] bg-sage/60 px-3 py-2">
-        <Layers size={14} className="text-primary-strong" aria-hidden="true" />
-        <span className="text-[12.5px] font-semibold text-text-primary">
-          Course details
+    <form onSubmit={submit} className="space-y-4">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-primary/15 bg-gradient-to-r from-sage/80 via-sage/40 to-mint/40 px-3.5 py-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface text-primary-strong shadow-[var(--shadow-xs)]">
+          <Layers size={14} aria-hidden="true" />
         </span>
-        <span className="ml-auto text-[11.5px] text-text-muted">
-          Everything stays a draft until you publish it.
-        </span>
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold tracking-[-0.01em] text-text-primary">
+            Course details
+          </p>
+          <p className="text-[11.5px] text-text-muted">
+            Everything stays a draft until you publish it.
+          </p>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl border border-line bg-background/50 p-4 sm:grid-cols-2">
         <Field label="Course title" error={errors.title} className="sm:col-span-2">
           <input
             className={fieldClass}
@@ -328,7 +336,7 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
               {(form.externalResources || []).map((resource, index) => (
                 <div
                   key={index}
-                  className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto]"
+                  className="grid gap-2 rounded-xl border border-line bg-background/60 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto]"
                 >
                   <input
                     className={fieldClass}
@@ -351,7 +359,7 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
                     type="button"
                     aria-label="Remove resource"
                     onClick={() => removeExternalResource(index)}
-                    className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-text-muted hover:bg-error-soft hover:text-error"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-text-muted transition-colors hover:border-error/30 hover:bg-error-soft hover:text-error"
                   >
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
@@ -362,9 +370,9 @@ const BasicsForm = ({ initial, categories, onSubmit, submitLabel, isSaving }) =>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border-subtle pt-4">
-        <p className="text-[12px] text-text-muted">
-          Everything stays a draft until you publish it.
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur">
+        <p className="text-[11.5px] text-text-muted">
+          Saved as a draft until you publish it.
         </p>
         <Button type="submit" size="sm" loading={isSaving}>
           {submitLabel}
@@ -661,8 +669,8 @@ const readStorage = (key, fallback) => {
 
 const InspectorShell = ({ icon: Icon, eyebrow, title, onClose, children }) => (
   <div className="flex h-full min-h-0 flex-col">
-    <div className="flex items-center gap-2.5 border-b border-border-subtle px-4 py-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-sage text-primary-strong">
+    <div className="flex items-center gap-2.5 border-b border-line bg-surface/95 px-4 py-3.5 backdrop-blur">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sage to-mint text-primary-strong shadow-[var(--shadow-xs)]">
         <Icon size={15} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
@@ -720,7 +728,7 @@ const TopicForm = ({ initial, onSubmit, onCancel, isSaving, submitLabel }) => {
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (title.trim().length < 2) {
@@ -730,31 +738,32 @@ const TopicForm = ({ initial, onSubmit, onCancel, isSaving, submitLabel }) => {
         onSubmit({ title: title.trim(), description: description.trim() });
       }}
     >
-      <label className="block">
-        <span className="text-[12.5px] font-medium text-text-secondary">Topic title</span>
-        <input
-          className={cn(compactFieldClass, "mt-1.5")}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          maxLength={150}
-          placeholder="e.g. Debugging in production"
-        />
-      </label>
+      <div className="space-y-4 rounded-2xl border border-line bg-background/50 p-4">
+        <Field label="Topic title" hint="Keep it short and clear. Learners see this on the course page.">
+          <input
+            className={fieldClass}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            maxLength={150}
+            placeholder="e.g. Debugging in production"
+          />
+        </Field>
 
-      <label className="block">
-        <span className="text-[12.5px] font-medium text-text-secondary">
-          Description <span className="font-normal text-text-muted">(optional)</span>
-        </span>
-        <input
-          className={cn(compactFieldClass, "mt-1.5")}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          maxLength={500}
-          placeholder="What does this topic cover?"
-        />
-      </label>
+        <Field label="Description (optional)">
+          <textarea
+            className={cn(fieldClass, "h-24 resize-y py-2.5")}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={500}
+            placeholder="What does this topic cover?"
+          />
+        </Field>
+        <p className="text-right text-[11px] tabular-nums text-text-muted">
+          {description.length}/500
+        </p>
+      </div>
 
-      <div className="flex items-center justify-end gap-2 pt-1">
+      <div className="flex items-center justify-end gap-2">
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
@@ -778,6 +787,8 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
   const [activeTool, setActiveTool] = useState("lesson");
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [inspectorWidth, setInspectorWidth] = useState(520);
+  const editorBodyRef = useRef(null);
   const [selection, setSelection] = useState(null);
   const [creatingLesson, setCreatingLesson] = useState(false);
   const [creatingTopic, setCreatingTopic] = useState(false);
@@ -1315,26 +1326,51 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
   const inspectorHeaderClose = () => setInspectorOpen(false);
 
+  const startInspectorResize = (event) => {
+    event.preventDefault();
+    const body = editorBodyRef.current;
+    if (!body) return;
+    const rect = body.getBoundingClientRect();
+    const maxWidth = Math.min(800, Math.max(360, rect.width - 320));
+
+    const handleMove = (moveEvent) => {
+      const nextWidth = rect.right - moveEvent.clientX;
+      setInspectorWidth(Math.min(maxWidth, Math.max(340, nextWidth)));
+    };
+    const handleUp = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  };
+
   let inspectorContent = null;
 
   if (activeTool === "lesson") {
     if (creatingLesson) {
       inspectorContent = (
         <div className="space-y-4">
-          <label className="block">
-            <span className="text-[12.5px] font-medium text-text-secondary">Topic</span>
-            <select
-              className={cn(compactFieldClass, "mt-1.5")}
-              value={safeNewLessonSectionId}
-              onChange={(event) => setNewLessonSectionId(event.target.value)}
-            >
-              {sections.map((section) => (
-                <option key={section._id} value={section._id}>
-                  {section.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="rounded-2xl border border-line bg-background/50 p-4">
+            <Field label="Topic" hint="Pick the topic where this lesson will live.">
+              <select
+                className={compactFieldClass}
+                value={safeNewLessonSectionId}
+                onChange={(event) => setNewLessonSectionId(event.target.value)}
+              >
+                {sections.map((section) => (
+                  <option key={section._id} value={section._id}>
+                    {section.title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
 
           <LessonAuthoringEditor
             key={`new-lesson-${safeNewLessonSectionId}`}
@@ -1920,7 +1956,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div ref={editorBodyRef} className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <StudioCanvasBoard
           nodes={nodes}
           edges={edges}
@@ -1935,7 +1971,23 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
         />
 
         {inspectorOpen && (
-        <aside className="flex h-[46vh] shrink-0 flex-col overflow-hidden border-t border-line bg-surface lg:h-auto lg:w-[480px] xl:w-[540px] lg:border-l lg:border-t-0">
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize details panel"
+          title="Drag to resize panel. Double-click to reset."
+          onPointerDown={startInspectorResize}
+          onDoubleClick={() => setInspectorWidth(520)}
+          className="group hidden w-2 shrink-0 cursor-col-resize items-center justify-center bg-transparent transition-colors hover:bg-sage/50 lg:flex"
+        >
+          <span className="h-12 w-1 rounded-full bg-line transition-colors group-hover:bg-primary/60" />
+        </div>
+        )}
+        {inspectorOpen && (
+        <aside
+          style={{ "--inspector-width": `${inspectorWidth}px` }}
+          className="flex h-[46vh] w-full shrink-0 flex-col overflow-hidden border-t border-line bg-surface lg:h-auto lg:w-[var(--inspector-width)] lg:border-l-0 lg:border-t-0"
+        >
           <InspectorShell
             icon={toolMeta.icon}
             eyebrow={toolMeta.eyebrow}

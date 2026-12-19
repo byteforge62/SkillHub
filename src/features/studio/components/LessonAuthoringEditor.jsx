@@ -35,7 +35,7 @@ import {
 } from "@/features/learning/utils/videoEmbed";
 
 const fieldClass =
-  "h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-[13px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
+  "h-10 w-full rounded-xl border border-line bg-background px-3 text-[13px] text-text-primary shadow-[inset_0_1px_2px_rgba(16,35,27,0.04)] transition-colors placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-4 focus:ring-primary/10";
 
 const BLOCK_TYPES = [
   { type: "text", label: "Text", icon: Type },
@@ -269,7 +269,7 @@ const MarkdownField = ({ value, onChange, placeholder, rows }) => {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-1 rounded-t-[10px] border border-b-0 border-line bg-sage/60 px-1.5 py-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-t-xl border border-b-0 border-line bg-background px-2 py-1.5">
         {TOOLBAR.map((tool) => (
           <button
             key={tool.label}
@@ -323,7 +323,7 @@ const MarkdownField = ({ value, onChange, placeholder, rows }) => {
       <textarea
         ref={ref}
         className={cn(
-          "w-full resize-y rounded-b-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] leading-6 text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15",
+          "w-full resize-y rounded-b-xl border border-line bg-surface px-3.5 py-3 text-[13px] leading-6 text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10",
         )}
         rows={rows}
         value={value}
@@ -361,7 +361,7 @@ const BlockFields = ({ block, onChange }) => {
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-[160px_minmax(0,1fr)]">
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">Language</span>
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Language</span>
               <select
                 className={cn(fieldClass, "mt-1.5")}
                 value={block.language}
@@ -404,7 +404,7 @@ const BlockFields = ({ block, onChange }) => {
       return (
         <div className="space-y-3">
           <label className="block">
-            <span className="text-[12.5px] font-medium text-text-secondary">Video URL</span>
+            <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Video URL</span>
             <input
               className={cn(fieldClass, "mt-1.5")}
               value={block.url}
@@ -415,7 +415,7 @@ const BlockFields = ({ block, onChange }) => {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Start at (optional)
               </span>
               <input
@@ -429,7 +429,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Stop at (optional)
               </span>
               <input
@@ -476,7 +476,7 @@ const BlockFields = ({ block, onChange }) => {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Video title (optional)
               </span>
               <input
@@ -489,7 +489,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Poster image URL (optional)
               </span>
               <input
@@ -530,7 +530,7 @@ const BlockFields = ({ block, onChange }) => {
       return (
         <div className="space-y-3">
           <label className="block">
-            <span className="text-[12.5px] font-medium text-text-secondary">Image URL</span>
+            <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Image URL</span>
             <input
               className={cn(fieldClass, "mt-1.5")}
               value={block.url}
@@ -541,7 +541,7 @@ const BlockFields = ({ block, onChange }) => {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Alt text (required for accessibility)
               </span>
               <input
@@ -553,7 +553,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">Caption</span>
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Caption</span>
               <input
                 className={cn(fieldClass, "mt-1.5")}
                 value={block.caption}
@@ -574,7 +574,7 @@ const BlockFields = ({ block, onChange }) => {
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">Kind</span>
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Kind</span>
               <select
                 className={cn(fieldClass, "mt-1.5")}
                 value={block.variant}
@@ -589,7 +589,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[12.5px] font-medium text-text-secondary">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Title (optional)
               </span>
               <input
@@ -801,7 +801,8 @@ const LessonAuthoringEditor = ({
   }).blocks;
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-[12px] border border-line bg-background p-4">
+    <form onSubmit={submit} className="mt-3 space-y-4">
+      <div className="rounded-2xl border border-line bg-background/50 p-3.5 sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11.5px] text-text-muted">
           Write the lesson yourself, or start from a source on the web.
@@ -821,7 +822,7 @@ const LessonAuthoringEditor = ({
 
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_150px]">
         <label className="block">
-          <span className="text-[12.5px] font-medium text-text-secondary">Lesson title</span>
+          <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Lesson title</span>
           <input
             className={cn(fieldClass, "mt-1.5")}
             value={title}
@@ -832,7 +833,7 @@ const LessonAuthoringEditor = ({
         </label>
 
         <label className="block">
-          <span className="text-[12.5px] font-medium text-text-secondary">Minutes</span>
+          <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Minutes</span>
           <input
             type="number"
             min={0}
@@ -843,7 +844,7 @@ const LessonAuthoringEditor = ({
         </label>
 
         <label className="block">
-          <span className="text-[12.5px] font-medium text-text-secondary">Free preview</span>
+          <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Free preview</span>
           <select
             className={cn(fieldClass, "mt-1.5")}
             value={isPreview ? "yes" : "no"}
@@ -856,20 +857,22 @@ const LessonAuthoringEditor = ({
       </div>
 
       <label className="mt-3 block">
-        <span className="text-[12.5px] font-medium text-text-secondary">Summary</span>
-        <input
-          className={cn(fieldClass, "mt-1.5")}
+        <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Summary</span>
+        <textarea
+          className={cn(fieldClass, "mt-1.5 h-20 resize-y py-2.5")}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           maxLength={1000}
           placeholder="One line under the lesson title"
         />
       </label>
+      </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <div className="rounded-2xl border border-line bg-background/50 p-3.5 sm:p-4">
+      <div className="grid gap-4">
         {/* Outline */}
-        <div className="rounded-[10px] border border-line bg-surface p-2">
-          <p className="px-1.5 pb-1.5 pt-1 text-[11.5px] font-medium text-text-muted">
+        <div className="rounded-xl border border-line bg-surface p-2.5 shadow-[var(--shadow-xs)]">
+          <p className="px-1.5 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
             Lesson blocks
           </p>
 
@@ -936,7 +939,7 @@ const LessonAuthoringEditor = ({
                   key={type.type}
                   type="button"
                   onClick={() => addBlock(type.type)}
-                  className="flex items-center gap-1.5 rounded-[6px] px-1.5 py-1.5 text-[12px] font-medium text-text-secondary hover:bg-sage hover:text-primary-strong"
+                  className="flex items-center gap-1.5 rounded-lg border border-transparent px-2 py-2 text-[12px] font-medium text-text-secondary transition-colors hover:border-primary/20 hover:bg-sage hover:text-primary-strong"
                 >
                   <type.icon size={12} aria-hidden="true" />
                   {type.label}
@@ -949,14 +952,14 @@ const LessonAuthoringEditor = ({
         {/* Active block / preview */}
         <div className="min-w-0">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[12px] font-medium text-text-muted">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
               {showPreview ? "Learner preview" : "Editing block"}
             </p>
 
             <button
               type="button"
               onClick={() => setShowPreview((open) => !open)}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-text-secondary hover:text-primary-strong"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-text-secondary shadow-[var(--shadow-xs)] transition-colors hover:border-border-strong hover:text-primary-strong"
             >
               <Eye size={12} aria-hidden="true" />
               {showPreview ? "Edit" : "Preview"}
@@ -964,7 +967,7 @@ const LessonAuthoringEditor = ({
           </div>
 
           {showPreview ? (
-            <div className="max-h-[420px] space-y-4 overflow-y-auto rounded-[10px] border border-line bg-surface p-4">
+            <div className="max-h-[420px] space-y-4 overflow-y-auto rounded-xl border border-line bg-surface p-4">
               {previewBlocks.length === 0 ? (
                 <p className="text-[13px] text-text-muted">Nothing to preview yet.</p>
               ) : (
@@ -974,10 +977,12 @@ const LessonAuthoringEditor = ({
               )}
             </div>
           ) : activeBlock ? (
-            <BlockFields
-              block={activeBlock}
-              onChange={(next) => updateBlock(activeBlock.key, next)}
-            />
+            <div className="rounded-xl border border-line bg-surface p-3.5 shadow-[var(--shadow-xs)]">
+              <BlockFields
+                block={activeBlock}
+                onChange={(next) => updateBlock(activeBlock.key, next)}
+              />
+            </div>
           ) : (
             <p className="text-[13px] text-text-muted">Add a block to start writing.</p>
           )}
@@ -990,18 +995,23 @@ const LessonAuthoringEditor = ({
         </div>
       </div>
 
-      <div className="mt-4 border-t border-border-subtle pt-4">
+      </div>
+
+      <div className="rounded-2xl border border-line bg-background/50 p-3.5 sm:p-4">
         <VisualSceneEditor value={visualScene} onChange={setVisualScene} />
       </div>
 
       {error && (
-        <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-error" role="alert">
-          <AlertCircle size={13} aria-hidden="true" />
+        <p
+          className="flex items-center gap-2 rounded-xl border border-error/20 bg-error-soft px-3 py-2.5 text-[12px] font-medium text-error"
+          role="alert"
+        >
+          <AlertCircle size={14} aria-hidden="true" />
           {error}
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle pt-3">
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           Cancel
         </Button>
