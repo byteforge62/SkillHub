@@ -1,10 +1,13 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { categoryMeta, normalizeVisualScene } from "./visualSceneUtils";
+import { getWheelZoomLevel } from "./visualZoomUtils";
 
 const WIDTH = 640;
 const HEIGHT = 320;
 const PADDING = 48;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
  * Dependency-free 2D SVG rendering of a visual scene. Used as the Suspense
@@ -12,6 +15,52 @@ const PADDING = 48;
  * without WebGL still gets a complete, readable diagram.
  */
 const VisualSceneSvg = ({ scene, message, className }) => {
+  const svgRef = useRef(null);
+  const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
+
+  // The mouse wheel zooms around the cursor. Double-click returns to fit.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+
+    const handleWheel = (event) => {
+      const nextZoom = getWheelZoomLevel(view.zoom, event.deltaY);
+      if (nextZoom === view.zoom) return;
+      event.preventDefault();
+
+      const rect = svg.getBoundingClientRect();
+      const scale =
+        rect.width && rect.height
+          ? Math.min(rect.width / WIDTH, rect.height / HEIGHT)
+          : 1;
+      const offsetX = (rect.width - WIDTH * scale) / 2;
+      const offsetY = (rect.height - HEIGHT * scale) / 2;
+      const u = clamp(
+        (event.clientX - rect.left - offsetX) / scale,
+        0,
+        WIDTH,
+      );
+      const v = clamp(
+        (event.clientY - rect.top - offsetY) / scale,
+        0,
+        HEIGHT,
+      );
+
+      const factor = 1 / view.zoom - 1 / nextZoom;
+      const nextWidth = WIDTH / nextZoom;
+      const nextHeight = HEIGHT / nextZoom;
+
+      setView({
+        zoom: nextZoom,
+        x: clamp(view.x + u * factor, 0, WIDTH - nextWidth),
+        y: clamp(view.y + v * factor, 0, HEIGHT - nextHeight),
+      });
+    };
+
+    svg.addEventListener("wheel", handleWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", handleWheel);
+  }, [view]);
+
   const layout = useMemo(() => {
     const normalized = normalizeVisualScene(scene);
     if (!normalized) return null;
@@ -49,11 +98,13 @@ const VisualSceneSvg = ({ scene, message, className }) => {
   return (
     <figure className={cn("relative flex h-full w-full flex-col", className)}>
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        ref={svgRef}
+        viewBox={`${view.x} ${view.y} ${WIDTH / view.zoom} ${HEIGHT / view.zoom}`}
         role="img"
         aria-label={`${normalized.title} diagram`}
         className="h-full w-full"
         preserveAspectRatio="xMidYMid meet"
+        onDoubleClick={() => setView({ zoom: 1, x: 0, y: 0 })}
       >
         <rect width={WIDTH} height={HEIGHT} fill="transparent" />
 

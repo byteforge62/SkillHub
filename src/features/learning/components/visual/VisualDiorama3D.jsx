@@ -20,9 +20,12 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { Minus, Plus, RotateCcw } from "lucide-react";
+
 import { cn } from "@/lib/cn";
 import { categoryMeta, normalizeVisualScene } from "./visualSceneUtils";
 import { createNodeModel } from "./visualNode3dModels";
+import { getWheelZoomLevel } from "./visualZoomUtils";
 
 /**
  * Lazily loaded 3D diorama.
@@ -47,6 +50,7 @@ const VisualDiorama3D = ({
   const containerRef = useRef(null);
   const selectRef = useRef(onSelectNode);
   const stateRef = useRef({ active: [], edge: null, focus: null });
+  const zoomApiRef = useRef(null);
 
   // Kept in refs so a new step or click never tears down the WebGL context.
   useEffect(() => {
@@ -98,12 +102,33 @@ const VisualDiorama3D = ({
     canvas.style.display = "block";
     canvas.style.width = "100%";
     canvas.style.height = "100%";
+    canvas.setAttribute("aria-hidden", "true");
     container.appendChild(canvas);
 
     const root = new Scene();
     const camera = new PerspectiveCamera(45, 1, 0.1, 100);
     camera.position.set(0, 1.6, 11);
     camera.lookAt(0, 0, 0);
+
+    // The mouse wheel zooms the 3D view in and out, and the buttons in the
+    // corner do the same for people who use the keyboard or a touch screen.
+    const applyZoom = (next) => {
+      camera.zoom = next;
+      camera.updateProjectionMatrix();
+    };
+    const currentZoom = () => camera.zoom || 1;
+    const handleWheel = (event) => {
+      const next = getWheelZoomLevel(currentZoom(), event.deltaY);
+      if (next === currentZoom()) return;
+      event.preventDefault();
+      applyZoom(next);
+    };
+    canvas.addEventListener("wheel", handleWheel, { passive: false });
+    zoomApiRef.current = {
+      zoomIn: () => applyZoom(getWheelZoomLevel(currentZoom(), -1)),
+      zoomOut: () => applyZoom(getWheelZoomLevel(currentZoom(), 1)),
+      reset: () => applyZoom(1),
+    };
 
     root.add(new AmbientLight(0xffffff, 1.7));
     const keyLight = new DirectionalLight(0xffffff, 1.5);
@@ -325,6 +350,8 @@ const VisualDiorama3D = ({
       observer?.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("pointerdown", handlePointerDown);
+      canvas.removeEventListener("wheel", handleWheel);
+      zoomApiRef.current = null;
 
       disposables.forEach((item) => item.dispose?.());
 
@@ -338,11 +365,41 @@ const VisualDiorama3D = ({
   }, [scene, onUnsupported]);
 
   return (
-    <div
-      ref={containerRef}
-      className={cn("h-full w-full", className)}
-      aria-hidden="true"
-    />
+    <div ref={containerRef} className={cn("relative h-full w-full", className)}>
+      <div
+        className="absolute right-2 top-2 z-10 flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface/95 shadow-[var(--shadow-xs)] backdrop-blur"
+        role="group"
+        aria-label="3D view zoom"
+      >
+        <button
+          type="button"
+          onClick={() => zoomApiRef.current?.zoomIn()}
+          aria-label="Zoom in 3D view"
+          title="Zoom in"
+          className="flex h-8 w-8 items-center justify-center text-text-secondary transition-colors hover:bg-sage hover:text-primary-strong"
+        >
+          <Plus size={14} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomApiRef.current?.zoomOut()}
+          aria-label="Zoom out 3D view"
+          title="Zoom out"
+          className="flex h-8 w-8 items-center justify-center border-t border-line text-text-secondary transition-colors hover:bg-sage hover:text-primary-strong"
+        >
+          <Minus size={14} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomApiRef.current?.reset()}
+          aria-label="Reset 3D view zoom"
+          title="Reset zoom"
+          className="flex h-8 w-8 items-center justify-center border-t border-line text-text-muted transition-colors hover:bg-sage hover:text-primary-strong"
+        >
+          <RotateCcw size={13} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 };
 

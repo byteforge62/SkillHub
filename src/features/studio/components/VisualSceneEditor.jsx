@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, LayoutGrid, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, LayoutGrid, Plus, Trash2, Undo2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -7,6 +7,10 @@ import VisualLessonExplorer from "@/features/learning/components/visual/VisualLe
 import VisualErrorBoundary from "@/features/learning/components/visual/VisualErrorBoundary";
 import NodeGlyph from "@/features/learning/components/visual/visualNodeIcons";
 import { BASE_DIAGRAMS, mergeDiagrams } from "./visualSceneLibrary";
+import {
+  popVisualHistory,
+  pushVisualHistory,
+} from "../utils/visualHistoryUtils";
 import {
   MAX_VISUAL_EDGES,
   MAX_VISUAL_NODES,
@@ -64,16 +68,37 @@ const VisualSceneEditor = ({ value, onChange }) => {
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
   const panRef = useRef(null);
+  const [history, setHistory] = useState([]);
 
   const error = useMemo(() => validateVisualScene(value), [value]);
 
-  const patch = (fields) => onChange({ ...blankScene(), ...value, ...fields });
+  // Every edit saves the scene before the change, so Undo can restore it. Dragging
+  // a node saves one snapshot when the drag starts, not on every move.
+  const recordChange = (next) => {
+    setHistory((past) => pushVisualHistory(past, value));
+    onChange(next);
+  };
 
-  const patchNode = (index, fields) => {
+  const undo = () => {
+    const result = popVisualHistory(history);
+    if (!result.previous) return;
+    setHistory(result.past);
+    setConnectingFrom(null);
+    setConnectionTargetId(null);
+    setConnectionPoint(null);
+    onChange(result.previous);
+  };
+
+  const patch = (fields) =>
+    recordChange({ ...blankScene(), ...value, ...fields });
+
+  const patchNode = (index, fields, options = {}) => {
     const nodes = value.nodes.map((node, nodeIndex) =>
       nodeIndex === index ? { ...node, ...fields } : node,
     );
-    onChange({ ...value, nodes });
+    const next = { ...value, nodes };
+    if (options.record === false) onChange(next);
+    else recordChange(next);
   };
 
   const addNodeAt = (category = "server", x, y) => {
@@ -98,7 +123,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
       },
     ];
     setSelectedNodeId(nodes[nodes.length - 1].id);
-    onChange({ ...value, nodes });
+    recordChange({ ...value, nodes });
   };
 
   const addNode = (category = "server") => addNodeAt(category);
@@ -113,6 +138,8 @@ const VisualSceneEditor = ({ value, onChange }) => {
       startY: event.clientY,
       originX: Number(node.x) || 0,
       originY: Number(node.y) || 0,
+      snapshot: value,
+      recorded: false,
     };
     setSelectedNodeId(node.id);
     setDraggingId(node.id);
@@ -124,10 +151,18 @@ const VisualSceneEditor = ({ value, onChange }) => {
     if (!drag) return;
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
-    patchNode(drag.index, {
-      x: Math.max(0, Math.round(drag.originX + dx)),
-      y: Math.max(0, Math.round(drag.originY + dy)),
-    });
+    if (!drag.recorded) {
+      setHistory((past) => pushVisualHistory(past, drag.snapshot));
+      drag.recorded = true;
+    }
+    patchNode(
+      drag.index,
+      {
+        x: Math.max(0, Math.round(drag.originX + dx)),
+        y: Math.max(0, Math.round(drag.originY + dy)),
+      },
+      { record: false },
+    );
   };
 
   const handleNodePointerUp = (event) => {
@@ -193,6 +228,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
           (edge) => edge.from === connectingFrom && edge.to === targetId,
         )
       ) {
+        setHistory((past) => pushVisualHistory(past, value));
         onChange({
           ...value,
           edges: [
@@ -263,19 +299,19 @@ const VisualSceneEditor = ({ value, onChange }) => {
     const edges = value.edges.filter(
       (edge) => edge.from !== node.id && edge.to !== node.id,
     );
-    onChange({ ...value, nodes, edges });
+    recordChange({ ...value, nodes, edges });
   };
 
   const patchEdge = (index, fields) => {
     const edges = value.edges.map((edge, edgeIndex) =>
       edgeIndex === index ? { ...edge, ...fields } : edge,
     );
-    onChange({ ...value, edges });
+    recordChange({ ...value, edges });
   };
 
   const addEdge = () => {
     if (value.nodes.length < 2 || value.edges.length >= MAX_VISUAL_EDGES) return;
-    onChange({
+    recordChange({
       ...value,
       edges: [
         ...value.edges,
@@ -290,7 +326,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
   };
 
   const removeEdge = (index) => {
-    onChange({
+    recordChange({
       ...value,
       edges: value.edges.filter((_, edgeIndex) => edgeIndex !== index),
     });
@@ -338,7 +374,25 @@ const VisualSceneEditor = ({ value, onChange }) => {
   }
 
   return (
-    <div className="rounded-[12px] border border-line bg-surface">
+    <div
+      className="rounded-[12px] border border-line bg-surface"
+      onKeyDown={(event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+        if (event.key.toLowerCase() !== "z") return;
+        const target = event.target;
+        const tag = target?.tagName?.toLowerCase();
+        if (
+          tag === "input" ||
+          tag === "textarea" ||
+          tag === "select" ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        event.preventDefault();
+        undo();
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-3">
         <div>
           <p className="flex items-center gap-1.5 text-[13px] font-semibold text-text-primary">
@@ -352,6 +406,16 @@ const VisualSceneEditor = ({ value, onChange }) => {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="ghost"
+            iconLeft={Undo2}
+            disabled={history.length === 0}
+            onClick={undo}
+            title="Undo the last change (Ctrl+Z)"
+          >
+            Undo
+          </Button>
           <Button
             size="sm"
             variant="ghost"
@@ -662,7 +726,8 @@ const VisualSceneEditor = ({ value, onChange }) => {
           <p className="mt-2 text-[11.5px] leading-5 text-text-muted">
             Drag a node type from the sidebar onto the canvas, then drag any node
             to move it. Drag the round dot on a node to another node to connect
-            them. The same positions drive the 2D map and the 3D view.
+            them. If a connection is wrong, select Undo to remove the last change.
+            The same positions drive the 2D map and the 3D view.
           </p>
         </div>
 
@@ -729,7 +794,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                   selectedLibrary.has(diagram.id),
                 );
                 const merged = mergeDiagrams(chosen, value);
-                onChange(merged);
+                recordChange(merged);
                 setSelectedLibrary(new Set());
               }}
             >
@@ -744,7 +809,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                   selectedLibrary.has(diagram.id),
                 );
                 const merged = mergeDiagrams(chosen, null);
-                onChange(merged);
+                recordChange(merged);
                 setSelectedLibrary(new Set());
               }}
             >

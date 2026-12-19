@@ -384,6 +384,9 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
             fitViewOptions={{ padding: 0.28 }}
             minZoom={0.35}
             maxZoom={1.6}
+            zoomOnScroll
+            zoomOnPinch
+            preventScrolling
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable={false}
@@ -548,7 +551,7 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
           {normalized.edges.length === 1 ? "" : "s"}
           <span className="inline-flex items-center gap-1">
             <span className="h-1 w-1 rounded-full bg-primary" aria-hidden="true" />
-            Hover a node for its summary · click for the full breakdown
+            Scroll over the visual to zoom in and out · hover a node for its summary · click for the full breakdown
           </span>
         </div>
       )}
