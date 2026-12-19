@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   BookOpen,
   Check,
   FolderTree,
@@ -222,6 +226,12 @@ const StudioCanvasBoard = ({
     panRef.current = null;
     setIsPanning(false);
     event.currentTarget.releasePointerCapture?.(event.pointerId);
+  };
+
+  const panBy = (dx, dy) => {
+    const container = containerRef.current;
+    if (!container) return;
+    container.scrollBy({ left: dx, top: dy, behavior: "smooth" });
   };
 
   const sourceNode = connectionSource ? nodeMap.get(connectionSource) : null;
@@ -472,7 +482,52 @@ const StudioCanvasBoard = ({
         </div>
       )}
 
-      <div className="absolute bottom-3 right-3 z-10 flex w-fit items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-[var(--shadow-md)]">
+      <div className="absolute bottom-3 right-3 z-10 flex items-end gap-2">
+      <div className="grid grid-cols-3 grid-rows-3 gap-0.5 rounded-2xl border border-line bg-surface/95 p-1 shadow-[var(--shadow-md)]">
+        <span aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Pan up"
+          title="Pan up"
+          onClick={() => panBy(0, -140)}
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
+        >
+          <ArrowUp size={13} aria-hidden="true" />
+        </button>
+        <span aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Pan left"
+          title="Pan left"
+          onClick={() => panBy(-140, 0)}
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
+        >
+          <ArrowLeft size={13} aria-hidden="true" />
+        </button>
+        <span aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Pan right"
+          title="Pan right"
+          onClick={() => panBy(140, 0)}
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
+        >
+          <ArrowRight size={13} aria-hidden="true" />
+        </button>
+        <span aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Pan down"
+          title="Pan down"
+          onClick={() => panBy(0, 140)}
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
+        >
+          <ArrowDown size={13} aria-hidden="true" />
+        </button>
+        <span aria-hidden="true" />
+      </div>
+
+      <div className="flex w-fit items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-[var(--shadow-md)]">
         <button
           type="button"
           aria-label="Zoom out"
@@ -519,6 +574,7 @@ const StudioCanvasBoard = ({
         >
           <Plus size={13} aria-hidden="true" />
         </button>
+      </div>
       </div>
     </div>
   );
