@@ -23,6 +23,7 @@ import {
   Layers,
   Link2,
   Menu,
+  PanelRight,
   Plus,
   Rocket,
   Trash2,
@@ -776,6 +777,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
   const fileInputRef = useRef(null);
 
   const [activeTool, setActiveTool] = useState("lesson");
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const [selection, setSelection] = useState(null);
   const [creatingLesson, setCreatingLesson] = useState(false);
   const [creatingTopic, setCreatingTopic] = useState(false);
@@ -882,6 +884,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
       if (id) {
         setActiveTool("topic");
         setSelection({ kind: "topic", id });
+        setInspectorOpen(true);
       }
     },
     onError: (error) =>
@@ -947,7 +950,10 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
       refreshCurriculum();
       setCreatingLesson(false);
       const id = response?.data?._id;
-      if (id) setSelection({ kind: "lesson", id });
+      if (id) {
+        setSelection({ kind: "lesson", id });
+        setInspectorOpen(true);
+      }
     },
     onError: (error) =>
       toast.error(error?.response?.data?.message || "The lesson could not be saved."),
@@ -1115,6 +1121,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
   const selectTool = (value) => {
     setActiveTool(value);
+    setInspectorOpen(true);
     setCreatingLesson(false);
     setCreatingTopic(false);
     setConnectionSource(null);
@@ -1130,6 +1137,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
       return;
     }
     setActiveTool("lesson");
+    setInspectorOpen(true);
     setCreatingLesson(true);
     setCreatingTopic(false);
     setSelection(null);
@@ -1140,6 +1148,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
   const startAddTopic = () => {
     setActiveTool("topic");
+    setInspectorOpen(true);
     setCreatingTopic(true);
     setCreatingLesson(false);
     setSelection(null);
@@ -1175,6 +1184,8 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
     setCreatingLesson(false);
     setCreatingTopic(false);
+
+    setInspectorOpen(true);
 
     if (node.kind === "lesson") {
       setActiveTool("lesson");
@@ -1302,18 +1313,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
   const toolMeta = TOOL_HINTS[activeTool];
 
-  let inspectorHeaderClose = null;
-  if (activeTool === "lesson") {
-    inspectorHeaderClose = () => {
-      setCreatingLesson(false);
-      setSelection(null);
-    };
-  } else if (activeTool === "topic") {
-    inspectorHeaderClose = () => {
-      setCreatingTopic(false);
-      setSelection(null);
-    };
-  }
+  const inspectorHeaderClose = () => setInspectorOpen(false);
 
   let inspectorContent = null;
 
@@ -1474,6 +1474,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
                     onClick={() => {
                       setCreatingLesson(false);
                       setSelection({ kind: "lesson", id: lesson._id });
+                      setInspectorOpen(true);
                     }}
                   />
                 </li>
@@ -1580,6 +1581,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
                       onClick={() => {
                         setActiveTool("lesson");
                         setSelection({ kind: "lesson", id: lesson._id });
+                        setInspectorOpen(true);
                       }}
                     />
                   </li>
@@ -1880,6 +1882,17 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          {!inspectorOpen && (
+            <button
+              type="button"
+              onClick={() => setInspectorOpen(true)}
+              aria-label="Open details panel"
+              title="Open details panel"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-text-secondary transition-colors hover:bg-sage hover:text-primary-strong"
+            >
+              <PanelRight size={15} aria-hidden="true" />
+            </button>
+          )}
           {activeTool === "lesson" && (
             <Button size="sm" iconLeft={Plus} onClick={startAddLesson}>
               Add lesson
@@ -1921,6 +1934,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
           overlay={canvasOverlay}
         />
 
+        {inspectorOpen && (
         <aside className="flex h-[46vh] shrink-0 flex-col overflow-hidden border-t border-line bg-surface lg:h-auto lg:w-[480px] xl:w-[540px] lg:border-l lg:border-t-0">
           <InspectorShell
             icon={toolMeta.icon}
@@ -1941,6 +1955,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
             {inspectorContent}
           </InspectorShell>
         </aside>
+        )}
       </div>
     </div>
   );

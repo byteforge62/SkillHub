@@ -100,7 +100,7 @@ export const Sidebar = ({ open = false, onClose }) => {
           aria-label="SkillHub home"
           className="rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
-          <Logo markClassName="h-7 w-7" />
+          <Logo markClassName="h-7 w-7" showWordmark={!compact} />
         </Link>
 
         <button
