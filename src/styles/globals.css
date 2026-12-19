@@ -536,6 +536,12 @@
     padding-left: 0;
     padding-right: 0;
   }
+
+  [data-sidebar="compact"] .app-sidebar > div:first-of-type {
+    padding-left: 0;
+    padding-right: 0;
+    justify-content: center;
+  }
 }
 
 @media print {

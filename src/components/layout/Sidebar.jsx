@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   GraduationCap,
   LayoutDashboard,
   Library,
@@ -18,6 +20,7 @@ import {
 } from "lucide-react";
 
 import Logo from "@/components/ui/Logo";
+import { usePreferences } from "@/app/providers/usePreferences";
 import { cn } from "@/lib/cn";
 
 const groups = [
@@ -55,7 +58,11 @@ const groups = [
  * Workspace navigation. A flat surface with a hairline edge and a brand rule on
  * the active row — no floating card, no icon tiles, no gradient promo blocks.
  */
-export const Sidebar = ({ open = false, onClose }) => (
+export const Sidebar = ({ open = false, onClose }) => {
+  const { settings, updateSetting } = usePreferences();
+  const compact = Boolean(settings.sidebarCompact);
+
+  return (
   <>
     {open && (
       <button
@@ -72,6 +79,21 @@ export const Sidebar = ({ open = false, onClose }) => (
         open ? "translate-x-0" : "-translate-x-full",
       )}
     >
+      <button
+        type="button"
+        onClick={() => updateSetting("sidebarCompact", !compact)}
+        aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+        aria-expanded={!compact}
+        title={compact ? "Expand sidebar" : "Collapse sidebar"}
+        className="absolute -right-3 top-5 z-10 hidden h-6 w-6 items-center justify-center rounded-full border border-line bg-surface text-text-muted shadow-[var(--shadow-xs)] transition-colors hover:bg-sage hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:flex"
+      >
+        {compact ? (
+          <ChevronRight size={13} aria-hidden="true" />
+        ) : (
+          <ChevronLeft size={13} aria-hidden="true" />
+        )}
+      </button>
+
       <div className="flex h-16 items-center justify-between border-b border-line px-5">
         <Link
           to="/"
@@ -110,6 +132,7 @@ export const Sidebar = ({ open = false, onClose }) => (
                     <NavLink
                       to={item.to}
                       end={item.end}
+                      title={compact ? item.label : undefined}
                       onClick={onClose}
                       className={({ isActive }) =>
                         cn(
@@ -172,6 +195,7 @@ export const Sidebar = ({ open = false, onClose }) => (
       </div>
     </aside>
   </>
-);
+  );
+};
 
 export default Sidebar;

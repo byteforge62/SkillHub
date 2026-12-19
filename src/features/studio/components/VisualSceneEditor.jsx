@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, LayoutGrid, Plus, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
@@ -57,6 +57,9 @@ const VisualSceneEditor = ({ value, onChange }) => {
   const [selectedLibrary, setSelectedLibrary] = useState(() => new Set());
   const [selectedNodeId, setSelectedNodeId] = useState(null);
   const [draggingId, setDraggingId] = useState(null);
+  const [connectingFrom, setConnectingFrom] = useState(null);
+  const [connectionPoint, setConnectionPoint] = useState(null);
+  const [connectionTargetId, setConnectionTargetId] = useState(null);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
 
@@ -131,6 +134,97 @@ const VisualSceneEditor = ({ value, onChange }) => {
     setDraggingId(null);
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   };
+
+  const startConnection = (event, nodeId) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+
+    setConnectingFrom(nodeId);
+    setConnectionTargetId(null);
+    setConnectionPoint({
+      x: event.clientX - rect.left + canvas.scrollLeft,
+      y: event.clientY - rect.top + canvas.scrollTop,
+    });
+  };
+
+  // While a connection is being dragged, follow the pointer and find the node
+  // under it. Releasing over another node adds the edge.
+  useEffect(() => {
+    if (!connectingFrom) return undefined;
+
+    const canvasPoint = (event) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left + canvas.scrollLeft,
+        y: event.clientY - rect.top + canvas.scrollTop,
+      };
+    };
+
+    const targetNodeId = (event) => {
+      const element = document.elementFromPoint(event.clientX, event.clientY);
+      const target = element?.closest?.("[data-visual-node-id]");
+      return target?.getAttribute("data-visual-node-id") || null;
+    };
+
+    const handleMove = (event) => {
+      setConnectionPoint(canvasPoint(event));
+      const targetId = targetNodeId(event);
+      setConnectionTargetId(
+        targetId && targetId !== connectingFrom ? targetId : null,
+      );
+    };
+
+    const handleUp = (event) => {
+      const targetId = targetNodeId(event);
+      if (
+        targetId &&
+        targetId !== connectingFrom &&
+        value.edges.length < MAX_VISUAL_EDGES &&
+        !value.edges.some(
+          (edge) => edge.from === connectingFrom && edge.to === targetId,
+        )
+      ) {
+        onChange({
+          ...value,
+          edges: [
+            ...value.edges,
+            {
+              from: connectingFrom,
+              to: targetId,
+              label: "",
+              stepOrder: value.edges.length + 1,
+            },
+          ],
+        });
+      }
+      setConnectingFrom(null);
+      setConnectionTargetId(null);
+      setConnectionPoint(null);
+    };
+
+    const handleCancel = () => {
+      setConnectingFrom(null);
+      setConnectionTargetId(null);
+      setConnectionPoint(null);
+    };
+
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleCancel);
+
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleCancel);
+    };
+  }, [connectingFrom, value, onChange]);
 
   const handleDrop = (event) => {
     event.preventDefault();
@@ -398,6 +492,27 @@ const VisualSceneEditor = ({ value, onChange }) => {
                       />
                     );
                   })}
+
+                  {connectingFrom &&
+                    connectionPoint &&
+                    (() => {
+                      const source = value.nodes.find(
+                        (node) => node.id === connectingFrom,
+                      );
+                      if (!source) return null;
+                      return (
+                        <line
+                          x1={(Number(source.x) || 0) + CANVAS_NODE_WIDTH}
+                          y1={(Number(source.y) || 0) + CANVAS_NODE_HEIGHT / 2}
+                          x2={connectionPoint.x}
+                          y2={connectionPoint.y}
+                          stroke="var(--color-primary)"
+                          strokeWidth="1.8"
+                          strokeDasharray="5 5"
+                          markerEnd="url(#visual-scene-arrow)"
+                        />
+                      );
+                    })()}
                 </svg>
 
                 {value.nodes.length === 0 && (
@@ -411,10 +526,20 @@ const VisualSceneEditor = ({ value, onChange }) => {
                     (category) => category.value === node.category,
                   );
                   const isSelected = selectedNodeId === node.id;
+                  const isConnectionSource = connectingFrom === node.id;
+                  const isConnectionTarget = connectionTargetId === node.id;
                   return (
-                    <button
+                    <div
                       key={node.id}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
+                      data-visual-node-id={node.id}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelectedNodeId(node.id);
+                        }
+                      }}
                       onPointerDown={(event) => handleNodePointerDown(event, node, index)}
                       onPointerMove={handleNodePointerMove}
                       onPointerUp={handleNodePointerUp}
@@ -422,9 +547,13 @@ const VisualSceneEditor = ({ value, onChange }) => {
                       aria-label={`Move ${node.label || meta?.label || "node"} node`}
                       className={cn(
                         "group/node absolute flex cursor-grab touch-none select-none items-center gap-2 rounded-[10px] border bg-surface px-2.5 text-left shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] active:cursor-grabbing",
-                        isSelected
-                          ? "border-primary ring-2 ring-primary/25"
-                          : "border-line hover:border-border-strong",
+                        isConnectionTarget
+                          ? "border-primary ring-2 ring-primary/40"
+                          : isConnectionSource
+                            ? "border-primary ring-2 ring-primary/25"
+                            : isSelected
+                              ? "border-primary ring-2 ring-primary/25"
+                              : "border-line hover:border-border-strong",
                         draggingId === node.id && "opacity-85 shadow-[var(--shadow-md)]",
                       )}
                       style={{
@@ -467,7 +596,16 @@ const VisualSceneEditor = ({ value, onChange }) => {
                           {node.hoverSummary || node.deepDetail}
                         </span>
                       )}
-                    </button>
+
+                      <button
+                        type="button"
+                        aria-label={`Connect from ${node.label || meta?.label || "node"}`}
+                        title="Drag to another node to connect"
+                        onPointerDown={(event) => startConnection(event, node.id)}
+                        onClick={(event) => event.stopPropagation()}
+                        className="absolute -right-2 top-1/2 z-10 flex h-4 w-4 -translate-y-1/2 touch-none items-center justify-center rounded-full border-2 border-surface bg-primary shadow-sm transition-transform hover:scale-125 cursor-crosshair"
+                      />
+                    </div>
                   );
                 })}
               </div>
@@ -476,7 +614,8 @@ const VisualSceneEditor = ({ value, onChange }) => {
 
           <p className="mt-2 text-[11.5px] leading-5 text-text-muted">
             Drag a node type from the sidebar onto the canvas, then drag any node
-            to move it. The same positions drive the 2D map and the 3D view.
+            to move it. Drag the round dot on a node to another node to connect
+            them. The same positions drive the 2D map and the 3D view.
           </p>
         </div>
 
