@@ -65,20 +65,60 @@ const StudioCanvasBoard = ({
   const dragRef = useRef(null);
   const movedRef = useRef(false);
   const suppressClickRef = useRef(false);
+  const zoomRef = useRef(1);
+  const zoomFocusRef = useRef(null);
   const [draggingId, setDraggingId] = useState(null);
   const [pointerPos, setPointerPos] = useState(null);
   const [zoom, setZoom] = useState(1);
 
-  // Ctrl/Cmd + wheel zooms the canvas instead of the browser page.
+  const zoomAtPoint = (nextZoom, clientX, clientY) => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const current = zoomRef.current;
+    const next = clampZoom(nextZoom);
+    if (next === current) return;
+
+    const rect = container.getBoundingClientRect();
+    const viewportX = clientX - rect.left;
+    const viewportY = clientY - rect.top;
+
+    zoomFocusRef.current = {
+      contentX: (viewportX + container.scrollLeft) / current,
+      contentY: (viewportY + container.scrollTop) / current,
+      viewportX,
+      viewportY,
+    };
+    zoomRef.current = next;
+    setZoom(next);
+  };
+
+  // After the scaled canvas is painted, scroll so the point under the pointer
+  // (or the centre for button clicks) stays in the same place.
+  useEffect(() => {
+    const container = containerRef.current;
+    const focus = zoomFocusRef.current;
+    zoomRef.current = zoom;
+    if (!container || !focus) return;
+
+    container.scrollLeft = focus.contentX * zoom - focus.viewportX;
+    container.scrollTop = focus.contentY * zoom - focus.viewportY;
+    zoomFocusRef.current = null;
+  }, [zoom]);
+
+  // The mouse wheel zooms the canvas around the cursor.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
 
     const handleWheel = (event) => {
-      if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const direction = event.deltaY > 0 ? -1 : 1;
-      setZoom((value) => clampZoom(value + direction * ZOOM_STEP));
+      zoomAtPoint(
+        zoomRef.current + direction * ZOOM_STEP,
+        event.clientX,
+        event.clientY,
+      );
     };
 
     container.addEventListener("wheel", handleWheel, { passive: false });
@@ -187,6 +227,7 @@ const StudioCanvasBoard = ({
           "radial-gradient(circle, rgba(16, 35, 27, 0.12) 1px, transparent 1px)",
         backgroundSize: `${22 * zoom}px ${22 * zoom}px`,
       }}
+      title="Scroll to zoom"
     >
       <div
         data-canvas-bg="true"
@@ -401,9 +442,16 @@ const StudioCanvasBoard = ({
         <button
           type="button"
           aria-label="Zoom out"
-          title="Zoom out (Ctrl + wheel)"
+          title="Zoom out"
           disabled={zoom <= MIN_ZOOM}
-          onClick={() => setZoom((value) => clampZoom(value - ZOOM_STEP))}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            zoomAtPoint(
+              zoom - ZOOM_STEP,
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            );
+          }}
           className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-sage hover:text-primary-strong disabled:opacity-40"
         >
           <Minus size={13} aria-hidden="true" />
@@ -412,7 +460,10 @@ const StudioCanvasBoard = ({
           type="button"
           aria-label="Reset zoom to 100%"
           title="Reset zoom"
-          onClick={() => setZoom(1)}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            zoomAtPoint(1, rect.left + rect.width / 2, rect.top + rect.height / 2);
+          }}
           className="min-w-[46px] rounded-full px-2 py-1 text-[11.5px] font-medium tabular-nums text-text-secondary hover:bg-sage"
         >
           {Math.round(zoom * 100)}%
@@ -420,9 +471,16 @@ const StudioCanvasBoard = ({
         <button
           type="button"
           aria-label="Zoom in"
-          title="Zoom in (Ctrl + wheel)"
+          title="Zoom in"
           disabled={zoom >= MAX_ZOOM}
-          onClick={() => setZoom((value) => clampZoom(value + ZOOM_STEP))}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            zoomAtPoint(
+              zoom + ZOOM_STEP,
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            );
+          }}
           className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-sage hover:text-primary-strong disabled:opacity-40"
         >
           <Plus size={13} aria-hidden="true" />
