@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  applyVisualRedo,
+  applyVisualUndo,
   popVisualHistory,
   pushVisualHistory,
 } from "./visualHistoryUtils.js";
@@ -41,4 +43,26 @@ test("history keeps only the newest snapshots up to the limit", () => {
     past.map((entry) => entry.step),
     [3, 4, 5],
   );
+});
+
+test("undo moves the current scene onto the redo stack", () => {
+  const step = applyVisualUndo([{ id: "before" }], [], { id: "now" });
+
+  assert.deepEqual(step.next, { id: "before" });
+  assert.deepEqual(step.past, []);
+  assert.deepEqual(step.future, [{ id: "now" }]);
+});
+
+test("redo brings the undone scene back and puts the current one on the undo stack", () => {
+  const undone = applyVisualUndo([{ id: "before" }], [], { id: "now" });
+  const redone = applyVisualRedo(undone.past, undone.future, undone.next);
+
+  assert.deepEqual(redone.next, { id: "now" });
+  assert.deepEqual(redone.past, [{ id: "before" }]);
+  assert.deepEqual(redone.future, []);
+});
+
+test("undo and redo return null on empty stacks", () => {
+  assert.equal(applyVisualUndo([], [], { id: "now" }), null);
+  assert.equal(applyVisualRedo([], [], { id: "now" }), null);
 });

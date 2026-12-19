@@ -28,3 +28,31 @@ export const popVisualHistory = (past) => {
     past: past.slice(0, -1),
   };
 };
+
+/**
+ * Step back one change. The current scene goes onto the redo stack so Redo
+ * can bring it back. Returns null when there is nothing to undo.
+ */
+export const applyVisualUndo = (past, future, current) => {
+  const result = popVisualHistory(past);
+  if (result.previous == null) return null;
+  return {
+    next: result.previous,
+    past: result.past,
+    future: pushVisualHistory(future, current),
+  };
+};
+
+/**
+ * Step forward again after an Undo. The current scene goes back onto the undo
+ * stack so Undo can go back to it. Returns null when there is nothing to redo.
+ */
+export const applyVisualRedo = (past, future, current) => {
+  const result = popVisualHistory(future);
+  if (result.previous == null) return null;
+  return {
+    next: result.previous,
+    past: pushVisualHistory(past, current),
+    future: result.past,
+  };
+};

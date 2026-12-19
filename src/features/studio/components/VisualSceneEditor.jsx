@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, LayoutGrid, Plus, Trash2, Undo2 } from "lucide-react";
+import { AlertCircle, LayoutGrid, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -8,7 +8,8 @@ import VisualErrorBoundary from "@/features/learning/components/visual/VisualErr
 import NodeGlyph from "@/features/learning/components/visual/visualNodeIcons";
 import { BASE_DIAGRAMS, mergeDiagrams } from "./visualSceneLibrary";
 import {
-  popVisualHistory,
+  applyVisualRedo,
+  applyVisualUndo,
   pushVisualHistory,
 } from "../utils/visualHistoryUtils";
 import {
@@ -69,24 +70,41 @@ const VisualSceneEditor = ({ value, onChange }) => {
   const dragRef = useRef(null);
   const panRef = useRef(null);
   const [history, setHistory] = useState([]);
+  const [future, setFuture] = useState([]);
 
   const error = useMemo(() => validateVisualScene(value), [value]);
 
-  // Every edit saves the scene before the change, so Undo can restore it. Dragging
-  // a node saves one snapshot when the drag starts, not on every move.
+  const clearConnectionDraft = () => {
+    setConnectingFrom(null);
+    setConnectionTargetId(null);
+    setConnectionPoint(null);
+  };
+
+  // Every edit saves the scene before the change, so Undo can restore it. A new
+  // edit also drops the redo stack, because the old redo path is now stale.
+  // Dragging a node saves one snapshot when the drag starts, not on every move.
   const recordChange = (next) => {
     setHistory((past) => pushVisualHistory(past, value));
+    setFuture([]);
     onChange(next);
   };
 
   const undo = () => {
-    const result = popVisualHistory(history);
-    if (!result.previous) return;
-    setHistory(result.past);
-    setConnectingFrom(null);
-    setConnectionTargetId(null);
-    setConnectionPoint(null);
-    onChange(result.previous);
+    const step = applyVisualUndo(history, future, value);
+    if (!step) return;
+    setHistory(step.past);
+    setFuture(step.future);
+    clearConnectionDraft();
+    onChange(step.next);
+  };
+
+  const redo = () => {
+    const step = applyVisualRedo(history, future, value);
+    if (!step) return;
+    setHistory(step.past);
+    setFuture(step.future);
+    clearConnectionDraft();
+    onChange(step.next);
   };
 
   const patch = (fields) =>
@@ -153,6 +171,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
     const dy = event.clientY - drag.startY;
     if (!drag.recorded) {
       setHistory((past) => pushVisualHistory(past, drag.snapshot));
+      setFuture([]);
       drag.recorded = true;
     }
     patchNode(
@@ -229,6 +248,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
         )
       ) {
         setHistory((past) => pushVisualHistory(past, value));
+        setFuture([]);
         onChange({
           ...value,
           edges: [
@@ -242,15 +262,11 @@ const VisualSceneEditor = ({ value, onChange }) => {
           ],
         });
       }
-      setConnectingFrom(null);
-      setConnectionTargetId(null);
-      setConnectionPoint(null);
+      clearConnectionDraft();
     };
 
     const handleCancel = () => {
-      setConnectingFrom(null);
-      setConnectionTargetId(null);
-      setConnectionPoint(null);
+      clearConnectionDraft();
     };
 
     window.addEventListener("pointermove", handleMove);
@@ -377,8 +393,12 @@ const VisualSceneEditor = ({ value, onChange }) => {
     <div
       className="rounded-[12px] border border-line bg-surface"
       onKeyDown={(event) => {
-        if (!(event.ctrlKey || event.metaKey) || event.shiftKey) return;
-        if (event.key.toLowerCase() !== "z") return;
+        if (!(event.ctrlKey || event.metaKey)) return;
+        const key = event.key.toLowerCase();
+        const isUndo = key === "z" && !event.shiftKey;
+        const isRedo =
+          (key === "z" && event.shiftKey) || (key === "y" && !event.shiftKey);
+        if (!isUndo && !isRedo) return;
         const target = event.target;
         const tag = target?.tagName?.toLowerCase();
         if (
@@ -390,7 +410,8 @@ const VisualSceneEditor = ({ value, onChange }) => {
           return;
         }
         event.preventDefault();
-        undo();
+        if (isUndo) undo();
+        else redo();
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-3">
@@ -415,6 +436,16 @@ const VisualSceneEditor = ({ value, onChange }) => {
             title="Undo the last change (Ctrl+Z)"
           >
             Undo
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            iconLeft={Redo2}
+            disabled={future.length === 0}
+            onClick={redo}
+            title="Redo the last undone change (Ctrl+Shift+Z)"
+          >
+            Redo
           </Button>
           <Button
             size="sm"
@@ -726,8 +757,9 @@ const VisualSceneEditor = ({ value, onChange }) => {
           <p className="mt-2 text-[11.5px] leading-5 text-text-muted">
             Drag a node type from the sidebar onto the canvas, then drag any node
             to move it. Drag the round dot on a node to another node to connect
-            them. If a connection is wrong, select Undo to remove the last change.
-            The same positions drive the 2D map and the 3D view.
+            them. If a connection is wrong, select Undo to remove the last change,
+            and Redo to bring it back. The same positions drive the 2D map and the
+            3D view.
           </p>
         </div>
 
