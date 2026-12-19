@@ -67,6 +67,8 @@ const StudioCanvasBoard = ({
   const suppressClickRef = useRef(false);
   const zoomRef = useRef(1);
   const zoomFocusRef = useRef(null);
+  const panRef = useRef(null);
+  const [isPanning, setIsPanning] = useState(false);
   const [draggingId, setDraggingId] = useState(null);
   const [pointerPos, setPointerPos] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -200,8 +202,26 @@ const StudioCanvasBoard = ({
   };
 
   const handleCanvasPointerMove = (event) => {
+    const container = containerRef.current;
+    const pan = panRef.current;
+    if (container && pan) {
+      const dx = event.clientX - pan.startX;
+      const dy = event.clientY - pan.startY;
+      if (!pan.moved && Math.hypot(dx, dy) > 3) pan.moved = true;
+      container.scrollLeft = pan.scrollLeft - dx;
+      container.scrollTop = pan.scrollTop - dy;
+      return;
+    }
+
     if (activeTool !== "node" || !connectionSource) return;
     setPointerPos(canvasPoint(event));
+  };
+
+  const endPan = (event) => {
+    if (!panRef.current) return;
+    panRef.current = null;
+    setIsPanning(false);
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
   };
 
   const sourceNode = connectionSource ? nodeMap.get(connectionSource) : null;
@@ -216,11 +236,25 @@ const StudioCanvasBoard = ({
       onPointerDown={(event) => {
         if (event.target === event.currentTarget || event.target.dataset?.canvasBg) {
           onBackgroundClick?.();
+          if (event.button !== 0) return;
+          const container = containerRef.current;
+          if (!container) return;
+          panRef.current = {
+            startX: event.clientX,
+            startY: event.clientY,
+            scrollLeft: container.scrollLeft,
+            scrollTop: container.scrollTop,
+            moved: false,
+          };
+          setIsPanning(true);
+          event.currentTarget.setPointerCapture?.(event.pointerId);
         }
       }}
+      onPointerUp={endPan}
+      onPointerCancel={endPan}
       className={cn(
         "relative min-h-0 flex-1 overflow-auto",
-        activeTool === "node" && "cursor-grab",
+        draggingId || isPanning ? "cursor-grabbing" : "cursor-grab",
       )}
       style={{
         backgroundImage:

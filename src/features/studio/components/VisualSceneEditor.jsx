@@ -60,8 +60,10 @@ const VisualSceneEditor = ({ value, onChange }) => {
   const [connectingFrom, setConnectingFrom] = useState(null);
   const [connectionPoint, setConnectionPoint] = useState(null);
   const [connectionTargetId, setConnectionTargetId] = useState(null);
+  const [isPanning, setIsPanning] = useState(false);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
+  const panRef = useRef(null);
 
   const error = useMemo(() => validateVisualScene(value), [value]);
 
@@ -440,10 +442,54 @@ const VisualSceneEditor = ({ value, onChange }) => {
                 event.dataTransfer.dropEffect = "copy";
               }}
               onDrop={handleDrop}
-              onClick={(event) => {
-                if (event.target === event.currentTarget) setSelectedNodeId(null);
+              onPointerDown={(event) => {
+                if (event.target !== event.currentTarget && event.target.dataset?.visualCanvasBg !== "true") return;
+                if (event.button !== 0 || connectingFrom) return;
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                panRef.current = {
+                  startX: event.clientX,
+                  startY: event.clientY,
+                  scrollLeft: canvas.scrollLeft,
+                  scrollTop: canvas.scrollTop,
+                  moved: false,
+                };
+                setIsPanning(true);
+                event.currentTarget.setPointerCapture?.(event.pointerId);
               }}
-              className="relative h-[360px] min-w-0 flex-1 overflow-auto"
+              onPointerMove={(event) => {
+                const pan = panRef.current;
+                const canvas = canvasRef.current;
+                if (!pan || !canvas) return;
+                const dx = event.clientX - pan.startX;
+                const dy = event.clientY - pan.startY;
+                if (!pan.moved && Math.hypot(dx, dy) > 3) pan.moved = true;
+                canvas.scrollLeft = pan.scrollLeft - dx;
+                canvas.scrollTop = pan.scrollTop - dy;
+              }}
+              onPointerUp={(event) => {
+                if (!panRef.current) return;
+                panRef.current = null;
+                setIsPanning(false);
+                event.currentTarget.releasePointerCapture?.(event.pointerId);
+              }}
+              onPointerCancel={() => {
+                panRef.current = null;
+                setIsPanning(false);
+              }}
+              onClick={(event) => {
+                if (
+                  !panRef.current &&
+                  (event.target === event.currentTarget ||
+                    event.target.dataset?.visualCanvasBg === "true")
+                ) {
+                  setSelectedNodeId(null);
+                }
+              }}
+              className={cn(
+                "relative h-[360px] min-w-0 flex-1 overflow-auto",
+                isPanning ? "cursor-grabbing" : "cursor-grab",
+              )}
               style={{
                 backgroundImage:
                   "radial-gradient(circle, rgba(16, 35, 27, 0.12) 1px, transparent 1px)",
@@ -451,6 +497,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
               }}
             >
               <div
+                data-visual-canvas-bg="true"
                 className="relative"
                 style={{ width: canvasSize.width, height: canvasSize.height }}
               >
