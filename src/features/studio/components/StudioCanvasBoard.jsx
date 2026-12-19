@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   Check,
@@ -14,9 +14,12 @@ export const TOPIC_HEIGHT = 84;
 export const LESSON_HEIGHT = 70;
 export const LESSON_GAP = 20;
 
-const MIN_ZOOM = 0.6;
-const MAX_ZOOM = 1.4;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 1.5;
 const ZOOM_STEP = 0.1;
+
+const clampZoom = (value) =>
+  Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(2))));
 
 const nodeHeight = (node) =>
   node.kind === "topic" ? TOPIC_HEIGHT : LESSON_HEIGHT;
@@ -65,6 +68,22 @@ const StudioCanvasBoard = ({
   const [draggingId, setDraggingId] = useState(null);
   const [pointerPos, setPointerPos] = useState(null);
   const [zoom, setZoom] = useState(1);
+
+  // Ctrl/Cmd + wheel zooms the canvas instead of the browser page.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const handleWheel = (event) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const direction = event.deltaY > 0 ? -1 : 1;
+      setZoom((value) => clampZoom(value + direction * ZOOM_STEP));
+    };
+
+    container.addEventListener("wheel", handleWheel, { passive: false });
+    return () => container.removeEventListener("wheel", handleWheel);
+  }, []);
 
   const nodeMap = useMemo(() => {
     const map = new Map();
@@ -149,6 +168,7 @@ const StudioCanvasBoard = ({
   const sourcePosition = sourceNode ? positions[sourceNode.id] : null;
 
   return (
+    <div className="relative flex min-h-[46vh] flex-1 flex-col overflow-hidden bg-paper lg:min-h-0">
     <div
       ref={containerRef}
       onPointerMove={handleCanvasPointerMove}
@@ -159,13 +179,13 @@ const StudioCanvasBoard = ({
         }
       }}
       className={cn(
-        "relative min-h-[46vh] flex-1 overflow-auto bg-paper lg:min-h-0",
+        "relative min-h-0 flex-1 overflow-auto",
         activeTool === "node" && "cursor-grab",
       )}
       style={{
         backgroundImage:
           "radial-gradient(circle, rgba(16, 35, 27, 0.12) 1px, transparent 1px)",
-        backgroundSize: "22px 22px",
+        backgroundSize: `${22 * zoom}px ${22 * zoom}px`,
       }}
     >
       <div
@@ -357,14 +377,16 @@ const StudioCanvasBoard = ({
         </div>
       </div>
 
+    </div>
+
       {overlay && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-6">
           {overlay}
         </div>
       )}
 
       {nodes.length > 0 && !overlay && (
-        <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-line bg-surface/90 px-3 py-1 text-[11.5px] text-text-muted shadow-[var(--shadow-xs)]">
+        <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[calc(100%-1.5rem)] rounded-full border border-line bg-surface/90 px-3 py-1 text-[11.5px] text-text-muted shadow-[var(--shadow-xs)]">
           {activeTool === "node"
             ? "Drag a node to move it. Click one node, then another, to connect or disconnect them."
             : activeTool === "lesson"
@@ -375,14 +397,13 @@ const StudioCanvasBoard = ({
         </div>
       )}
 
-      <div className="sticky bottom-3 left-full z-10 ml-auto mr-3 flex w-fit items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-[var(--shadow-md)]">
+      <div className="absolute bottom-3 right-3 z-10 flex w-fit items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-[var(--shadow-md)]">
         <button
           type="button"
           aria-label="Zoom out"
+          title="Zoom out (Ctrl + wheel)"
           disabled={zoom <= MIN_ZOOM}
-          onClick={() =>
-            setZoom((value) => Math.max(MIN_ZOOM, Number((value - ZOOM_STEP).toFixed(2))))
-          }
+          onClick={() => setZoom((value) => clampZoom(value - ZOOM_STEP))}
           className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-sage hover:text-primary-strong disabled:opacity-40"
         >
           <Minus size={13} aria-hidden="true" />
@@ -390,6 +411,7 @@ const StudioCanvasBoard = ({
         <button
           type="button"
           aria-label="Reset zoom to 100%"
+          title="Reset zoom"
           onClick={() => setZoom(1)}
           className="min-w-[46px] rounded-full px-2 py-1 text-[11.5px] font-medium tabular-nums text-text-secondary hover:bg-sage"
         >
@@ -398,10 +420,9 @@ const StudioCanvasBoard = ({
         <button
           type="button"
           aria-label="Zoom in"
+          title="Zoom in (Ctrl + wheel)"
           disabled={zoom >= MAX_ZOOM}
-          onClick={() =>
-            setZoom((value) => Math.min(MAX_ZOOM, Number((value + ZOOM_STEP).toFixed(2))))
-          }
+          onClick={() => setZoom((value) => clampZoom(value + ZOOM_STEP))}
           className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-sage hover:text-primary-strong disabled:opacity-40"
         >
           <Plus size={13} aria-hidden="true" />

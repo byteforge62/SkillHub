@@ -96,6 +96,12 @@ const useNotificationRealtime = () => {
         reconnectionDelayMax: 10000,
       });
 
+      // Another device logged this session out. End it locally right away
+      // instead of waiting for the next API call to fail.
+      const handleSessionRevoked = () => {
+        window.dispatchEvent(new Event("skillhub:session-expired"));
+      };
+
       handleNotification = (notification) => {
         queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
 
@@ -110,12 +116,14 @@ const useNotificationRealtime = () => {
       };
 
       socket.on("notification:new", handleNotification);
+      socket.on("session_revoked", handleSessionRevoked);
     });
 
     return () => {
       cancelled = true;
       if (socket) {
         if (handleNotification) socket.off("notification:new", handleNotification);
+        socket.off("session_revoked");
         socket.disconnect();
       }
     };
