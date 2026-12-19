@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertCircle, LayoutGrid, Plus, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
@@ -20,6 +20,12 @@ const fieldClass =
   "h-9 w-full rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
 
 const textareaClass = cn(fieldClass, "h-20 resize-y py-2 leading-5");
+
+const CANVAS_MIN_WIDTH = 760;
+const CANVAS_MIN_HEIGHT = 420;
+const CANVAS_NODE_WIDTH = 196;
+const CANVAS_NODE_HEIGHT = 64;
+const DRAG_TYPE = "application/x-visual-node";
 
 const nextNodeId = (nodes) => {
   let index = nodes.length + 1;
@@ -49,6 +55,10 @@ const blankScene = () => ({
 const VisualSceneEditor = ({ value, onChange }) => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [selectedLibrary, setSelectedLibrary] = useState(() => new Set());
+  const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [draggingId, setDraggingId] = useState(null);
+  const canvasRef = useRef(null);
+  const dragRef = useRef(null);
 
   const error = useMemo(() => validateVisualScene(value), [value]);
 
@@ -61,7 +71,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
     onChange({ ...value, nodes });
   };
 
-  const addNode = (category = "server") => {
+  const addNodeAt = (category = "server", x, y) => {
     if (value.nodes.length >= MAX_VISUAL_NODES) return;
     const nodes = [
       ...value.nodes,
@@ -69,15 +79,87 @@ const VisualSceneEditor = ({ value, onChange }) => {
         id: nextNodeId(value.nodes),
         label: "",
         category,
-        x: 90 + (value.nodes.length % 3) * 260,
-        y: 140 + Math.floor(value.nodes.length / 3) * 150,
+        x:
+          Number.isFinite(x)
+            ? Math.max(0, Math.round(x))
+            : 90 + (value.nodes.length % 3) * 260,
+        y:
+          Number.isFinite(y)
+            ? Math.max(0, Math.round(y))
+            : 140 + Math.floor(value.nodes.length / 3) * 150,
         hoverSummary: "",
         deepDetail: "",
         codeSnippet: "",
       },
     ];
+    setSelectedNodeId(nodes[nodes.length - 1].id);
     onChange({ ...value, nodes });
   };
+
+  const addNode = (category = "server") => addNodeAt(category);
+
+  const handleNodePointerDown = (event, node, index) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    dragRef.current = {
+      id: node.id,
+      index,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: Number(node.x) || 0,
+      originY: Number(node.y) || 0,
+    };
+    setSelectedNodeId(node.id);
+    setDraggingId(node.id);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handleNodePointerMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    patchNode(drag.index, {
+      x: Math.max(0, Math.round(drag.originX + dx)),
+      y: Math.max(0, Math.round(drag.originY + dy)),
+    });
+  };
+
+  const handleNodePointerUp = (event) => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDraggingId(null);
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    const category =
+      event.dataTransfer.getData(DRAG_TYPE) ||
+      event.dataTransfer.getData("text/plain");
+
+    if (!NODE_CATEGORIES.some((item) => item.value === category)) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+
+    addNodeAt(
+      category,
+      event.clientX - rect.left + canvas.scrollLeft - CANVAS_NODE_WIDTH / 2,
+      event.clientY - rect.top + canvas.scrollTop - CANVAS_NODE_HEIGHT / 2,
+    );
+  };
+
+  const canvasSize = useMemo(() => {
+    const nodes = value?.nodes || [];
+    const maxX = nodes.reduce((largest, node) => Math.max(largest, Number(node.x) || 0), 0);
+    const maxY = nodes.reduce((largest, node) => Math.max(largest, Number(node.y) || 0), 0);
+    return {
+      width: Math.max(CANVAS_MIN_WIDTH, maxX + CANVAS_NODE_WIDTH + 140),
+      height: Math.max(CANVAS_MIN_HEIGHT, maxY + CANVAS_NODE_HEIGHT + 120),
+    };
+  }, [value]);
 
   const removeNode = (index) => {
     const node = value.nodes[index];
@@ -228,31 +310,173 @@ const VisualSceneEditor = ({ value, onChange }) => {
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {NODE_CATEGORIES.map((category) => (
-              <button
-                key={category.value}
-                type="button"
-                disabled={value.nodes.length >= MAX_VISUAL_NODES}
-                onClick={() => addNode(category.value)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-primary-strong disabled:opacity-40"
-                title={`Add a ${category.label.toLowerCase()} node`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-4 w-4 items-center justify-center rounded-[4px]"
-                  style={{ background: category.surface, color: category.ink }}
+          <div className="flex overflow-hidden rounded-[12px] border border-line bg-canvas/50">
+            <div
+              role="list"
+              aria-label="Node types"
+              className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-line bg-surface p-1.5"
+            >
+              {NODE_CATEGORIES.map((category) => (
+                <button
+                  key={category.value}
+                  type="button"
+                  role="listitem"
+                  draggable={value.nodes.length < MAX_VISUAL_NODES}
+                  disabled={value.nodes.length >= MAX_VISUAL_NODES}
+                  onClick={() => addNode(category.value)}
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData(DRAG_TYPE, category.value);
+                    event.dataTransfer.setData("text/plain", category.value);
+                    event.dataTransfer.effectAllowed = "copy";
+                  }}
+                  aria-label={`Add ${category.label} node`}
+                  title={`Drag to place or click to add: ${category.label}`}
+                  className="flex h-8 w-8 shrink-0 cursor-grab items-center justify-center rounded-[8px] border border-line bg-surface transition-colors hover:border-border-strong active:cursor-grabbing disabled:opacity-40"
+                  style={{ color: category.ink, background: category.surface }}
                 >
-                  <NodeGlyph category={category.value} size={10} />
-                </span>
-                {category.label}
-              </button>
-            ))}
+                  <NodeGlyph category={category.value} size={15} />
+                </button>
+              ))}
+            </div>
+
+            <div
+              ref={canvasRef}
+              onDragOver={(event) => {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "copy";
+              }}
+              onDrop={handleDrop}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setSelectedNodeId(null);
+              }}
+              className="relative h-[360px] min-w-0 flex-1 overflow-auto"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle, rgba(16, 35, 27, 0.12) 1px, transparent 1px)",
+                backgroundSize: "22px 22px",
+              }}
+            >
+              <div
+                className="relative"
+                style={{ width: canvasSize.width, height: canvasSize.height }}
+              >
+                <svg
+                  width={canvasSize.width}
+                  height={canvasSize.height}
+                  className="pointer-events-none absolute inset-0"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <marker
+                      id="visual-scene-arrow"
+                      viewBox="0 0 10 10"
+                      refX="9"
+                      refY="5"
+                      markerWidth="7"
+                      markerHeight="7"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-sage-deep)" />
+                    </marker>
+                  </defs>
+                  {value.edges.map((edge, index) => {
+                    const fromIndex = value.nodes.findIndex((node) => node.id === edge.from);
+                    const toIndex = value.nodes.findIndex((node) => node.id === edge.to);
+                    if (fromIndex < 0 || toIndex < 0) return null;
+                    const from = value.nodes[fromIndex];
+                    const to = value.nodes[toIndex];
+                    return (
+                      <line
+                        key={`${edge.from}-${edge.to}-${index}`}
+                        x1={(Number(from.x) || 0) + CANVAS_NODE_WIDTH}
+                        y1={(Number(from.y) || 0) + CANVAS_NODE_HEIGHT / 2}
+                        x2={Number(to.x) || 0}
+                        y2={(Number(to.y) || 0) + CANVAS_NODE_HEIGHT / 2}
+                        stroke="var(--color-sage-deep)"
+                        strokeWidth="1.6"
+                        markerEnd="url(#visual-scene-arrow)"
+                      />
+                    );
+                  })}
+                </svg>
+
+                {value.nodes.length === 0 && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-[12px] leading-5 text-text-muted">
+                    Drag a node type here from the sidebar to start your visual.
+                  </div>
+                )}
+
+                {value.nodes.map((node, index) => {
+                  const meta = NODE_CATEGORIES.find(
+                    (category) => category.value === node.category,
+                  );
+                  const isSelected = selectedNodeId === node.id;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onPointerDown={(event) => handleNodePointerDown(event, node, index)}
+                      onPointerMove={handleNodePointerMove}
+                      onPointerUp={handleNodePointerUp}
+                      onPointerCancel={handleNodePointerUp}
+                      aria-label={`Move ${node.label || meta?.label || "node"} node`}
+                      className={cn(
+                        "group/node absolute flex cursor-grab touch-none select-none items-center gap-2 rounded-[10px] border bg-surface px-2.5 text-left shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] active:cursor-grabbing",
+                        isSelected
+                          ? "border-primary ring-2 ring-primary/25"
+                          : "border-line hover:border-border-strong",
+                        draggingId === node.id && "opacity-85 shadow-[var(--shadow-md)]",
+                      )}
+                      style={{
+                        left: Number(node.x) || 0,
+                        top: Number(node.y) || 0,
+                        width: CANVAS_NODE_WIDTH,
+                        height: CANVAS_NODE_HEIGHT,
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px]"
+                        style={{
+                          background: meta?.surface || "#eaf3ed",
+                          color: meta?.ink || "#153f32",
+                        }}
+                      >
+                        <NodeGlyph category={node.category} size={14} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[12px] font-semibold text-text-primary">
+                          {node.label || "Untitled node"}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                          {meta?.label || node.category}
+                        </span>
+                      </span>
+
+                      {(node.hoverSummary || node.deepDetail) && (
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[220px] -translate-x-1/2 whitespace-normal rounded-[10px] border border-line bg-surface px-3 py-2 text-[11.5px] font-normal leading-5 text-text-secondary shadow-[var(--shadow-lg)] group-hover/node:block group-focus-visible/node:block"
+                        >
+                          <span
+                            className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em]"
+                            style={{ color: meta?.ink || "#153f32" }}
+                          >
+                            {meta?.label || node.category}
+                          </span>
+                          {node.hoverSummary || node.deepDetail}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <p className="mt-2 text-[11.5px] leading-5 text-text-muted">
-            Every type gets its own icon on the 2D map and its own model in the 3D
-            view, so a server reads as a server and a database as a database.
+            Drag a node type from the sidebar onto the canvas, then drag any node
+            to move it. The same positions drive the 2D map and the 3D view.
           </p>
         </div>
 
