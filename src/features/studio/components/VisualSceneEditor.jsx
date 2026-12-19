@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, LayoutGrid, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  Redo2,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -24,7 +35,41 @@ import {
 const fieldClass =
   "h-9 w-full rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
 
-const textareaClass = cn(fieldClass, "h-20 resize-y py-2 leading-5");
+const compactFieldClass = cn(fieldClass, "h-8 px-2 text-[12px]");
+
+// Collapsible form section. Sections that are not needed stay closed, so the
+// editor shows a short form instead of a long scroll.
+const Section = ({ title, meta, action, defaultOpen = true, children }) => {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="rounded-[10px] border border-line">
+      <div className="flex min-h-8 items-center justify-between gap-2 py-0.5 pl-2 pr-1">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((previous) => !previous)}
+          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-[6px] py-1 text-left"
+        >
+          {open ? (
+            <ChevronDown size={13} className="shrink-0 text-text-muted" aria-hidden="true" />
+          ) : (
+            <ChevronRight size={13} className="shrink-0 text-text-muted" aria-hidden="true" />
+          )}
+          <span className="truncate text-[11.5px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+            {title}
+          </span>
+          {meta && (
+            <span className="shrink-0 text-[11px] tabular-nums text-text-muted">
+              {meta}
+            </span>
+          )}
+        </button>
+        {action}
+      </div>
+      {open && <div className="border-t border-border-subtle p-2.5">{children}</div>}
+    </section>
+  );
+};
 
 const CANVAS_MIN_WIDTH = 760;
 const CANVAS_MIN_HEIGHT = 420;
@@ -71,6 +116,9 @@ const VisualSceneEditor = ({ value, onChange }) => {
   const panRef = useRef(null);
   const [history, setHistory] = useState([]);
   const [future, setFuture] = useState([]);
+  const [expandedNodeId, setExpandedNodeId] = useState(null);
+  const [contextMenu, setContextMenu] = useState(null);
+  const menuRef = useRef(null);
 
   const error = useMemo(() => validateVisualScene(value), [value]);
 
@@ -141,6 +189,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
       },
     ];
     setSelectedNodeId(nodes[nodes.length - 1].id);
+    setExpandedNodeId(nodes[nodes.length - 1].id);
     recordChange({ ...value, nodes });
   };
 
@@ -311,12 +360,53 @@ const VisualSceneEditor = ({ value, onChange }) => {
 
   const removeNode = (index) => {
     const node = value.nodes[index];
+    if (expandedNodeId === node.id) setExpandedNodeId(null);
     const nodes = value.nodes.filter((_, nodeIndex) => nodeIndex !== index);
     const edges = value.edges.filter(
       (edge) => edge.from !== node.id && edge.to !== node.id,
     );
     recordChange({ ...value, nodes, edges });
   };
+
+  const duplicateNode = (node) => {
+    if (value.nodes.length >= MAX_VISUAL_NODES) return;
+    const copy = {
+      ...node,
+      id: nextNodeId(value.nodes),
+      x: (Number(node.x) || 0) + 40,
+      y: (Number(node.y) || 0) + 40,
+    };
+    setSelectedNodeId(copy.id);
+    setExpandedNodeId(copy.id);
+    recordChange({ ...value, nodes: [...value.nodes, copy] });
+  };
+
+  // Close the node right-click menu on Escape, a click outside, or scrolling.
+  useEffect(() => {
+    if (!contextMenu) return undefined;
+    const close = (event) => {
+      if (event.type === "keydown" && event.key !== "Escape") return;
+      if (event.type === "pointerdown" && menuRef.current?.contains(event.target)) {
+        return;
+      }
+      setContextMenu(null);
+    };
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("keydown", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [contextMenu]);
+
+  const contextNodeIndex = contextMenu
+    ? value?.nodes.findIndex((node) => node.id === contextMenu.nodeId) ?? -1
+    : -1;
+  const contextNode = contextNodeIndex >= 0 ? value.nodes[contextNodeIndex] : null;
 
   const patchEdge = (index, fields) => {
     const edges = value.edges.map((edge, edgeIndex) =>
@@ -460,7 +550,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
         </div>
       </div>
 
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-3 px-3 py-3">
         <div className="grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)]">
           <label className="block">
             <span className="text-[12px] font-medium text-text-secondary">Mode</span>
@@ -582,7 +672,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                 }
               }}
               className={cn(
-                "relative h-[360px] min-w-0 flex-1 overflow-auto",
+                "relative h-[280px] min-w-0 flex-1 overflow-auto",
                 isPanning ? "cursor-grabbing" : "cursor-grab",
               )}
               style={{
@@ -686,6 +776,16 @@ const VisualSceneEditor = ({ value, onChange }) => {
                       onPointerMove={handleNodePointerMove}
                       onPointerUp={handleNodePointerUp}
                       onPointerCancel={handleNodePointerUp}
+                      onContextMenu={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setSelectedNodeId(node.id);
+                        setContextMenu({
+                          nodeId: node.id,
+                          x: event.clientX,
+                          y: event.clientY,
+                        });
+                      }}
                       aria-label={`Move ${node.label || meta?.label || "node"} node`}
                       className={cn(
                         "group/node absolute flex cursor-grab touch-none select-none items-center gap-2 rounded-[10px] border bg-surface px-2.5 text-left shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] active:cursor-grabbing",
@@ -755,23 +855,17 @@ const VisualSceneEditor = ({ value, onChange }) => {
           </div>
 
           <p className="mt-2 text-[11.5px] leading-5 text-text-muted">
-            Drag a node type from the sidebar onto the canvas, then drag any node
-            to move it. Drag the round dot on a node to another node to connect
-            them. If a connection is wrong, select Undo to remove the last change,
-            and Redo to bring it back. The same positions drive the 2D map and the
-            3D view.
+            Click a node type to add it. Drag a node to move it, or drag the
+            round dot to connect two nodes. Use Undo and Redo below the canvas
+            header to fix mistakes.
           </p>
         </div>
 
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
-              Central store of base diagrams
-            </p>
-            <span className="text-[11px] tabular-nums text-text-muted">
-              {selectedLibrary.size} selected
-            </span>
-          </div>
+        <Section
+          title="Base diagram store"
+          meta={`${selectedLibrary.size} selected`}
+          defaultOpen={false}
+        >
           <p className="mb-2 text-[11.5px] leading-5 text-text-muted">
             Pick one or several pre-built diagrams and merge them into this
             scene. Their nodes and connections are added side by side.
@@ -848,138 +942,202 @@ const VisualSceneEditor = ({ value, onChange }) => {
               Replace with selected
             </Button>
           </div>
-        </div>
+        </Section>
 
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
-              Nodes
-            </p>
+        <Section
+          title="Nodes"
+          meta={`${value.nodes.length}/${MAX_VISUAL_NODES}`}
+          action={
             <Button
               size="sm"
               variant="ghost"
               iconLeft={Plus}
               disabled={value.nodes.length >= MAX_VISUAL_NODES}
-              onClick={addNode}
+              onClick={() => addNode()}
             >
               Add node
             </Button>
-          </div>
+          }
+        >
+          <div className="space-y-2">
+            {value.nodes.map((node, index) => {
+              const meta = NODE_CATEGORIES.find(
+                (category) => category.value === node.category,
+              );
+              const isOpen = expandedNodeId === node.id;
+              return (
+                <div
+                  key={`${node.id}-${index}`}
+                  className={cn(
+                    "rounded-[10px] border bg-canvas/60",
+                    isOpen ? "border-primary/50" : "border-line",
+                  )}
+                >
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => {
+                        setExpandedNodeId(isOpen ? null : node.id);
+                        setSelectedNodeId(node.id);
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-2 rounded-[8px] px-2 py-1.5 text-left hover:bg-surface"
+                    >
+                      {isOpen ? (
+                        <ChevronDown
+                          size={13}
+                          className="shrink-0 text-text-muted"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ChevronRight
+                          size={13}
+                          className="shrink-0 text-text-muted"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px]"
+                        style={{
+                          background: meta?.surface || "#eaf3ed",
+                          color: meta?.ink || "#153f32",
+                        }}
+                      >
+                        <NodeGlyph category={node.category} size={13} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[12px] font-semibold text-text-primary">
+                          {node.label || "Untitled node"}
+                        </span>
+                        <span className="block truncate text-[10.5px] text-text-muted">
+                          {meta?.label || node.category} · x {Number(node.x) || 0}, y{" "}
+                          {Number(node.y) || 0}
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove node ${index + 1}`}
+                      disabled={value.nodes.length === 1}
+                      onClick={() => removeNode(index)}
+                      className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-text-muted hover:bg-error-soft hover:text-error disabled:opacity-30"
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                    </button>
+                  </div>
 
-          <div className="space-y-2.5">
-            {value.nodes.map((node, index) => (
-              <div
-                key={`${node.id}-${index}`}
-                className="rounded-[10px] border border-line bg-canvas/60 p-3"
-              >
-                <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_130px_72px_72px_32px]">
-                  <input
-                    className={fieldClass}
-                    value={node.label}
-                    onChange={(event) => patchNode(index, { label: event.target.value })}
-                    maxLength={120}
-                    placeholder={`Node ${index + 1} label`}
-                    aria-label={`Node ${index + 1} label`}
-                  />
-                  <select
-                    className={fieldClass}
-                    value={node.category}
-                    onChange={(event) =>
-                      patchNode(index, { category: event.target.value })
-                    }
-                    aria-label={`Node ${index + 1} category`}
-                  >
-                    {NODE_CATEGORIES.map((category) => (
-                      <option key={category.value} value={category.value}>
-                        {category.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    className={cn(fieldClass, "tabular-nums")}
-                    value={node.x}
-                    onChange={(event) =>
-                      patchNode(index, { x: Number(event.target.value) })
-                    }
-                    aria-label={`Node ${index + 1} x position`}
-                  />
-                  <input
-                    type="number"
-                    className={cn(fieldClass, "tabular-nums")}
-                    value={node.y}
-                    onChange={(event) =>
-                      patchNode(index, { y: Number(event.target.value) })
-                    }
-                    aria-label={`Node ${index + 1} y position`}
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Remove node ${index + 1}`}
-                    disabled={value.nodes.length === 1}
-                    onClick={() => removeNode(index)}
-                    className="flex h-9 items-center justify-center rounded-[8px] text-text-muted hover:bg-error-soft hover:text-error disabled:opacity-30"
-                  >
-                    <Trash2 size={13} aria-hidden="true" />
-                  </button>
+                  {isOpen && (
+                    <div className="space-y-2 border-t border-border-subtle p-2">
+                      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_130px_68px_68px]">
+                        <input
+                          className={compactFieldClass}
+                          value={node.label}
+                          onChange={(event) =>
+                            patchNode(index, { label: event.target.value })
+                          }
+                          maxLength={120}
+                          placeholder={`Node ${index + 1} label`}
+                          aria-label={`Node ${index + 1} label`}
+                        />
+                        <select
+                          className={compactFieldClass}
+                          value={node.category}
+                          onChange={(event) =>
+                            patchNode(index, { category: event.target.value })
+                          }
+                          aria-label={`Node ${index + 1} category`}
+                        >
+                          {NODE_CATEGORIES.map((category) => (
+                            <option key={category.value} value={category.value}>
+                              {category.label}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          className={cn(compactFieldClass, "tabular-nums")}
+                          value={node.x}
+                          onChange={(event) =>
+                            patchNode(index, { x: Number(event.target.value) })
+                          }
+                          aria-label={`Node ${index + 1} x position`}
+                        />
+                        <input
+                          type="number"
+                          className={cn(compactFieldClass, "tabular-nums")}
+                          value={node.y}
+                          onChange={(event) =>
+                            patchNode(index, { y: Number(event.target.value) })
+                          }
+                          aria-label={`Node ${index + 1} y position`}
+                        />
+                      </div>
+
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="text-[11px] text-text-muted">
+                            Hover summary (one line)
+                          </span>
+                          <input
+                            className={cn(compactFieldClass, "mt-1")}
+                            value={node.hoverSummary}
+                            onChange={(event) =>
+                              patchNode(index, { hoverSummary: event.target.value })
+                            }
+                            maxLength={280}
+                            placeholder="The browser sends an HTTPS request"
+                          />
+                        </label>
+
+                        <label className="block">
+                          <span className="text-[11px] text-text-muted">
+                            Code snippet (optional)
+                          </span>
+                          <input
+                            className={cn(
+                              compactFieldClass,
+                              "mt-1 font-mono text-[11.5px]",
+                            )}
+                            value={node.codeSnippet}
+                            onChange={(event) =>
+                              patchNode(index, { codeSnippet: event.target.value })
+                            }
+                            maxLength={4000}
+                            placeholder="GET /api/courses"
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block">
+                        <span className="text-[11px] text-text-muted">
+                          Deep detail (inspector)
+                        </span>
+                        <textarea
+                          className={cn(
+                            compactFieldClass,
+                            "mt-1 h-16 resize-y py-1.5 leading-5",
+                          )}
+                          value={node.deepDetail}
+                          onChange={(event) =>
+                            patchNode(index, { deepDetail: event.target.value })
+                          }
+                          maxLength={2000}
+                          placeholder="What happens inside this step, and why it matters."
+                        />
+                      </label>
+                    </div>
+                  )}
                 </div>
-
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-[11.5px] text-text-muted">
-                      Hover summary (one line)
-                    </span>
-                    <input
-                      className={cn(fieldClass, "mt-1")}
-                      value={node.hoverSummary}
-                      onChange={(event) =>
-                        patchNode(index, { hoverSummary: event.target.value })
-                      }
-                      maxLength={280}
-                      placeholder="The browser sends an HTTPS request"
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="text-[11.5px] text-text-muted">
-                      Code snippet (optional)
-                    </span>
-                    <input
-                      className={cn(fieldClass, "mt-1 font-mono text-[11.5px]")}
-                      value={node.codeSnippet}
-                      onChange={(event) =>
-                        patchNode(index, { codeSnippet: event.target.value })
-                      }
-                      maxLength={4000}
-                      placeholder="GET /api/courses"
-                    />
-                  </label>
-                </div>
-
-                <label className="mt-2 block">
-                  <span className="text-[11.5px] text-text-muted">
-                    Deep detail (inspector)
-                  </span>
-                  <textarea
-                    className={cn(textareaClass, "mt-1")}
-                    value={node.deepDetail}
-                    onChange={(event) =>
-                      patchNode(index, { deepDetail: event.target.value })
-                    }
-                    maxLength={2000}
-                    placeholder="What happens inside this step, and why it matters."
-                  />
-                </label>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
+        </Section>
 
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
-              Connections
-            </p>
+        <Section
+          title="Connections"
+          meta={`${value.edges.length}/${MAX_VISUAL_EDGES}`}
+          action={
             <Button
               size="sm"
               variant="ghost"
@@ -991,22 +1149,22 @@ const VisualSceneEditor = ({ value, onChange }) => {
             >
               Add connection
             </Button>
-          </div>
-
+          }
+        >
           {value.edges.length === 0 ? (
-            <p className="rounded-[8px] border border-dashed border-line px-3 py-2.5 text-[12px] text-text-muted">
+            <p className="rounded-[8px] border border-dashed border-line px-3 py-2 text-[12px] text-text-muted">
               No connections yet. Add at least two nodes, then link them in the
               order the system runs.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {value.edges.map((edge, index) => (
                 <div
                   key={`${edge.from}-${edge.to}-${index}`}
-                  className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_72px_32px]"
+                  className="grid gap-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_60px_32px]"
                 >
                   <select
-                    className={fieldClass}
+                    className={compactFieldClass}
                     value={edge.from}
                     onChange={(event) =>
                       patchEdge(index, { from: event.target.value })
@@ -1021,7 +1179,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                   </select>
 
                   <select
-                    className={fieldClass}
+                    className={compactFieldClass}
                     value={edge.to}
                     onChange={(event) => patchEdge(index, { to: event.target.value })}
                     aria-label={`Connection ${index + 1} target`}
@@ -1034,7 +1192,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                   </select>
 
                   <input
-                    className={fieldClass}
+                    className={compactFieldClass}
                     value={edge.label}
                     onChange={(event) =>
                       patchEdge(index, { label: event.target.value })
@@ -1047,7 +1205,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                   <input
                     type="number"
                     min={1}
-                    className={cn(fieldClass, "tabular-nums")}
+                    className={cn(compactFieldClass, "tabular-nums")}
                     value={edge.stepOrder}
                     onChange={(event) =>
                       patchEdge(index, { stepOrder: Number(event.target.value) })
@@ -1059,7 +1217,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                     type="button"
                     aria-label={`Remove connection ${index + 1}`}
                     onClick={() => removeEdge(index)}
-                    className="flex h-9 items-center justify-center rounded-[8px] text-text-muted hover:bg-error-soft hover:text-error"
+                    className="flex h-8 items-center justify-center rounded-[8px] text-text-muted hover:bg-error-soft hover:text-error"
                   >
                     <Trash2 size={13} aria-hidden="true" />
                   </button>
@@ -1067,7 +1225,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
               ))}
             </div>
           )}
-        </div>
+        </Section>
 
         {error && (
           <p className="flex items-start gap-1.5 text-[12px] leading-5 text-warning" role="status">
@@ -1083,6 +1241,60 @@ const VisualSceneEditor = ({ value, onChange }) => {
           <VisualErrorBoundary>
             <VisualLessonExplorer scene={value} compact />
           </VisualErrorBoundary>
+        </div>
+      )}
+
+      {contextMenu && contextNode && (
+        <div
+          ref={menuRef}
+          role="menu"
+          aria-label="Node actions"
+          onContextMenu={(event) => event.preventDefault()}
+          className="fixed z-50 w-44 rounded-[10px] border border-line bg-surface p-1 shadow-[var(--shadow-lg)]"
+          style={{
+            left: Math.max(8, Math.min(contextMenu.x, window.innerWidth - 184)),
+            top: Math.max(8, Math.min(contextMenu.y, window.innerHeight - 132)),
+          }}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setSelectedNodeId(contextNode.id);
+              setExpandedNodeId(contextNode.id);
+              setContextMenu(null);
+            }}
+            className="flex w-full items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12px] font-medium text-text-primary hover:bg-sage/50"
+          >
+            <Pencil size={13} aria-hidden="true" />
+            Edit node
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            disabled={value.nodes.length >= MAX_VISUAL_NODES}
+            onClick={() => {
+              duplicateNode(contextNode);
+              setContextMenu(null);
+            }}
+            className="flex w-full items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12px] font-medium text-text-primary hover:bg-sage/50 disabled:opacity-40"
+          >
+            <Copy size={13} aria-hidden="true" />
+            Duplicate node
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            disabled={value.nodes.length === 1}
+            onClick={() => {
+              removeNode(contextNodeIndex);
+              setContextMenu(null);
+            }}
+            className="flex w-full items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12px] font-medium text-error hover:bg-error-soft disabled:opacity-40"
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            Remove node
+          </button>
         </div>
       )}
     </div>
