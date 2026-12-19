@@ -12,18 +12,21 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  ZOOM_STEP,
+  getPanButtonOffset,
+  getPanScroll,
+  getScrollForZoom,
+  getWheelZoom,
+  getZoomFocus,
+} from "../utils/canvasViewUtils";
 
 export const NODE_WIDTH = 252;
 export const TOPIC_HEIGHT = 84;
 export const LESSON_HEIGHT = 70;
 export const LESSON_GAP = 20;
-
-const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 1.5;
-const ZOOM_STEP = 0.1;
-
-const clampZoom = (value) =>
-  Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(2))));
 
 const nodeHeight = (node) =>
   node.kind === "topic" ? TOPIC_HEIGHT : LESSON_HEIGHT;
@@ -81,22 +84,20 @@ const StudioCanvasBoard = ({
     const container = containerRef.current;
     if (!container) return;
 
-    const current = zoomRef.current;
-    const next = clampZoom(nextZoom);
-    if (next === current) return;
-
     const rect = container.getBoundingClientRect();
-    const viewportX = clientX - rect.left;
-    const viewportY = clientY - rect.top;
+    const result = getZoomFocus({
+      currentZoom: zoomRef.current,
+      nextZoom,
+      scrollLeft: container.scrollLeft,
+      scrollTop: container.scrollTop,
+      viewportX: clientX - rect.left,
+      viewportY: clientY - rect.top,
+    });
+    if (!result) return;
 
-    zoomFocusRef.current = {
-      contentX: (viewportX + container.scrollLeft) / current,
-      contentY: (viewportY + container.scrollTop) / current,
-      viewportX,
-      viewportY,
-    };
-    zoomRef.current = next;
-    setZoom(next);
+    zoomFocusRef.current = result.focus;
+    zoomRef.current = result.zoom;
+    setZoom(result.zoom);
   };
 
   // After the scaled canvas is painted, scroll so the point under the pointer
@@ -107,8 +108,9 @@ const StudioCanvasBoard = ({
     zoomRef.current = zoom;
     if (!container || !focus) return;
 
-    container.scrollLeft = focus.contentX * zoom - focus.viewportX;
-    container.scrollTop = focus.contentY * zoom - focus.viewportY;
+    const nextScroll = getScrollForZoom(focus, zoom);
+    container.scrollLeft = nextScroll.scrollLeft;
+    container.scrollTop = nextScroll.scrollTop;
     zoomFocusRef.current = null;
   }, [zoom]);
 
@@ -119,9 +121,8 @@ const StudioCanvasBoard = ({
 
     const handleWheel = (event) => {
       event.preventDefault();
-      const direction = event.deltaY > 0 ? -1 : 1;
       zoomAtPoint(
-        zoomRef.current + direction * ZOOM_STEP,
+        getWheelZoom(zoomRef.current, event.deltaY),
         event.clientX,
         event.clientY,
       );
@@ -212,8 +213,16 @@ const StudioCanvasBoard = ({
       const dx = event.clientX - pan.startX;
       const dy = event.clientY - pan.startY;
       if (!pan.moved && Math.hypot(dx, dy) > 3) pan.moved = true;
-      container.scrollLeft = pan.scrollLeft - dx;
-      container.scrollTop = pan.scrollTop - dy;
+      const nextScroll = getPanScroll({
+        startScrollLeft: pan.scrollLeft,
+        startScrollTop: pan.scrollTop,
+        startX: pan.startX,
+        startY: pan.startY,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+      container.scrollLeft = nextScroll.scrollLeft;
+      container.scrollTop = nextScroll.scrollTop;
       return;
     }
 
@@ -228,9 +237,10 @@ const StudioCanvasBoard = ({
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   };
 
-  const panBy = (dx, dy) => {
+  const panBy = (direction) => {
     const container = containerRef.current;
     if (!container) return;
+    const { dx, dy } = getPanButtonOffset(direction);
     container.scrollBy({ left: dx, top: dy, behavior: "smooth" });
   };
 
@@ -489,7 +499,7 @@ const StudioCanvasBoard = ({
           type="button"
           aria-label="Pan up"
           title="Pan up"
-          onClick={() => panBy(0, -140)}
+          onClick={() => panBy("up")}
           className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
         >
           <ArrowUp size={13} aria-hidden="true" />
@@ -499,7 +509,7 @@ const StudioCanvasBoard = ({
           type="button"
           aria-label="Pan left"
           title="Pan left"
-          onClick={() => panBy(-140, 0)}
+          onClick={() => panBy("left")}
           className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
         >
           <ArrowLeft size={13} aria-hidden="true" />
@@ -509,7 +519,7 @@ const StudioCanvasBoard = ({
           type="button"
           aria-label="Pan right"
           title="Pan right"
-          onClick={() => panBy(140, 0)}
+          onClick={() => panBy("right")}
           className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
         >
           <ArrowRight size={13} aria-hidden="true" />
@@ -519,7 +529,7 @@ const StudioCanvasBoard = ({
           type="button"
           aria-label="Pan down"
           title="Pan down"
-          onClick={() => panBy(0, 140)}
+          onClick={() => panBy("down")}
           className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:bg-sage hover:text-primary-strong"
         >
           <ArrowDown size={13} aria-hidden="true" />

@@ -43,6 +43,10 @@ import { cn } from "@/lib/cn";
 
 import * as studioApi from "../api/studioApi";
 import LessonAuthoringEditor from "../components/LessonAuthoringEditor";
+import {
+  INSPECTOR_DEFAULT_WIDTH,
+  getInspectorWidth,
+} from "../utils/panelResize";
 import StudioCanvasBoard, {
   LESSON_GAP,
   LESSON_HEIGHT,
@@ -787,7 +791,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
 
   const [activeTool, setActiveTool] = useState("lesson");
   const [inspectorOpen, setInspectorOpen] = useState(false);
-  const [inspectorWidth, setInspectorWidth] = useState(520);
+  const [inspectorWidth, setInspectorWidth] = useState(INSPECTOR_DEFAULT_WIDTH);
   const editorBodyRef = useRef(null);
   const [selection, setSelection] = useState(null);
   const [creatingLesson, setCreatingLesson] = useState(false);
@@ -1331,11 +1335,15 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
     const body = editorBodyRef.current;
     if (!body) return;
     const rect = body.getBoundingClientRect();
-    const maxWidth = Math.min(800, Math.max(360, rect.width - 320));
 
     const handleMove = (moveEvent) => {
-      const nextWidth = rect.right - moveEvent.clientX;
-      setInspectorWidth(Math.min(maxWidth, Math.max(340, nextWidth)));
+      setInspectorWidth(
+        getInspectorWidth({
+          bodyWidth: rect.width,
+          bodyRight: rect.right,
+          clientX: moveEvent.clientX,
+        }),
+      );
     };
     const handleUp = () => {
       window.removeEventListener("pointermove", handleMove);
@@ -1977,7 +1985,7 @@ const CourseWorkspace = ({ course, categories, courseId }) => {
           aria-label="Resize details panel"
           title="Drag to resize panel. Double-click to reset."
           onPointerDown={startInspectorResize}
-          onDoubleClick={() => setInspectorWidth(520)}
+          onDoubleClick={() => setInspectorWidth(INSPECTOR_DEFAULT_WIDTH)}
           className="group hidden w-2 shrink-0 cursor-col-resize items-center justify-center bg-transparent transition-colors hover:bg-sage/50 lg:flex"
         >
           <span className="h-12 w-1 rounded-full bg-line transition-colors group-hover:bg-primary/60" />
