@@ -86,10 +86,6 @@ const timeOf = (value) => {
   }).format(date);
 };
 
-/**
- * Quick actions surface the main destinations of the workspace in one row,
- * so a learner can jump to any part of the app without opening the sidebar.
- */
 const quickActions = [
   { label: "My learning", to: "/learning", icon: BookOpen },
   { label: "Courses", to: "/courses", icon: GraduationCap },
