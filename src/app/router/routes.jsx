@@ -9,6 +9,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import NotFoundPage from "./NotFoundPage";
 
 const LandingPage = lazy(() => import("@/features/home/pages/LandingPage"));
+const DocsPage = lazy(() => import("@/features/docs/pages/DocsPage"));
 const UnauthorizedPage = lazy(() => import("@/features/auth/pages/UnauthorizedPage"));
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
@@ -50,6 +51,8 @@ const router = createHashRouter([
     element: <PublicLayout />,
     children: [
       { path: "/", element: <LandingPage /> },
+      { path: "/docs", element: <DocsPage /> },
+      { path: "/docs/:slug", element: <DocsPage /> },
       { path: "/unauthorized", element: <UnauthorizedPage /> },
     ],
   },

@@ -31,6 +31,7 @@ const columns = [
     links: [
       { label: "Workspace", to: "/dashboard" },
       { label: "Profile", to: "/profile" },
+      { label: "Documentation", to: "/docs" },
       { label: "Sign in", to: "/login" },
       { label: "Create account", to: "/register" },
     ],
@@ -181,6 +182,9 @@ export const SiteFooter = () => {
             </Link>
             <Link to="/events" className="transition-colors hover:text-white">
               Events
+            </Link>
+            <Link to="/docs" className="transition-colors hover:text-white">
+              Documentation
             </Link>
           </div>
         </div>
