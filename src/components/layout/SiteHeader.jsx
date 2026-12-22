@@ -272,6 +272,18 @@ export const SiteHeader = () => {
             >
               Tools
             </Link>
+
+            <Link
+              to="/docs"
+              onClick={closeAll}
+              className={cn(
+                navTriggerClass,
+                isActive(location.pathname, "/docs") &&
+                  "bg-mint/70 text-primary-strong",
+              )}
+            >
+              Documentation
+            </Link>
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -334,6 +346,7 @@ export const SiteHeader = () => {
                         { label: "My learning", to: "/learning", icon: BookOpen },
                         { label: "Profile", to: "/profile", icon: User },
                         { label: "Settings", to: "/profile/settings", icon: Settings },
+                        { label: "Documentation", to: "/docs", icon: BookOpen },
                       ].map((item) => (
                         <Link
                           key={item.to}
@@ -433,6 +446,18 @@ export const SiteHeader = () => {
                   ))}
                 </div>
               ))}
+
+              <div className="py-1">
+                <p className="px-1 py-1 text-[12px] text-text-muted">Help</p>
+                <Link
+                  to="/docs"
+                  onClick={closeAll}
+                  className="flex items-center gap-2.5 rounded-[6px] px-1 py-2 text-[13.5px] font-medium text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
+                >
+                  <BookOpen size={15} strokeWidth={1.8} aria-hidden="true" />
+                  Documentation
+                </Link>
+              </div>
 
               <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3">
                 <button

@@ -459,6 +459,15 @@ export const Header = ({ onMenuClick }) => {
                   <Settings size={15} aria-hidden="true" />
                   Settings
                 </Link>
+
+                <Link
+                  to="/docs"
+                  onClick={closePopover}
+                  className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] text-text-secondary transition-colors hover:bg-sage hover:text-text-primary"
+                >
+                  <BookOpen size={15} aria-hidden="true" />
+                  Documentation
+                </Link>
               </div>
 
               <div className="h-px bg-border-subtle" />
