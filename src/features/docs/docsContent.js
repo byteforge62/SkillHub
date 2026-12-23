@@ -420,6 +420,19 @@ export const docCategories = [
           },
           {
             type: "screenshot",
+            src: "/docs/creator-studio.png",
+            alt: "Creator studio with stats, a New course button and cards for draft and published courses",
+            caption: "The Creator studio lists your courses with status badges, stats and quick actions.",
+            description:
+              "Capture the Creator studio with one draft course and one published course, plus the stats row.",
+            annotations: [
+              { label: "Studio stats: courses, published, drafts, lessons and learners", x: 30, y: 31 },
+              { label: "New course opens a new draft in the editor", x: 83, y: 14 },
+              { label: "Your course cards: status badge, sections, lessons and actions", x: 58, y: 68 },
+            ],
+          },
+          {
+            type: "screenshot",
             src: "/docs/course-editor.png",
             alt: "Course editor with the curriculum canvas and the resizable inspector panel",
             caption: "The editor combines the curriculum canvas with a resizable inspector panel.",
