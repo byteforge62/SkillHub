@@ -429,9 +429,9 @@ export const docCategories = [
             description:
               "Capture the Creator studio with one draft course and one published course, plus the stats row.",
             annotations: [
-              { label: "Studio stats: courses, published, drafts, lessons and learners", x: 30, y: 31 },
-              { label: "New course opens a new draft in the editor", x: 83, y: 14 },
-              { label: "Your course cards: status badge, sections, lessons and actions", x: 58, y: 68 },
+              { label: "Studio stats: courses, published, drafts, lessons and learners", x: 27, y: 31 },
+              { label: "New course opens a new draft in the editor", x: 83, y: 19 },
+              { label: "Your course cards: status badge, sections, lessons and actions", x: 59, y: 70 },
             ],
           },
           {
