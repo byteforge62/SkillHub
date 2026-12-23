@@ -459,6 +459,58 @@
   animation: scale-in 0.45s var(--transition-slow) both;
 }
 
+@keyframes emoji-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+}
+
+@keyframes emoji-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.14) rotate(5deg);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(0.95) rotate(-2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes fire-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+.emoji-bob {
+  display: inline-block;
+  animation: emoji-bob 2.4s ease-in-out infinite;
+}
+
+.emoji-flicker {
+  display: inline-block;
+  animation: emoji-flicker 1.1s ease-in-out infinite;
+}
+
+.animate-fire-glow {
+  animation: fire-glow 1.6s ease-in-out infinite;
+}
+
 .skeleton {
   background: linear-gradient(
     90deg,

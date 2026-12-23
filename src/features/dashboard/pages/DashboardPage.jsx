@@ -21,9 +21,11 @@ import { toggleSavedEnrollment } from "@/features/enrollment/api/enrollmentApi";
 import { NotesDialog } from "@/features/enrollment/components/NotesDialog";
 import useCourses from "@/features/courses/hooks/useCourses";
 import { getEvents } from "@/features/events/api/eventsApi";
+import { getLearnerSummary } from "@/features/platform/api/platformApi";
 import { useAppSelector } from "@/store/hooks";
 import {
   selectPreferencesLoading,
+  selectPreference,
   selectWeeklyGoal,
 } from "@/store/slices/preferencesSlice";
 import {
@@ -659,37 +661,231 @@ export const DashboardPage = () => {
   );
 };
 
+const WEEK_GOAL_DAYS = 5;
+
+const localDayKey = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+    date.getDate(),
+  ).padStart(2, "0")}`;
+
+const weekStartFor = (date, mondayFirst) => {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const weekday = start.getDay();
+  const offset = mondayFirst ? (weekday + 6) % 7 : weekday;
+  start.setDate(start.getDate() - offset);
+  return start;
+};
+
+const streakFromDayKeys = (activeKeys) => {
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+
+  if (!activeKeys.has(localDayKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+    if (!activeKeys.has(localDayKey(cursor))) return 0;
+  }
+
+  let streak = 0;
+  while (activeKeys.has(localDayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+};
+
 /**
  * The weekly goal comes straight from the account preferences, so changing it
- * in Settings is reflected here without a separate request.
+ * in Settings is reflected here without a separate request. The week dots use
+ * the sign-in and lesson-complete days from the learner summary.
  */
 const WeeklyGoalBlock = () => {
-  const isLoading = useAppSelector(selectPreferencesLoading);
+  const isPrefsLoading = useAppSelector(selectPreferencesLoading);
   // Memoized derivation: returns the same object until the goal itself changes,
   // so saving an unrelated preference does not touch this block.
   const { hours, perDay } = useAppSelector(selectWeeklyGoal);
+  const mondayFirst =
+    useAppSelector(selectPreference("startWeekOnMonday")) !== false;
+
+  const learnerQuery = useQuery({
+    queryKey: ["learner-summary"],
+    queryFn: getLearnerSummary,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+
+  const learner = learnerQuery.data ?? null;
+  const activityDays = learner?.activityDays ?? [];
+
+  const activeKeys = new Set();
+  activityDays.forEach((moment) => {
+    const date = new Date(moment);
+    if (!Number.isNaN(date.getTime())) activeKeys.add(localDayKey(date));
+  });
+
+  const now = new Date();
+  const todayKey = localDayKey(now);
+  const weekStart = weekStartFor(now, mondayFirst);
+  const narrowDay = new Intl.DateTimeFormat(undefined, { weekday: "narrow" });
+  const longDay = new Intl.DateTimeFormat(undefined, { weekday: "long" });
+
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    const key = localDayKey(date);
+
+    return {
+      key,
+      letter: narrowDay.format(date),
+      name: longDay.format(date),
+      active: activeKeys.has(key),
+      isToday: key === todayKey,
+      isFuture: date.getTime() > now.getTime(),
+    };
+  });
+
+  const activeThisWeek = week.filter((day) => day.active).length;
+  const streak = activityDays.length
+    ? streakFromDayKeys(activeKeys)
+    : Number(learner?.streakDays) || 0;
+  const remaining = Math.max(WEEK_GOAL_DAYS - activeThisWeek, 0);
+
+  const motivation =
+    streak === 0
+      ? { emoji: "🌱", text: "Sign in or finish a lesson to start a streak." }
+      : activeThisWeek >= WEEK_GOAL_DAYS
+        ? { emoji: "🏆", text: "Goal covered — five active days this week!" }
+        : activeThisWeek > 0
+          ? {
+              emoji: "💪",
+              text: `${remaining} more active ${
+                remaining === 1 ? "day" : "days"
+              } to cover the goal.`,
+            }
+          : { emoji: "🔥", text: `${streak}-day streak — keep it alive today!` };
 
   return (
-    <section className="flex shrink-0 items-center justify-between gap-3 rounded-[12px] border border-line bg-surface px-4 py-3">
-      <div className="min-w-0">
-        <h2 className="section-title">Weekly study goal</h2>
-        <p className="mt-0.5 text-[12px] leading-4 text-text-muted">
-          About {perDay} minutes on five days covers it.
-        </p>
+    <section className="shrink-0 rounded-[12px] border border-line bg-surface px-4 py-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="section-title flex items-center gap-1.5">
+            <span
+              className="emoji-bob text-[15px] leading-none"
+              aria-hidden="true"
+            >
+              🎯
+            </span>
+            Weekly study goal
+          </h2>
+          <p className="mt-0.5 text-[12px] leading-4 text-text-muted">
+            About {perDay} minutes on five days covers it.
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          {isPrefsLoading ? (
+            <Skeleton className="h-12 w-12 rounded-full" />
+          ) : (
+            <GoalRing hours={hours} size={48} />
+          )}
+          <Link
+            to="/profile/settings"
+            className="text-[12px] font-medium text-primary-strong hover:underline"
+          >
+            Adjust
+          </Link>
+        </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3">
-        {isLoading ? (
-          <Skeleton className="h-14 w-14 rounded-full" />
-        ) : (
-          <GoalRing hours={hours} size={56} />
-        )}
-        <Link
-          to="/profile/settings"
-          className="text-[12px] font-medium text-primary-strong hover:underline"
+      <div className="mt-3 border-t border-border-subtle pt-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+            This week
+          </p>
+          <p className="flex items-center gap-1 text-[11.5px] text-text-secondary">
+            <span
+              className="emoji-flicker text-[13px] leading-none"
+              aria-hidden="true"
+            >
+              🔥
+            </span>
+            {streak > 0 ? (
+              <span>
+                <span className="font-semibold text-text-primary">
+                  {streak}
+                </span>{" "}
+                day streak
+              </span>
+            ) : (
+              <span>No streak yet</span>
+            )}
+          </p>
+        </div>
+
+        <ol
+          className="mt-2 grid grid-cols-7 gap-1.5"
+          aria-label="Active days this week"
         >
-          Adjust
-        </Link>
+          {learnerQuery.isLoading
+            ? week.map((day) => (
+                <li key={day.key} className="flex justify-center">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                </li>
+              ))
+            : week.map((day) => (
+                <li key={day.key} className="flex justify-center">
+                  {day.active ? (
+                    <span
+                      role="img"
+                      title={`${day.name}: active`}
+                      aria-label={`${day.name}: active`}
+                      className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-[12px] font-bold text-white shadow-[0_4px_10px_rgba(249,115,22,0.35)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="animate-fire-glow absolute inset-0 rounded-full bg-orange-400/50 blur-[6px]"
+                      />
+                      <span className="relative">{day.letter}</span>
+                      <span
+                        aria-hidden="true"
+                        className="emoji-flicker absolute -top-2 left-1/2 -translate-x-1/2 text-[12px] leading-none drop-shadow-[0_2px_3px_rgba(194,65,12,0.35)]"
+                      >
+                        🔥
+                      </span>
+                    </span>
+                  ) : (
+                    <span
+                      role="img"
+                      title={`${day.name}: ${
+                        day.isToday ? "not active yet" : "no activity"
+                      }`}
+                      aria-label={`${day.name}: ${
+                        day.isToday ? "not active yet" : "no activity"
+                      }`}
+                      className={
+                        day.isToday
+                          ? "flex h-8 w-8 items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-primary-soft text-[12px] font-bold text-primary-strong"
+                          : day.isFuture
+                            ? "flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-line text-[12px] font-medium text-text-muted/45"
+                            : "flex h-8 w-8 items-center justify-center rounded-full border border-line bg-canvas text-[12px] font-medium text-text-muted"
+                      }
+                    >
+                      {day.letter}
+                    </span>
+                  )}
+                </li>
+              ))}
+        </ol>
+
+        <p className="mt-2 flex items-center gap-1.5 text-[11.5px] leading-4 text-text-muted">
+          <span
+            className="emoji-bob text-[13px] leading-none"
+            aria-hidden="true"
+          >
+            {motivation.emoji}
+          </span>
+          {motivation.text}
+        </p>
       </div>
     </section>
   );
