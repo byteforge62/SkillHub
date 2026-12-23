@@ -200,6 +200,11 @@ export const DashboardPage = () => {
 
   const otherActive = active.filter((item) => item._id !== spotlight?._id);
 
+  const firstOtherCourse = otherActive.length
+    ? courseOf(otherActive[0])
+    : null;
+  const alsoCover = firstOtherCourse?.thumbnail || firstOtherCourse?.imageUrl;
+
   const stats = [
     { label: "Active", value: active.length },
     { label: "Lessons done", value: lessonsComplete },
@@ -435,121 +440,153 @@ export const DashboardPage = () => {
           )}
 
           <div className="grid min-h-0 flex-1 gap-3.5 md:grid-cols-2">
-            <Panel
-              title="Also in progress"
-              action={
-                <span className="flex items-center gap-2">
-                  {otherActive.length > 0 && (
-                    <span className="rounded-full bg-sage px-2 py-0.5 text-[11px] font-semibold tabular-nums text-primary-strong">
-                      {otherActive.length} active
-                    </span>
-                  )}
-                  <Link
-                    to="/learning"
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-primary-strong hover:underline"
-                  >
-                    My learning
-                    <ArrowUpRight size={11} aria-hidden="true" />
-                  </Link>
-                </span>
-              }
-            >
-              {enrollmentsQuery.isLoading ? (
-                <div className="space-y-2">
-                  {[0, 1, 2].map((item) => (
-                    <Skeleton key={item} className="h-14 rounded-[10px]" />
-                  ))}
+            <section className="relative flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
+              <div className="absolute inset-0" aria-hidden="true">
+                {alsoCover ? (
+                  <img
+                    src={alsoCover}
+                    alt=""
+                    className="h-full w-full scale-110 object-cover opacity-25 blur-xl"
+                    loading="lazy"
+                  />
+                ) : (
+                  <SprigArt className="absolute -bottom-12 -right-10 h-[240px] w-[240px] text-white/10" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
+              </div>
+
+              <div className="relative flex min-h-0 flex-1 flex-col p-4">
+                <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2">
+                  <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                    <LeafGlyph
+                      size={14}
+                      className="shrink-0 text-primary-light"
+                    />
+                    Also in progress
+                  </h2>
+
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {otherActive.length > 0 && (
+                      <span className="whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white backdrop-blur">
+                        {otherActive.length} active
+                      </span>
+                    )}
+                    <Link
+                      to="/learning"
+                      aria-label="Open My learning"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[12px] font-medium text-text-on-dark backdrop-blur transition-colors hover:border-white/30 hover:bg-white/15"
+                    >
+                      My learning
+                      <ArrowUpRight size={11} aria-hidden="true" />
+                    </Link>
+                  </span>
                 </div>
-              ) : otherActive.length > 0 ? (
-                <ul className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
-                  {otherActive.map((enrollment) => {
-                    const course = courseOf(enrollment);
-                    const value = clampProgress(enrollment.progress);
-                    const nextLesson =
-                      enrollment.currentLesson ?? enrollment.lastAccessedLesson;
-                    const total =
-                      enrollment.totalLessons ?? course?.lessonCount ?? 0;
-                    const done = enrollment.completedLessonsCount ?? 0;
-                    const cover = course?.thumbnail || course?.imageUrl;
-                    const beads = lessonBeads(done, total);
 
-                    return (
-                      <li key={enrollment._id}>
-                        <Link
-                          to={course?._id ? `/learning/${course._id}` : "/learning"}
-                          className="group flex items-center gap-3 rounded-[10px] border border-transparent px-2 py-2 transition-colors hover:border-line hover:bg-mint-soft/60"
-                        >
-                          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[9px] bg-forest-deep">
-                            {cover ? (
-                              <img
-                                src={cover}
-                                alt=""
-                                loading="lazy"
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
-                              />
-                            ) : (
-                              <span className="flex h-full w-full items-center justify-center font-display text-[16px] font-bold text-white/85">
-                                {coverInitial(course?.title)}
-                              </span>
-                            )}
-                          </span>
+                {enrollmentsQuery.isLoading ? (
+                  <div className="space-y-2">
+                    {[0, 1, 2].map((item) => (
+                      <div
+                        key={item}
+                        className="h-14 animate-pulse rounded-[10px] bg-white/10"
+                      />
+                    ))}
+                  </div>
+                ) : otherActive.length > 0 ? (
+                  <ul className="-mr-1 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+                    {otherActive.map((enrollment) => {
+                      const course = courseOf(enrollment);
+                      const value = clampProgress(enrollment.progress);
+                      const nextLesson =
+                        enrollment.currentLesson ?? enrollment.lastAccessedLesson;
+                      const total =
+                        enrollment.totalLessons ?? course?.lessonCount ?? 0;
+                      const done = enrollment.completedLessonsCount ?? 0;
+                      const cover = course?.thumbnail || course?.imageUrl;
+                      const beads = lessonBeads(done, total);
 
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-baseline justify-between gap-2">
-                              <span className="truncate text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
-                                {course?.title || "Course"}
-                              </span>
-                              <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary-strong">
-                                {value}%
-                              </span>
+                      return (
+                        <li key={enrollment._id}>
+                          <Link
+                            to={
+                              course?._id ? `/learning/${course._id}` : "/learning"
+                            }
+                            className="group flex items-center gap-3 rounded-[10px] border border-white/10 bg-white/[0.06] px-2.5 py-2 backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/[0.12]"
+                          >
+                            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[9px] bg-forest-mid ring-1 ring-white/15">
+                              {cover ? (
+                                <img
+                                  src={cover}
+                                  alt=""
+                                  loading="lazy"
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                                />
+                              ) : (
+                                <span className="flex h-full w-full items-center justify-center font-display text-[16px] font-bold text-white/85">
+                                  {coverInitial(course?.title)}
+                                </span>
+                              )}
                             </span>
 
-                            <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-text-muted">
-                              <Play
-                                size={10}
-                                className="shrink-0 text-primary/70"
-                                aria-hidden="true"
-                              />
-                              <span className="truncate">
-                                {nextLesson?.title || "Next lesson ready"}
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-baseline justify-between gap-2">
+                                <span className="truncate text-[13px] font-semibold text-white">
+                                  {course?.title || "Course"}
+                                </span>
+                                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary-light">
+                                  {value}%
+                                </span>
                               </span>
-                            </span>
 
-                            <span className="mt-1.5 flex items-center gap-2">
-                              <span
-                                className="flex flex-1 items-center gap-[3px]"
-                                aria-hidden="true"
-                              >
-                                {beads.map((state, index) => (
-                                  <span
-                                    key={index}
-                                    className={`h-[5px] flex-1 rounded-full ${
-                                      state === "done"
-                                        ? "bg-primary"
-                                        : state === "next"
+                              <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-text-on-dark-muted">
+                                <Play
+                                  size={10}
+                                  className="shrink-0 text-primary-light"
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">
+                                  {nextLesson?.title || "Next lesson ready"}
+                                </span>
+                              </span>
+
+                              <span className="mt-1.5 flex items-center gap-2">
+                                <span
+                                  className="flex flex-1 items-center gap-[3px]"
+                                  aria-hidden="true"
+                                >
+                                  {beads.map((state, index) => (
+                                    <span
+                                      key={index}
+                                      className={`h-[5px] flex-1 rounded-full ${
+                                        state === "done"
                                           ? "bg-primary-light"
-                                          : "bg-sage-200"
-                                    }`}
-                                  />
-                                ))}
-                              </span>
-                              <span className="shrink-0 text-[10.5px] tabular-nums text-text-muted">
-                                {done}/{total || "—"}
+                                          : state === "next"
+                                            ? "bg-white/80"
+                                            : "bg-white/15"
+                                      }`}
+                                    />
+                                  ))}
+                                </span>
+                                <span className="shrink-0 text-[10.5px] tabular-nums text-text-on-dark-muted">
+                                  {done}/{total || "—"}
+                                </span>
                               </span>
                             </span>
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="flex items-center gap-2 text-[13px] text-text-muted">
-                  <LeafGlyph size={16} className="shrink-0 text-primary/60" />
-                  Other active courses will appear here.
-                </p>
-              )}
-            </Panel>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="flex items-center gap-2 text-[13px] text-text-on-dark-muted">
+                    <LeafGlyph
+                      size={16}
+                      className="shrink-0 text-primary-light/70"
+                    />
+                    Other active courses will appear here.
+                  </p>
+                )}
+              </div>
+            </section>
 
             <Panel
               title="Popular right now"
