@@ -120,7 +120,7 @@ export const docCategories = [
               },
               {
                 title: "Sign in and open the dashboard",
-                text: "After verification you land in your workspace. The dashboard shows your greeting, quick actions and a **Browse courses** button.",
+                text: "After verification you land in your workspace. The dashboard shows your stats, your next lesson and a **Resume** or **Browse courses** button.",
               },
               {
                 title: "Find a course and enrol",
@@ -198,7 +198,7 @@ export const docCategories = [
             type: "table",
             headers: ["Sidebar item", "What it contains", "When to use it"],
             rows: [
-              ["Dashboard", "Greeting, stats, quick actions, continue learning, upcoming events and recommended courses.", "Start your day and jump back into an active course."],
+              ["Dashboard", "Stats, continue learning, upcoming events and recommended courses.", "Jump back into an active course."],
               ["My learning", "Every course you joined, with progress, next lesson and filters for in progress and completed.", "Review your courses and pick up where you stopped."],
               ["Courses", "The published catalog with search, level, category and sort filters.", "Find a new course to enrol in."],
               ["Search", "Search across courses and resources, with voice search and recent searches.", "Look for a specific topic or link."],
@@ -231,22 +231,21 @@ export const docCategories = [
           {
             type: "screenshot",
             src: "/docs/dashboard-overview.png",
-            alt: "Dashboard with greeting, stats, quick actions and continue learning panel",
-            caption: "The dashboard brings your next lesson and shortcuts into one view.",
+            alt: "Dashboard with page title, stats, continue learning panel and upcoming events",
+            caption: "The dashboard brings your next lesson and upcoming sessions into one view.",
             description:
               "Sign in with a learner account that has at least one active course. Capture the full dashboard at 1440px wide.",
             annotations: [
-              { label: "Greeting, date and your active, done and finished counts", x: 22, y: 12 },
-              { label: "Quick actions: My learning, Courses, Create course, Search, Resources, Study rooms, Skill paths, Tools", x: 50, y: 27 },
-              { label: "Continue learning: your most recent active course and next lesson", x: 35, y: 55 },
-              { label: "Side panels: weekly goal, upcoming events, recommended courses and achievements", x: 80, y: 55 },
+              { label: "Page title, date and your active, lessons done and finished counts", x: 22, y: 12 },
+              { label: "Continue learning: your most recent active course and next lesson", x: 35, y: 45 },
+              { label: "Side panels: weekly goal, upcoming events and recommended courses", x: 80, y: 55 },
             ],
           },
           {
             type: "list",
             items: [
+              "**Top bar** shows the page title, the date, your active, lessons done and finished counts, and a **Resume** button.",
               "**Continue learning** shows your most recently active course, the next lesson and a progress bar. Click **Resume** to open it.",
-              "**Quick actions** link to the eight most used pages.",
               "**Side panels** show your weekly goal, upcoming events, recommended courses and achievements when data exists.",
               "If a panel fails to load, it shows its own retry button. The rest of the page keeps working.",
             ],

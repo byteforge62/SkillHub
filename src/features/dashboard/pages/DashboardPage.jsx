@@ -5,25 +5,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
-  BookOpen,
   CalendarDays,
-  GraduationCap,
-  Library,
   Menu,
-  Network,
   NotebookPen,
-  PenLine,
   Play,
-  Search,
   Users,
-  Wrench,
 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Skeleton from "@/components/ui/Skeleton";
 
-import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import useMyEnrollments from "@/features/enrollment/hooks/useEnrollment";
 import { toggleSavedEnrollment } from "@/features/enrollment/api/enrollmentApi";
 import { NotesDialog } from "@/features/enrollment/components/NotesDialog";
@@ -40,12 +32,6 @@ import {
   ProgressRing,
   SprigArt,
 } from "../components/DashboardArt";
-
-const greetingFor = (hour) => {
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-};
 
 const courseOf = (enrollment) =>
   enrollment?.courseId && typeof enrollment.courseId === "object"
@@ -86,17 +72,6 @@ const timeOf = (value) => {
   }).format(date);
 };
 
-const quickActions = [
-  { label: "My learning", to: "/learning", icon: BookOpen },
-  { label: "Courses", to: "/courses", icon: GraduationCap },
-  { label: "Create course", to: "/studio/new", icon: PenLine },
-  { label: "Search", to: "/search", icon: Search },
-  { label: "Resources", to: "/resources", icon: Library },
-  { label: "Study rooms", to: "/rooms", icon: NotebookPen },
-  { label: "Skill paths", to: "/skills", icon: Network },
-  { label: "Tools", to: "/tools", icon: Wrench },
-];
-
 const Panel = ({ title, action, children, className, decor }) => (
   <section
     className={`relative flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-line bg-surface p-4 ${className || ""}`}
@@ -122,7 +97,6 @@ const Panel = ({ title, action, children, className, decor }) => (
 
 export const DashboardPage = () => {
   const { onMenuClick } = useOutletContext() || {};
-  const { data: user } = useCurrentUser();
   const queryClient = useQueryClient();
   const enrollmentsQuery = useMyEnrollments();
   const coursesQuery = useCourses({ page: 1, limit: 8 });
@@ -179,7 +153,6 @@ export const DashboardPage = () => {
     .filter((event) => new Date(event.date) > new Date())
     .slice(0, 4);
 
-  const firstName = (user?.fullname || "").split(" ")[0];
   const today = new Intl.DateTimeFormat(undefined, {
     weekday: "short",
     day: "numeric",
@@ -198,7 +171,7 @@ export const DashboardPage = () => {
 
   return (
     <div className="flex flex-col gap-3.5 lg:h-[calc(100vh-2.5rem)] lg:min-h-[620px] lg:overflow-hidden">
-      {/* Compact top strip — greeting, stats and mobile menu, no large header */}
+      {/* Compact top bar — page title, stats and resume action */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
@@ -210,15 +183,11 @@ export const DashboardPage = () => {
             <Menu size={18} aria-hidden="true" />
           </button>
 
-          <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-primary-muted bg-primary-soft text-primary-strong sm:flex">
-            <LeafGlyph size={20} />
-          </span>
-
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-baseline gap-2.5">
             <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.028em] text-text-primary sm:text-[22px]">
-              {greetingFor(new Date().getHours())}, {firstName || "Learner"}
+              Dashboard
             </h1>
-            <p className="text-[12px] text-text-muted">{today}</p>
+            <p className="truncate text-[12px] text-text-muted">{today}</p>
           </div>
         </div>
 
@@ -249,30 +218,6 @@ export const DashboardPage = () => {
           </Button>
         </div>
       </div>
-
-      {/* Quick actions — one compact row on desktop */}
-      <ul className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-        {quickActions.map((action) => {
-          const Icon = action.icon;
-
-          return (
-            <li key={action.to} className="min-w-0">
-              <Link
-                to={action.to}
-                title={action.label}
-                className="group flex items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-2 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-mint-soft"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-primary-soft text-primary-strong transition-colors group-hover:bg-primary group-hover:text-on-primary">
-                  <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
-                </span>
-                <span className="truncate text-[12px] font-semibold tracking-[-0.005em] text-text-primary group-hover:text-primary-strong">
-                  {action.label}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
 
       {/* Main cockpit — fills the rest of the screen, lists scroll inside */}
       <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-12">
