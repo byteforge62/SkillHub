@@ -16,7 +16,7 @@ file exists.
 | `course-editor.png` | Course editor canvas with the inspector showing the Details tab. |
 | `visual-scene-editor.png` | Diagram editor with nodes, connections and the node form open. |
 | `search-results.png` | Search page with course and resource results. |
-| `resources-library.png` | Resources page with the share form and recent resources. |
+| `resources-library.png` | Resources page with the dark library header, share form, live preview and recently added list. |
 | `skill-paths.png` | Skill paths map with at least five published courses. |
 | `study-room.png` | Study room with shared note, participants and connection badge. |
 | `events-list.png` | Events page with three or more upcoming events. |

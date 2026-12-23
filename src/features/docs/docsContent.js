@@ -589,7 +589,7 @@ export const docCategories = [
           { type: "h2", text: "Sharing a resource" },
           {
             type: "p",
-            text: "The **Resources** page is a shared library of links used by lessons and learners. Use the form to submit a title, URL, type, description and tags.",
+            text: "The **Resources** page is a shared library of links used by lessons and learners. Use the form to submit a title, URL, type, description and tags. Pick the type from the four tiles. A library preview shows the card before you submit it, and the Recently added list shows the newest links with their host and type.",
           },
           {
             type: "table",
@@ -611,10 +611,15 @@ export const docCategories = [
           {
             type: "screenshot",
             src: "/docs/resources-library.png",
-            alt: "Resources page with the share form and recent resources",
-            caption: "Submit a link once; the duplicate check protects the library from repeats.",
+            alt: "Resources page with a dark library header, the share form, a live preview and the recently added list",
+            caption: "Submit a link once; the live preview shows the card and the duplicate check stops repeats.",
             description:
-              "Open the Resources page and capture the share form together with the recent resources list.",
+              "Open the Resources page with sample values typed into the form, then capture the form, the library preview and the recently added list.",
+            annotations: [
+              { label: "Share form: title, link, type, description and tags", x: 36, y: 43 },
+              { label: "Library preview updates as you type", x: 84, y: 42 },
+              { label: "Recently added links with host, type and a quick open", x: 84, y: 72 },
+            ],
           },
           {
             type: "p",
