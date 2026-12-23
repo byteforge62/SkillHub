@@ -955,62 +955,76 @@ const WeeklyGoalBlock = () => {
           : { emoji: "🔥", text: `${streak}-day streak — keep it alive today!` };
 
   return (
-    <section className="shrink-0 rounded-[12px] border border-line bg-surface px-4 py-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="section-title flex items-center gap-1.5">
-            <span
-              className="emoji-bob text-[15px] leading-none"
-              aria-hidden="true"
-            >
-              🎯
-            </span>
-            Weekly study goal
-          </h2>
-          <p className="mt-0.5 text-[12px] leading-4 text-text-muted">
-            About {perDay} minutes on five days covers it.
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          {isPrefsLoading ? (
-            <Skeleton className="h-12 w-12 rounded-full" />
-          ) : (
-            <GoalRing hours={hours} size={48} />
-          )}
-          <Link
-            to="/profile/settings"
-            className="text-[12px] font-medium text-primary-strong hover:underline"
-          >
-            Adjust
-          </Link>
-        </div>
+    <section className="relative shrink-0 overflow-hidden rounded-[12px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_10%,rgba(251,146,60,0.3),transparent_58%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_100%,rgba(22,168,128,0.18),transparent_55%)]" />
+        <SprigArt className="absolute -bottom-14 -right-12 h-[200px] w-[200px] text-white/10" />
       </div>
 
-      <div className="mt-3 border-t border-border-subtle pt-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-muted">
-            This week
-          </p>
-          <p className="flex items-center gap-1 text-[11.5px] text-text-secondary">
-            <span
-              className="emoji-flicker text-[13px] leading-none"
-              aria-hidden="true"
-            >
-              🔥
-            </span>
-            {streak > 0 ? (
-              <span>
-                <span className="font-semibold text-text-primary">
-                  {streak}
-                </span>{" "}
-                day streak
+      <div className="relative px-4 py-3.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+              <span
+                className="emoji-bob text-[14px] leading-none"
+                aria-hidden="true"
+              >
+                🎯
               </span>
+              Weekly study goal
+            </h2>
+            <p className="mt-1 text-[12px] leading-4 text-text-on-dark-muted">
+              About {perDay} minutes on five days covers it.
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {isPrefsLoading ? (
+              <div className="h-[68px] w-[68px] animate-pulse rounded-full bg-white/10" />
             ) : (
-              <span>No streak yet</span>
+              <div className="flex items-center justify-center rounded-full border border-white/15 bg-white/10 p-2 backdrop-blur">
+                <GoalRing
+                  hours={hours}
+                  size={52}
+                  trackColor="rgba(255, 255, 255, 0.18)"
+                  barColor="var(--color-primary-light)"
+                  textColor="#ffffff"
+                  labelColor="var(--color-text-on-dark-muted)"
+                />
+              </div>
             )}
-          </p>
+            <Link
+              to="/profile/settings"
+              className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[12px] font-medium text-text-on-dark backdrop-blur transition-colors hover:border-white/30 hover:bg-white/15"
+            >
+              Adjust
+            </Link>
+          </div>
         </div>
+
+        <div className="mt-3 border-t border-white/10 pt-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-on-dark-muted">
+              This week
+            </p>
+            <p className="flex items-center gap-1 text-[11.5px] text-text-on-dark-secondary">
+              <span
+                className="emoji-flicker text-[13px] leading-none"
+                aria-hidden="true"
+              >
+                🔥
+              </span>
+              {streak > 0 ? (
+                <span>
+                  <span className="font-semibold text-white">{streak}</span>{" "}
+                  day streak
+                </span>
+              ) : (
+                <span>No streak yet</span>
+              )}
+            </p>
+          </div>
 
         <ol
           className="mt-2 grid grid-cols-7 gap-1.5"
@@ -1019,7 +1033,7 @@ const WeeklyGoalBlock = () => {
           {learnerQuery.isLoading
             ? week.map((day) => (
                 <li key={day.key} className="flex justify-center">
-                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <div className="h-8 w-8 animate-pulse rounded-full bg-white/10" />
                 </li>
               ))
             : week.map((day) => (
@@ -1054,10 +1068,10 @@ const WeeklyGoalBlock = () => {
                       }`}
                       className={
                         day.isToday
-                          ? "flex h-8 w-8 items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-primary-soft text-[12px] font-bold text-primary-strong"
+                          ? "flex h-8 w-8 items-center justify-center rounded-full border-2 border-dashed border-primary-light/60 bg-primary/15 text-[12px] font-bold text-primary-light"
                           : day.isFuture
-                            ? "flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-line text-[12px] font-medium text-text-muted/45"
-                            : "flex h-8 w-8 items-center justify-center rounded-full border border-line bg-canvas text-[12px] font-medium text-text-muted"
+                            ? "flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-white/15 text-[12px] font-medium text-text-on-dark-muted/50"
+                            : "flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-[12px] font-medium text-text-on-dark-muted"
                       }
                     >
                       {day.letter}
@@ -1067,7 +1081,7 @@ const WeeklyGoalBlock = () => {
               ))}
         </ol>
 
-        <p className="mt-2 flex items-center gap-1.5 text-[11.5px] leading-4 text-text-muted">
+        <p className="mt-2 flex items-center gap-1.5 text-[11.5px] leading-4 text-text-on-dark-secondary">
           <span
             className="emoji-bob text-[13px] leading-none"
             aria-hidden="true"
@@ -1076,6 +1090,7 @@ const WeeklyGoalBlock = () => {
           </span>
           {motivation.text}
         </p>
+        </div>
       </div>
     </section>
   );

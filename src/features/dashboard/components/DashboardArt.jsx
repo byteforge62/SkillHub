@@ -122,7 +122,15 @@ export const ProgressRing = ({
 };
 
 /** Ring with the weekly goal hours in the middle and a small "h" unit. */
-export const GoalRing = ({ hours = 0, size = 56, strokeWidth = 4 }) => {
+export const GoalRing = ({
+  hours = 0,
+  size = 56,
+  strokeWidth = 4,
+  trackColor = "var(--color-sage)",
+  barColor = "var(--color-primary)",
+  textColor = "var(--color-text-primary)",
+  labelColor = "var(--color-text-muted)",
+}) => {
   const radius = (size - strokeWidth) / 2;
 
   return (
@@ -139,7 +147,7 @@ export const GoalRing = ({ hours = 0, size = 56, strokeWidth = 4 }) => {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="var(--color-sage)"
+        stroke={trackColor}
         strokeWidth={strokeWidth}
       />
       <path
@@ -147,7 +155,7 @@ export const GoalRing = ({ hours = 0, size = 56, strokeWidth = 4 }) => {
           size / 2 + radius * Math.sin((Math.PI * 2) / 3)
         } ${size / 2 - radius * Math.cos((Math.PI * 2) / 3)}`}
         fill="none"
-        stroke="var(--color-primary)"
+        stroke={barColor}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
@@ -158,7 +166,7 @@ export const GoalRing = ({ hours = 0, size = 56, strokeWidth = 4 }) => {
         dominantBaseline="central"
         fontSize={size * 0.32}
         fontWeight="600"
-        fill="var(--color-text-primary)"
+        fill={textColor}
       >
         {hours}
       </text>
@@ -167,7 +175,7 @@ export const GoalRing = ({ hours = 0, size = 56, strokeWidth = 4 }) => {
         y="70%"
         textAnchor="middle"
         fontSize={size * 0.16}
-        fill="var(--color-text-muted)"
+        fill={labelColor}
       >
         h/wk
       </text>
