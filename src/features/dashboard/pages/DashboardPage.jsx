@@ -65,13 +65,13 @@ const lessonBeads = (done = 0, total = 0) => {
 const levelTone = (level) => {
   switch (String(level || "").toLowerCase()) {
     case "beginner":
-      return "bg-primary-soft text-primary-strong";
+      return "border-primary-light/30 bg-primary/15 text-primary-light";
     case "intermediate":
-      return "bg-warning-soft text-warning";
+      return "border-amber-300/30 bg-amber-300/15 text-amber-200";
     case "advanced":
-      return "bg-error-soft text-error";
+      return "border-rose-300/30 bg-rose-300/15 text-rose-200";
     default:
-      return "bg-sage text-text-secondary";
+      return "border-white/15 bg-white/10 text-text-on-dark-secondary";
   }
 };
 
@@ -185,6 +185,9 @@ export const DashboardPage = () => {
         (right.enrollmentCount ?? 0) - (left.enrollmentCount ?? 0),
     )
     .slice(0, 4);
+
+  const firstCurated = curated[0];
+  const curatedCover = firstCurated?.thumbnail || firstCurated?.imageUrl || null;
 
   const events = (eventsQuery.data?.data ?? [])
     .filter((event) => new Date(event.date) > new Date())
@@ -588,93 +591,123 @@ export const DashboardPage = () => {
               </div>
             </section>
 
-            <Panel
-              title="Popular right now"
-              action={
-                <Link
-                  to="/courses"
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-primary-strong hover:underline"
-                >
-                  Catalog
-                  <ArrowUpRight size={11} aria-hidden="true" />
-                </Link>
-              }
-            >
-              {coursesQuery.isLoading ? (
-                <div className="space-y-2">
-                  {[0, 1, 2].map((item) => (
-                    <Skeleton key={item} className="h-14 rounded-[10px]" />
-                  ))}
+            <section className="relative flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
+              <div className="absolute inset-0" aria-hidden="true">
+                {curatedCover ? (
+                  <img
+                    src={curatedCover}
+                    alt=""
+                    className="h-full w-full scale-110 object-cover opacity-25 blur-xl"
+                    loading="lazy"
+                  />
+                ) : (
+                  <SprigArt className="absolute -bottom-12 -right-10 h-[240px] w-[240px] text-white/10" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
+              </div>
+
+              <div className="relative flex min-h-0 flex-1 flex-col p-4">
+                <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2">
+                  <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                    <LeafGlyph
+                      size={14}
+                      className="shrink-0 text-primary-light"
+                    />
+                    Popular right now
+                  </h2>
+
+                  <Link
+                    to="/courses"
+                    aria-label="Open Catalog"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[12px] font-medium text-text-on-dark backdrop-blur transition-colors hover:border-white/30 hover:bg-white/15"
+                  >
+                    Catalog
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
                 </div>
-              ) : curated.length > 0 ? (
-                <ul className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
-                  {curated.map((course) => {
-                    const cover = course.thumbnail || course.imageUrl;
 
-                    return (
-                      <li key={course._id}>
-                        <Link
-                          to={`/courses/${course._id}`}
-                          className="group flex items-center gap-3 rounded-[10px] border border-transparent px-2 py-2 transition-colors hover:border-line hover:bg-mint-soft/60"
-                        >
-                          <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-[9px] bg-forest-deep">
-                            {cover ? (
-                              <img
-                                src={cover}
-                                alt=""
-                                loading="lazy"
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
-                              />
-                            ) : (
-                              <span className="flex h-full w-full items-center justify-center font-display text-[16px] font-bold text-white/85">
-                                {coverInitial(course.title)}
-                              </span>
-                            )}
-                          </span>
+                {coursesQuery.isLoading ? (
+                  <div className="space-y-2">
+                    {[0, 1, 2].map((item) => (
+                      <div
+                        key={item}
+                        className="h-14 animate-pulse rounded-[10px] bg-white/10"
+                      />
+                    ))}
+                  </div>
+                ) : curated.length > 0 ? (
+                  <ul className="-mr-1 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+                    {curated.map((course) => {
+                      const cover = course.thumbnail || course.imageUrl;
 
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
-                              {course.title}
-                            </span>
-
-                            <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] text-text-muted">
-                              {course.level && (
-                                <span
-                                  className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold ${levelTone(course.level)}`}
-                                >
-                                  {course.level}
+                      return (
+                        <li key={course._id}>
+                          <Link
+                            to={`/courses/${course._id}`}
+                            className="group flex items-center gap-3 rounded-[10px] border border-white/10 bg-white/[0.06] px-2.5 py-2 backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/[0.12]"
+                          >
+                            <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-[9px] bg-forest-mid ring-1 ring-white/15">
+                              {cover ? (
+                                <img
+                                  src={cover}
+                                  alt=""
+                                  loading="lazy"
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                                />
+                              ) : (
+                                <span className="flex h-full w-full items-center justify-center font-display text-[16px] font-bold text-white/85">
+                                  {coverInitial(course.title)}
                                 </span>
                               )}
-                              <span className="truncate">
-                                {[
-                                  course.category?.name,
-                                  course.lessonCount
-                                    ? `${course.lessonCount} lessons`
-                                    : null,
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")}
+                            </span>
+
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] font-semibold text-white">
+                                {course.title}
+                              </span>
+
+                              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] text-text-on-dark-muted">
+                                {course.level && (
+                                  <span
+                                    className={`shrink-0 whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-semibold ${levelTone(course.level)}`}
+                                  >
+                                    {course.level}
+                                  </span>
+                                )}
+                                <span className="truncate">
+                                  {[
+                                    course.category?.name,
+                                    course.lessonCount
+                                      ? `${course.lessonCount} lessons`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </span>
                               </span>
                             </span>
-                          </span>
 
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text-secondary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
-                            <ArrowUpRight size={13} aria-hidden="true" />
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="flex items-start gap-2 text-[13px] text-text-muted">
-                  <LeafGlyph size={16} className="mt-0.5 shrink-0 text-primary/60" />
-                  {catalog.length > 0
-                    ? "You are enrolled in every published course."
-                    : "New courses will appear here once they are published."}
-                </p>
-              )}
-            </Panel>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-text-on-dark backdrop-blur transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
+                              <ArrowUpRight size={13} aria-hidden="true" />
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="flex items-start gap-2 text-[13px] text-text-on-dark-muted">
+                    <LeafGlyph
+                      size={16}
+                      className="mt-0.5 shrink-0 text-primary-light/70"
+                    />
+                    {catalog.length > 0
+                      ? "You are enrolled in every published course."
+                      : "New courses will appear here once they are published."}
+                  </p>
+                )}
+              </div>
+            </section>
           </div>
         </div>
 

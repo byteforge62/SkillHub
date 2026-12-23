@@ -239,7 +239,7 @@ export const docCategories = [
               { label: "Top bar: page title, date, active, lessons done and finished counts, and the Resume button", x: 67, y: 4 },
               { label: "Continue learning: course cover background, next lesson, progress ring and Resume, Save and Notes buttons", x: 53, y: 31 },
               { label: "Also in progress: cover, next lesson and lesson beads for your other active courses", x: 43, y: 56 },
-              { label: "Popular right now: course covers, level pills and categories for courses you have not joined", x: 70, y: 42 },
+              { label: "Popular right now: course covers, level pills and categories for courses you have not joined", x: 69, y: 68 },
               { label: "Weekly study goal: goal ring, active day dots and streak", x: 94, y: 26 },
               { label: "Upcoming events: next sessions with date, time and host", x: 90, y: 60 },
             ],
