@@ -14,10 +14,14 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import Input, { Textarea } from "@/components/ui/Input";
+import { fieldStyles } from "@/components/ui/fieldStyles";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
+import { cn } from "@/lib/cn";
 
 import { cancelEvent, createEvent, getMyEvents, updateEvent } from "../api/eventsApi";
+import { EVENT_CATEGORIES, categoryOf } from "../categories";
+import { EventGlyph } from "../components/EventArt";
 import {
   formatEventDate,
   localDateTimeToIso,
@@ -28,6 +32,7 @@ const emptyForm = {
   title: "",
   description: "",
   date: "",
+  category: "workshop",
   location: "",
   banner: "",
 };
@@ -93,6 +98,7 @@ export const EventManagementPage = () => {
       title: event.title || "",
       description: event.description || "",
       date: toLocalDateTimeInput(event.date),
+      category: event.category || "workshop",
       location: event.location || "",
       banner: event.banner || "",
     });
@@ -192,6 +198,34 @@ export const EventManagementPage = () => {
               />
             </div>
 
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="event-category"
+                className="text-[13px] font-medium text-text-secondary"
+              >
+                Category
+              </label>
+              <select
+                id="event-category"
+                name="category"
+                value={form.category}
+                onChange={(event) =>
+                  updateFormField("category", event.target.value)
+                }
+                className={cn(fieldStyles(false), "h-11")}
+              >
+                {EVENT_CATEGORIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[12.5px] leading-snug text-text-muted">
+                Shown as a pill on the event and as an SVG glyph on the
+                calendar.
+              </p>
+            </div>
+
             <Input
               label="Banner image URL"
               type="url"
@@ -270,6 +304,7 @@ export const EventManagementPage = () => {
 
             {events.map((event) => {
               const status = event.status || "published";
+              const category = categoryOf(event.category);
 
               return (
                 <Card key={event._id} className="p-5">
@@ -291,6 +326,11 @@ export const EventManagementPage = () => {
                     <MapPin size={11} aria-hidden="true" />
                     <span className="truncate">{event.location}</span>
                   </p>
+
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-sage px-2 py-0.5 text-[11px] font-medium text-primary-strong">
+                    <EventGlyph category={category.value} size={11} />
+                    {category.label}
+                  </span>
 
                   {status !== "cancelled" && (
                     <div className="mt-4 flex flex-wrap gap-2">

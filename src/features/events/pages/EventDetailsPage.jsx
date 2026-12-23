@@ -9,6 +9,8 @@ import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import { formatEventDate } from "../utils/eventDate";
 import { getEventById, rsvpEvent } from "../api/eventsApi";
+import { categoryOf } from "../categories";
+import { EventGlyph } from "../components/EventArt";
 
 const timeOf = (value) => {
   const date = new Date(value);
@@ -75,6 +77,7 @@ export const EventDetailsPage = () => {
   }
 
   const event = eventResponse.data;
+  const eventCategory = categoryOf(event.category);
   const isGoing =
     event.isRegistered ||
     (rsvpMutation.data?.data?._id === event._id &&
@@ -92,6 +95,11 @@ export const EventDetailsPage = () => {
         </Link>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-sage px-2 py-1 text-[12px] font-medium text-primary-strong">
+            <EventGlyph category={eventCategory.value} size={12} />
+            {eventCategory.label}
+          </span>
+
           <Badge variant="sage" size="sm" icon={CalendarDays}>
             {formatEventDate(event.date)}
           </Badge>

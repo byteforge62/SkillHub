@@ -719,21 +719,27 @@ export const docCategories = [
           { type: "h2", text: "Events and workshops" },
           {
             type: "p",
-            text: "Events are scheduled sessions with a date, a host and a location. The **Events** page lists upcoming sessions. Open one to read the full description and session details.",
+            text: "Events are scheduled sessions with a date, a category, a host and a location. Each event has one category: **Workshop**, **Webinar**, **Study group**, **Meetup**, **Ask me anything** or **Hackathon**. The **Events** page lists upcoming sessions. Open one to read the full description and session details. Use the category chips to filter, and switch between **List** and **Calendar** views. The calendar shows each event name on its date with a small SVG category glyph, and the arrows or **Today** move between months.",
           },
           {
             type: "screenshot",
             src: "/docs/events-list.png",
-            alt: "Events page listing upcoming workshops",
-            caption: "Each event card shows its date, host and registration count.",
+            alt: "Events page in calendar view with category chips and events shown on their dates with SVG category glyphs",
+            caption: "Category chips filter both views. The calendar shows each event name and category glyph on its date.",
             description:
-              "Open the Events page with three or more upcoming events and capture the list.",
+              "Open the Events page, switch to Calendar view and capture the category chips together with the month grid.",
+            annotations: [
+              { label: "Category chips filter the list and the calendar", x: 30, y: 8 },
+              { label: "Switch between List and Calendar views", x: 93, y: 14 },
+              { label: "Move between months or jump back to Today", x: 91, y: 28 },
+              { label: "Each date shows the event name with its category SVG glyph", x: 25, y: 63 },
+            ],
           },
           { type: "h3", text: "Attend an event" },
           {
             type: "list",
             items: [
-              "Open an event to see the date, time, location, host, seats left and attendee count.",
+              "Open an event to see its category, date, time, location, host, seats left and attendee count.",
               "Click **RSVP** to register. The attendee count updates after the server confirms.",
               "If an event was cancelled or removed, the page says so and links back to all events.",
             ],
@@ -748,7 +754,7 @@ export const docCategories = [
             items: [
               {
                 title: "Create a draft",
-                text: "Fill in the title, description, date and time, location and optional banner link, then save. New events start as drafts.",
+                text: "Fill in the title, description, category, date and time, location and banner link, then save. New events start as drafts.",
               },
               {
                 title: "Publish",

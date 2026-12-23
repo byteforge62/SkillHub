@@ -19,7 +19,7 @@ file exists.
 | `resources-library.png` | Resources page with the dark library header, share form, live preview and recently added list. |
 | `skill-paths.png` | Skill paths map with at least five published courses. |
 | `study-room.png` | Study room with shared note, participants and connection badge. |
-| `events-list.png` | Events page with three or more upcoming events. |
+| `events-list.png` | Events page in calendar view with category chips and events shown on their dates with category glyphs. |
 | `community-discussion.png` | Community discussion feed with dark post cards, comments, reaction controls and the room pulse panel. |
 | `tools-library.png` | Tools page with all seven tool cards. |
 | `activity-feed.png` | Activity page with notifications and the activity feed. |
