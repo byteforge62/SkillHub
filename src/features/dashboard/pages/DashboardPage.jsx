@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight,
   ArrowUpRight,
   Bookmark,
   CalendarDays,
@@ -13,7 +12,6 @@ import {
 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
-import ProgressBar from "@/components/ui/ProgressBar";
 import Skeleton from "@/components/ui/Skeleton";
 
 import useMyEnrollments from "@/features/enrollment/hooks/useEnrollment";
@@ -42,6 +40,43 @@ const courseOf = (enrollment) =>
 
 const clampProgress = (value) =>
   Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
+
+const MAX_LESSON_BEADS = 8;
+
+/**
+ * One bead per lesson for short courses; longer courses scale the beads down
+ * to eight so a row never turns into a dotted line.
+ */
+const lessonBeads = (done = 0, total = 0) => {
+  if (!total) return [];
+
+  const safeDone = Math.max(0, Math.min(done, total));
+  const count = Math.min(total, MAX_LESSON_BEADS);
+  const filled =
+    total <= MAX_LESSON_BEADS
+      ? safeDone
+      : Math.round((safeDone / total) * count);
+
+  return Array.from({ length: count }, (_, index) =>
+    index < filled ? "done" : index === filled ? "next" : "todo",
+  );
+};
+
+const levelTone = (level) => {
+  switch (String(level || "").toLowerCase()) {
+    case "beginner":
+      return "bg-primary-soft text-primary-strong";
+    case "intermediate":
+      return "bg-warning-soft text-warning";
+    case "advanced":
+      return "bg-error-soft text-error";
+    default:
+      return "bg-sage text-text-secondary";
+  }
+};
+
+const coverInitial = (title) =>
+  (title || "C").trim().charAt(0).toUpperCase() || "C";
 
 const formatMinutes = (minutes) => {
   const value = Number(minutes) || 0;
@@ -400,15 +435,33 @@ export const DashboardPage = () => {
           )}
 
           <div className="grid min-h-0 flex-1 gap-3.5 md:grid-cols-2">
-            <Panel title="Also in progress">
+            <Panel
+              title="Also in progress"
+              action={
+                <span className="flex items-center gap-2">
+                  {otherActive.length > 0 && (
+                    <span className="rounded-full bg-sage px-2 py-0.5 text-[11px] font-semibold tabular-nums text-primary-strong">
+                      {otherActive.length} active
+                    </span>
+                  )}
+                  <Link
+                    to="/learning"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-primary-strong hover:underline"
+                  >
+                    My learning
+                    <ArrowUpRight size={11} aria-hidden="true" />
+                  </Link>
+                </span>
+              }
+            >
               {enrollmentsQuery.isLoading ? (
                 <div className="space-y-2">
                   {[0, 1, 2].map((item) => (
-                    <Skeleton key={item} className="h-10 rounded-[8px]" />
+                    <Skeleton key={item} className="h-14 rounded-[10px]" />
                   ))}
                 </div>
               ) : otherActive.length > 0 ? (
-                <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto pr-1">
+                <ul className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
                   {otherActive.map((enrollment) => {
                     const course = courseOf(enrollment);
                     const value = clampProgress(enrollment.progress);
@@ -416,34 +469,75 @@ export const DashboardPage = () => {
                       enrollment.currentLesson ?? enrollment.lastAccessedLesson;
                     const total =
                       enrollment.totalLessons ?? course?.lessonCount ?? 0;
+                    const done = enrollment.completedLessonsCount ?? 0;
+                    const cover = course?.thumbnail || course?.imageUrl;
+                    const beads = lessonBeads(done, total);
 
                     return (
                       <li key={enrollment._id}>
                         <Link
                           to={course?._id ? `/learning/${course._id}` : "/learning"}
-                          className="group flex items-center gap-3 py-2 transition-colors hover:bg-sage/40 sm:px-1.5"
+                          className="group flex items-center gap-3 rounded-[10px] border border-transparent px-2 py-2 transition-colors hover:border-line hover:bg-mint-soft/60"
                         >
+                          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[9px] bg-forest-deep">
+                            {cover ? (
+                              <img
+                                src={cover}
+                                alt=""
+                                loading="lazy"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                              />
+                            ) : (
+                              <span className="flex h-full w-full items-center justify-center font-display text-[16px] font-bold text-white/85">
+                                {coverInitial(course?.title)}
+                              </span>
+                            )}
+                          </span>
+
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
-                              {course?.title || "Course"}
+                            <span className="flex items-baseline justify-between gap-2">
+                              <span className="truncate text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
+                                {course?.title || "Course"}
+                              </span>
+                              <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary-strong">
+                                {value}%
+                              </span>
                             </span>
-                            <span className="block truncate text-[11.5px] text-text-muted">
-                              {nextLesson?.title || "Next lesson ready"}
+
+                            <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-text-muted">
+                              <Play
+                                size={10}
+                                className="shrink-0 text-primary/70"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">
+                                {nextLesson?.title || "Next lesson ready"}
+                              </span>
+                            </span>
+
+                            <span className="mt-1.5 flex items-center gap-2">
+                              <span
+                                className="flex flex-1 items-center gap-[3px]"
+                                aria-hidden="true"
+                              >
+                                {beads.map((state, index) => (
+                                  <span
+                                    key={index}
+                                    className={`h-[5px] flex-1 rounded-full ${
+                                      state === "done"
+                                        ? "bg-primary"
+                                        : state === "next"
+                                          ? "bg-primary-light"
+                                          : "bg-sage-200"
+                                    }`}
+                                  />
+                                ))}
+                              </span>
+                              <span className="shrink-0 text-[10.5px] tabular-nums text-text-muted">
+                                {done}/{total || "—"}
+                              </span>
                             </span>
                           </span>
-
-                          <span className="flex w-[110px] shrink-0 items-center gap-2">
-                            <ProgressBar value={value} size="sm" className="flex-1" />
-                            <span className="shrink-0 text-[11.5px] tabular-nums text-text-muted">
-                              {enrollment.completedLessonsCount ?? 0}/{total || "—"}
-                            </span>
-                          </span>
-
-                          <ArrowRight
-                            size={13}
-                            className="hidden shrink-0 text-text-muted group-hover:text-primary-strong sm:block"
-                            aria-hidden="true"
-                          />
                         </Link>
                       </li>
                     );
@@ -458,7 +552,7 @@ export const DashboardPage = () => {
             </Panel>
 
             <Panel
-              title="Not enrolled yet"
+              title="Popular right now"
               action={
                 <Link
                   to="/courses"
@@ -472,42 +566,68 @@ export const DashboardPage = () => {
               {coursesQuery.isLoading ? (
                 <div className="space-y-2">
                   {[0, 1, 2].map((item) => (
-                    <Skeleton key={item} className="h-10 rounded-[8px]" />
+                    <Skeleton key={item} className="h-14 rounded-[10px]" />
                   ))}
                 </div>
               ) : curated.length > 0 ? (
-                <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto pr-1">
-                  {curated.map((course) => (
-                    <li key={course._id}>
-                      <Link
-                        to={`/courses/${course._id}`}
-                        className="group flex items-center gap-3 py-2 transition-colors hover:bg-sage/40 sm:px-1.5"
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium text-text-primary group-hover:text-primary-strong">
-                            {course.title}
-                          </span>
-                          <span className="block truncate text-[11.5px] text-text-muted">
-                            {[
-                              course.category?.name,
-                              course.level,
-                              course.lessonCount
-                                ? `${course.lessonCount} lessons`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </span>
-                        </span>
+                <ul className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+                  {curated.map((course) => {
+                    const cover = course.thumbnail || course.imageUrl;
 
-                        <ArrowRight
-                          size={13}
-                          className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </li>
-                  ))}
+                    return (
+                      <li key={course._id}>
+                        <Link
+                          to={`/courses/${course._id}`}
+                          className="group flex items-center gap-3 rounded-[10px] border border-transparent px-2 py-2 transition-colors hover:border-line hover:bg-mint-soft/60"
+                        >
+                          <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-[9px] bg-forest-deep">
+                            {cover ? (
+                              <img
+                                src={cover}
+                                alt=""
+                                loading="lazy"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                              />
+                            ) : (
+                              <span className="flex h-full w-full items-center justify-center font-display text-[16px] font-bold text-white/85">
+                                {coverInitial(course.title)}
+                              </span>
+                            )}
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-semibold text-text-primary group-hover:text-primary-strong">
+                              {course.title}
+                            </span>
+
+                            <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] text-text-muted">
+                              {course.level && (
+                                <span
+                                  className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold ${levelTone(course.level)}`}
+                                >
+                                  {course.level}
+                                </span>
+                              )}
+                              <span className="truncate">
+                                {[
+                                  course.category?.name,
+                                  course.lessonCount
+                                    ? `${course.lessonCount} lessons`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            </span>
+                          </span>
+
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text-secondary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
+                            <ArrowUpRight size={13} aria-hidden="true" />
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p className="flex items-start gap-2 text-[13px] text-text-muted">
