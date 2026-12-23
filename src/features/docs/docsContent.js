@@ -769,15 +769,21 @@ export const docCategories = [
           { type: "h2", text: "Communities" },
           {
             type: "p",
-            text: "Communities are discussion rooms grouped by discipline. Anyone signed in can read public threads. Join a community to post, comment and react.",
+            text: "Communities are discussion rooms grouped by discipline. Anyone signed in can read public threads. Join a community to post, comment and react. The room page shows the feed in dark cards, with a Room pulse panel for members, posts and live status.",
           },
           {
             type: "screenshot",
             src: "/docs/community-discussion.png",
-            alt: "Community page with a discussion post, comments and reaction controls",
+            alt: "Community discussion feed with dark post cards, comments, reaction controls and the room pulse panel",
             caption: "Posts, comments and likes update live for members who are online.",
             description:
-              "Open a community with at least one post and two comments; capture the discussion feed.",
+              "Open a community with at least one post and two comments, scroll to the Discussion heading and capture the feed.",
+            annotations: [
+              { label: "Room pulse: members, posts and live feed status", x: 87, y: 17 },
+              { label: "Post card: like and comment controls sit under each post", x: 24, y: 31 },
+              { label: "Comments stay inside the post as tinted rows", x: 48, y: 41 },
+              { label: "Type a comment and click Comment", x: 44, y: 52 },
+            ],
           },
           {
             type: "list",
