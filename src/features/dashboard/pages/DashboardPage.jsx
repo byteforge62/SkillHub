@@ -222,141 +222,180 @@ export const DashboardPage = () => {
       {/* Main cockpit — fills the rest of the screen, lists scroll inside */}
       <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-12">
         <div className="flex min-h-0 flex-col gap-3.5 lg:col-span-8">
-          <Panel
-            title="Continue learning"
-            className="shrink-0"
-            decor={<SprigArt className="h-full w-full" />}
-            action={
-              <Link
-                to="/learning"
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary-strong hover:underline"
-              >
-                All courses
-                <ArrowUpRight size={11} aria-hidden="true" />
-              </Link>
-            }
-          >
-            {enrollmentsQuery.isLoading ? (
-              <div className="space-y-2 py-1">
-                <Skeleton className="h-4 w-2/3" />
-                <Skeleton className="h-1.5 w-full rounded-full" />
-                <Skeleton className="h-8 w-48" />
-              </div>
-            ) : enrollmentsQuery.isError ? (
-              <div className="flex items-center justify-between gap-3 py-2">
-                <p className="text-[13px] text-text-muted">
-                  Your workspace could not load.
-                </p>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => enrollmentsQuery.refetch()}
+          {enrollmentsQuery.isLoading ||
+          enrollmentsQuery.isError ||
+          !spotlight ? (
+            <Panel
+              title="Continue learning"
+              className="shrink-0"
+              decor={<SprigArt className="h-full w-full" />}
+              action={
+                <Link
+                  to="/learning"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-primary-strong hover:underline"
                 >
-                  Try again
-                </Button>
+                  All courses
+                  <ArrowUpRight size={11} aria-hidden="true" />
+                </Link>
+              }
+            >
+              {enrollmentsQuery.isLoading ? (
+                <div className="space-y-2 py-1">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-1.5 w-full rounded-full" />
+                  <Skeleton className="h-8 w-48" />
+                </div>
+              ) : enrollmentsQuery.isError ? (
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <p className="text-[13px] text-text-muted">
+                    Your workspace could not load.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => enrollmentsQuery.refetch()}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <p className="text-[13px] text-text-muted">
+                    No active course yet. Enrol in a course to start.
+                  </p>
+                  <Button
+                    as={Link}
+                    to="/courses"
+                    size="sm"
+                    iconRight={ArrowUpRight}
+                  >
+                    Browse courses
+                  </Button>
+                </div>
+              )}
+            </Panel>
+          ) : (
+            <section className="relative shrink-0 overflow-hidden rounded-[14px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
+              <div className="absolute inset-0" aria-hidden="true">
+                {media ? (
+                  <img
+                    src={media}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <SprigArt className="absolute -right-10 -top-12 h-[280px] w-[280px] text-white/10" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-r from-[#08241c] via-[#08241c]/85 to-[#08241c]/35" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08241c]/80 via-transparent to-[#08241c]/30" />
               </div>
-            ) : spotlight ? (
-              <div className="flex items-center gap-4">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] text-text-muted">
-                    {spotlightCourse?.title || "Course"}
-                    {lesson?.sectionTitle ? ` · ${lesson.sectionTitle}` : ""}
-                  </p>
-                  <h3 className="mt-0.5 truncate text-[17px] font-semibold leading-[1.3] tracking-[-0.02em] text-text-primary">
-                    {lesson?.title || spotlightCourse?.title || "Your next lesson"}
-                  </h3>
-                  <p className="mt-0.5 truncate text-[12px] text-text-secondary">
-                    Lesson {lesson?.index ?? 1} of {totalLessons || "—"} ·{" "}
-                    {instructor} ·{" "}
-                    {lesson?.duration
-                      ? formatMinutes(lesson.duration)
-                      : formatMinutes(spotlight?.minutesRemaining)}
-                  </p>
 
-                  <p className="mt-2 text-[11.5px] text-text-muted">
-                    <span className="font-semibold text-text-primary">
-                      {doneLessons} of {totalLessons || "—"}
-                    </span>{" "}
-                    lessons complete
-                  </p>
+              <div className="relative flex flex-col gap-4 p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                    <LeafGlyph size={14} className="shrink-0 text-primary-light" />
+                    Continue learning
+                  </h2>
 
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    <Button
-                      as={Link}
-                      to={
-                        spotlightCourse?._id
-                          ? `/learning/${spotlightCourse._id}`
-                          : "/learning"
-                      }
-                      size="sm"
-                      iconLeft={Play}
-                    >
-                      Resume lesson
-                    </Button>
+                  <Link
+                    to="/learning"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[12px] font-medium text-text-on-dark backdrop-blur transition-colors hover:border-white/30 hover:bg-white/15"
+                  >
+                    All courses
+                    <ArrowUpRight size={11} aria-hidden="true" />
+                  </Link>
+                </div>
 
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      iconLeft={Bookmark}
-                      loading={saveMutation.isPending}
-                      onClick={() => saveMutation.mutate(spotlight._id)}
-                      aria-pressed={Boolean(spotlight.saved)}
-                      className={spotlight.saved ? "!text-primary-strong" : ""}
-                    >
-                      {spotlight.saved ? "Saved" : "Save"}
-                    </Button>
+                <div className="flex items-end justify-between gap-4 sm:gap-6">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[12.5px] font-medium text-text-on-dark-secondary">
+                      {spotlightCourse?.title || "Course"}
+                      {lesson?.sectionTitle ? ` · ${lesson.sectionTitle}` : ""}
+                    </p>
+                    <h3 className="mt-1 line-clamp-2 font-display text-[22px] font-bold leading-[1.2] tracking-[-0.025em] text-white sm:text-[26px]">
+                      {lesson?.title ||
+                        spotlightCourse?.title ||
+                        "Your next lesson"}
+                    </h3>
+                    <p className="mt-1.5 truncate text-[12.5px] text-text-on-dark-secondary">
+                      Lesson {lesson?.index ?? 1} of {totalLessons || "—"} ·{" "}
+                      {instructor} ·{" "}
+                      {lesson?.duration
+                        ? formatMinutes(lesson.duration)
+                        : formatMinutes(spotlight?.minutesRemaining)}
+                    </p>
 
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      iconLeft={NotebookPen}
-                      onClick={() =>
-                        setNotesFor({
-                          enrollmentId: spotlight._id,
-                          lesson,
-                          courseTitle: spotlightCourse?.title,
-                        })
-                      }
-                      disabled={!lesson?._id}
-                    >
-                      Notes
-                    </Button>
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <Button
+                        as={Link}
+                        to={
+                          spotlightCourse?._id
+                            ? `/learning/${spotlightCourse._id}`
+                            : "/learning"
+                        }
+                        size="sm"
+                        iconLeft={Play}
+                      >
+                        Resume lesson
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="onDark"
+                        iconLeft={Bookmark}
+                        loading={saveMutation.isPending}
+                        onClick={() => saveMutation.mutate(spotlight._id)}
+                        aria-pressed={Boolean(spotlight.saved)}
+                        className={
+                          spotlight.saved
+                            ? "!border-primary-light/50 !bg-primary/25 !text-white"
+                            : ""
+                        }
+                      >
+                        {spotlight.saved ? "Saved" : "Save"}
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="onDark"
+                        iconLeft={NotebookPen}
+                        onClick={() =>
+                          setNotesFor({
+                            enrollmentId: spotlight._id,
+                            lesson,
+                            courseTitle: spotlightCourse?.title,
+                          })
+                        }
+                        disabled={!lesson?._id}
+                      >
+                        Notes
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-col items-center gap-2">
+                    <div className="flex items-center justify-center rounded-full border border-white/15 bg-white/10 p-2.5 backdrop-blur">
+                      <ProgressRing
+                        value={progress}
+                        size={64}
+                        strokeWidth={5}
+                        trackColor="rgba(255, 255, 255, 0.2)"
+                        barColor="var(--color-primary-light)"
+                        textColor="#ffffff"
+                      />
+                    </div>
+                    <p className="hidden text-center text-[11.5px] leading-4 text-text-on-dark-muted sm:block">
+                      <span className="font-semibold text-white">
+                        {doneLessons} of {totalLessons || "—"}
+                      </span>{" "}
+                      lessons complete
+                    </p>
                   </div>
                 </div>
-
-                <ProgressRing value={progress} size={58} />
-
-                <div className="relative hidden h-[128px] w-[170px] shrink-0 overflow-hidden rounded-[10px] bg-forest-deep xl:block">
-                  {media ? (
-                    <img
-                      src={media}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex flex-col justify-between p-3">
-                      <span className="truncate text-[11px] text-white/60">
-                        {spotlightCourse?.category?.name || "Track"}
-                      </span>
-                      <p className="line-clamp-2 text-[12px] leading-snug text-white/85">
-                        {lesson?.sectionTitle || spotlightCourse?.title}
-                      </p>
-                    </div>
-                  )}
-                </div>
               </div>
-            ) : (
-              <div className="flex items-center justify-between gap-3 py-2">
-                <p className="text-[13px] text-text-muted">
-                  No active course yet. Enrol in a course to start.
-                </p>
-                <Button as={Link} to="/courses" size="sm" iconRight={ArrowUpRight}>
-                  Browse courses
-                </Button>
-              </div>
-            )}
-          </Panel>
+            </section>
+          )}
 
           <div className="grid min-h-0 flex-1 gap-3.5 md:grid-cols-2">
             <Panel title="Also in progress">

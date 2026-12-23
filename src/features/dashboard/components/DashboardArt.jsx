@@ -65,7 +65,14 @@ export const SprigArt = ({ className }) => (
 );
 
 /** Circular progress ring with the percentage in the middle. */
-export const ProgressRing = ({ value = 0, size = 54, strokeWidth = 4 }) => {
+export const ProgressRing = ({
+  value = 0,
+  size = 54,
+  strokeWidth = 4,
+  trackColor = "var(--color-sage)",
+  barColor = "var(--color-primary)",
+  textColor = "var(--color-text-primary)",
+}) => {
   const clamped = Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -84,7 +91,7 @@ export const ProgressRing = ({ value = 0, size = 54, strokeWidth = 4 }) => {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="var(--color-sage)"
+        stroke={trackColor}
         strokeWidth={strokeWidth}
       />
       <circle
@@ -92,7 +99,7 @@ export const ProgressRing = ({ value = 0, size = 54, strokeWidth = 4 }) => {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="var(--color-primary)"
+        stroke={barColor}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeDasharray={circumference}
@@ -106,7 +113,7 @@ export const ProgressRing = ({ value = 0, size = 54, strokeWidth = 4 }) => {
         dominantBaseline="central"
         fontSize={size * 0.24}
         fontWeight="600"
-        fill="var(--color-text-primary)"
+        fill={textColor}
       >
         {clamped}%
       </text>
