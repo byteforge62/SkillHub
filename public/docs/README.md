@@ -8,7 +8,7 @@ file exists.
 | --- | --- |
 | `landing-page.png` | Public home page hero with the floating course, tool and workshop cards (1440px wide). |
 | `register-account.png` | Create account form with sample name, email and password filled in. |
-| `dashboard-overview.png` | Signed-in dashboard with greeting, stats, quick actions and Continue learning. |
+| `dashboard-overview.png` | Signed-in dashboard with top bar, Continue learning card, Also in progress, Popular right now, weekly goal dots and upcoming events. |
 | `workspace-sidebar.png` | Open workspace sidebar with the Dashboard row active. |
 | `course-catalog.png` | Courses page with search, filters and at least six course cards. |
 | `learning-workspace.png` | A lesson open in the learning workspace with the outline and Mark lesson complete. |
