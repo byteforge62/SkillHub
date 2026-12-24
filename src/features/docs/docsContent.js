@@ -664,7 +664,7 @@ export const docCategories = [
             items: [
               {
                 title: "Open Study rooms",
-                text: "Click **Study rooms** in the sidebar. The page lists open rooms with their member counts. Notes are hidden until you join.",
+                text: "Click **Study rooms** in the sidebar. The page lists open rooms with their member counts and the time left before each room closes. Notes are hidden until you join.",
               },
               {
                 title: "Create a room",
@@ -688,8 +688,9 @@ export const docCategories = [
           {
             type: "list",
             items: [
-              "A room holds up to five members and closes after two hours from creation.",
-              "If the room stays empty for two minutes after the last person leaves, it closes early.",
+              "A room holds up to five members and closes after its time limit. The default limit is two hours from creation, and the room page shows the time left.",
+              "If no one is in the room, it closes after a short grace period. The default is two minutes after the last person leaves.",
+              "When a room closes, the page shows **Ended** and the reason. The shared note is kept, but edits stop.",
               "The shared note caps at 20,000 characters.",
               "Only the note is saved. Presence and cursors last only while you are connected.",
             ],

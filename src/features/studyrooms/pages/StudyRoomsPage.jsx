@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
 
 import {
+  closingLabel,
   createStudyRoom,
   getStudyRooms,
   joinStudyRoom,
@@ -39,11 +40,20 @@ export const StudyRoomsPage = () => {
   const [title, setTitle] = useState("");
   const [topic, setTopic] = useState("");
   const [error, setError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
 
+  // Rooms close on a timer, so refresh the list on its own. Expired rooms drop
+  // off without a manual reload.
   const roomsQuery = useQuery({
     queryKey: ["study-rooms"],
     queryFn: getStudyRooms,
+    refetchInterval: 30000,
   });
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   const createMutation = useMutation({ mutationFn: createStudyRoom });
   const joinMutation = useMutation({ mutationFn: joinStudyRoom });
@@ -162,6 +172,9 @@ export const StudyRoomsPage = () => {
                             {room.memberCount}/{room.capacity} learners
                           </span>
                           <span>Started by {hostName(room)}</span>
+                          {closingLabel(room.expiresAt, now) && (
+                            <span>{closingLabel(room.expiresAt, now)}</span>
+                          )}
                           {timeAgo(room.lastActiveAt) && (
                             <span>Active {timeAgo(room.lastActiveAt)}</span>
                           )}
@@ -246,7 +259,8 @@ export const StudyRoomsPage = () => {
 
             <p className="text-[12px] leading-5 text-text-muted">
               Rooms hold five learners. Anyone signed in can request to join, and
-              the note is only readable by members.
+              the note is only readable by members. Each room has a time limit,
+              and it closes shortly after the last learner leaves.
             </p>
           </form>
         </Card>

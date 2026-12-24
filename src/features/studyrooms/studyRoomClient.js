@@ -4,6 +4,21 @@ import { io } from "socket.io-client";
 import ENV from "@/app/config/env";
 import apiClient, { getAccessToken } from "@/lib/axios";
 
+/** "Closes in 1h 24m" from the room's time limit. */
+export const closingLabel = (expiresAt, now = Date.now()) => {
+  if (!expiresAt) return null;
+
+  const remaining = new Date(expiresAt).getTime() - now;
+  if (remaining <= 0) return "Closing now";
+
+  const minutes = Math.ceil(remaining / 60000);
+  if (minutes < 60) return `Closes in ${minutes}m`;
+
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest > 0 ? `Closes in ${hours}h ${rest}m` : `Closes in ${hours}h`;
+};
+
 export const getStudyRooms = async () => {
   const response = await apiClient.get("/study-rooms");
   return response.data;

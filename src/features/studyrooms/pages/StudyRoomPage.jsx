@@ -10,6 +10,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 
 import {
+  closingLabel,
   getStudyRoom,
   joinStudyRoom,
   useStudyRoomRealtime,
@@ -57,21 +58,6 @@ const ConnectionBadge = ({ status }) => {
       {label}
     </span>
   );
-};
-
-/** "Closes in 1h 24m" from the room's two-hour limit. */
-const closingLabel = (expiresAt, now) => {
-  if (!expiresAt) return null;
-
-  const remaining = new Date(expiresAt).getTime() - now;
-  if (remaining <= 0) return "Closing now";
-
-  const minutes = Math.ceil(remaining / 60000);
-  if (minutes < 60) return `Closes in ${minutes}m`;
-
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest > 0 ? `Closes in ${hours}h ${rest}m` : `Closes in ${hours}h`;
 };
 
 const caretPosition = (element) => {
@@ -128,6 +114,10 @@ export const StudyRoomPage = () => {
   const room = roomQuery.data?.data;
   const status = roomQuery.error?.response?.status;
   const isMember = Boolean(room?.isMember);
+  const refetchRoom = roomQuery.refetch;
+  // The socket event is the fastest signal, but a refetch that gets 410 means
+  // the same thing: the room is over, even while old data is still cached.
+  const roomHasEnded = Boolean(endedReason) || status === 410;
   const closesInLabel = closingLabel(room?.expiresAt, now);
 
   useEffect(() => {
@@ -369,6 +359,21 @@ export const StudyRoomPage = () => {
     return () => clearInterval(timer);
   }, [room?.expiresAt]);
 
+  // When the limit is reached, ask the server once. A 410 answer closes the
+  // editor even if the socket notice never arrived (for example, offline).
+  useEffect(() => {
+    if (!room?.expiresAt || roomHasEnded) return undefined;
+
+    const remaining = new Date(room.expiresAt).getTime() - Date.now();
+    if (remaining <= 0) {
+      refetchRoom();
+      return undefined;
+    }
+
+    const timer = setTimeout(() => refetchRoom(), remaining + 1500);
+    return () => clearTimeout(timer);
+  }, [room?.expiresAt, roomHasEnded, refetchRoom]);
+
   useEffect(() => {
     if (connected) return;
 
@@ -546,13 +551,13 @@ export const StudyRoomPage = () => {
         </Card>
       )}
 
-      {room && (
+      {room && status !== 410 && (
         <>
           <PageHeader
             title={room.title}
             description={room.topic || "A shared note for this study session."}
             action={
-              <ConnectionBadge status={endedReason ? "ended" : connectionStatus} />
+              <ConnectionBadge status={roomHasEnded ? "ended" : connectionStatus} />
             }
           />
 
@@ -570,9 +575,9 @@ export const StudyRoomPage = () => {
                 {courseTitle}
               </Link>
             )}
-            {!endedReason && closesInLabel && <span>{closesInLabel}</span>}
+            {!roomHasEnded && closesInLabel && <span>{closesInLabel}</span>}
             <span>
-              {endedReason
+              {roomHasEnded
                 ? "Room ended · editing is closed"
                 : syncState === "saving"
                   ? "Saving…"
@@ -690,7 +695,7 @@ export const StudyRoomPage = () => {
                   onSelect={handleCaret}
                   onClick={handleCaret}
                   onKeyUp={handleCaret}
-                  disabled={Boolean(endedReason)}
+                  disabled={roomHasEnded}
                   placeholder="Start typing. Everyone in the room sees your cursor in their own colour."
                   maxLength={20000}
                   spellCheck="true"
