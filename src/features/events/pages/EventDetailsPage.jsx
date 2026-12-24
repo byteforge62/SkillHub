@@ -87,9 +87,6 @@ export const EventDetailsPage = () => {
     <div>
       <header className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep px-5 py-5 text-text-on-dark shadow-[var(--shadow-card)] sm:px-7 sm:py-6">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_6%,rgba(63,201,163,0.22),transparent_58%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_6%_100%,rgba(251,146,60,0.12),transparent_55%)]" />
         </div>
 
         <div className="relative">

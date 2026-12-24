@@ -195,45 +195,38 @@ export const SearchPage = () => {
 
   return (
     <div className="pb-4">
-      {/* Header — forest banner with the search box */}
-      <PageBanner
-        art={
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary/20 blur-2xl"
-          />
-        }
-      >
+      {/* Header — masthead with the search box */}
+      <PageBanner>
 
         <div className="relative">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0 max-w-2xl">
               <nav
                 aria-label="Breadcrumb"
-                className="flex items-center gap-1.5 text-[12px] text-text-on-dark-muted"
+                className="flex items-center gap-1.5 text-[12px] text-text-muted"
               >
                 <Link
                   to="/dashboard"
-                  className="transition-colors hover:text-white"
+                  className="transition-colors hover:text-primary-strong"
                 >
                   Dashboard
                 </Link>
                 <span aria-hidden="true">/</span>
-                <span className="font-medium text-text-on-dark-secondary">Search</span>
+                <span className="font-medium text-text-secondary">Search</span>
               </nav>
 
-              <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-[30px]">
+              <h1 className="mt-1.5 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-text-primary sm:text-[36px]">
                 Search the library
               </h1>
 
-              <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.6] text-text-on-dark-secondary">
+              <p className="mt-2.5 max-w-[62ch] text-[15px] leading-[1.65] text-text-secondary">
                 Find courses and resources by title, tag or description. Results
                 are matched by meaning and by the exact words you use.
               </p>
             </div>
 
             <GlassPill className="w-fit shrink-0 md:mt-1">
-              <Sparkles size={12} aria-hidden="true" className="text-primary-light" />
+              <Sparkles size={12} aria-hidden="true" className="text-primary-strong" />
               Meaning + keywords
             </GlassPill>
           </div>
@@ -248,7 +241,7 @@ export const SearchPage = () => {
                 size={16}
                 strokeWidth={2}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-on-dark-muted"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
               />
               <label className="sr-only" htmlFor="semantic-search">
                 Search courses and resources
@@ -269,7 +262,7 @@ export const SearchPage = () => {
                 }
                 maxLength={200}
                 aria-describedby="search-hint"
-                className="h-11 w-full rounded-[10px] border border-white/15 bg-white/10 pl-9 pr-20 text-[14px] text-white placeholder:text-text-on-dark-muted backdrop-blur focus:border-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light/25"
+                className="h-11 w-full rounded-[10px] border border-line bg-surface pl-9 pr-20 text-[14px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
 
               <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
@@ -277,14 +270,14 @@ export const SearchPage = () => {
                   listening={voice.listening}
                   supported={voice.supported}
                   onClick={voice.toggle}
-                  className="text-text-on-dark-secondary hover:bg-white/15 hover:text-white"
+                  
                 />
                 {term && (
                   <button
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear search"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-text-on-dark-secondary transition-colors hover:bg-white/15 hover:text-white"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-text-primary"
                   >
                     <X size={14} aria-hidden="true" />
                   </button>
@@ -306,21 +299,21 @@ export const SearchPage = () => {
             {voice.listening ? (
               <p
                 role="status"
-                className="inline-flex items-center gap-2 text-[12.5px] font-medium text-primary-light"
+                className="inline-flex items-center gap-2 text-[12.5px] font-medium text-primary-strong"
               >
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 animate-pulse rounded-full bg-primary-light"
+                  className="h-2 w-2 animate-pulse rounded-full bg-primary"
                 />
                 Listening… speak now. The course name or topic will fill the
                 box.
               </p>
             ) : voice.error ? (
-              <p role="alert" className="text-[12.5px] text-[#fca5a5]">
+              <p role="alert" className="text-[12.5px] text-error">
                 {voice.error}
               </p>
             ) : (
-              <p id="search-hint" className="text-[12.5px] text-text-on-dark-muted">
+              <p id="search-hint" className="text-[12.5px] text-text-muted">
                 Results update as you type. Use the microphone to search by
                 voice.
               </p>

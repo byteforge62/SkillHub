@@ -64,7 +64,7 @@ const compactFieldClass =
 
 const Field = ({ label, hint, error, children, className }) => (
   <label className={cn("block", className)}>
-    <span className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+    <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-text-muted">
       {label}
     </span>
     <div className="mt-1.5">{children}</div>
@@ -679,7 +679,7 @@ const InspectorShell = ({ icon: Icon, eyebrow, title, onClose, children }) => (
       </span>
       <div className="min-w-0 flex-1">
         {eyebrow && (
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-text-muted">
+          <p className="text-[10.5px] font-medium text-text-muted">
             {eyebrow}
           </p>
         )}

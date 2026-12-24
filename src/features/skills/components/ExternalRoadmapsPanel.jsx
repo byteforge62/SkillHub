@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -32,6 +32,7 @@ import {
 } from "../roadmapProgressStorage";
 import useRoadmapProgress from "../useRoadmapProgress";
 import ExternalRoadmapFlow from "./ExternalRoadmapFlow";
+import RoadmapPreviewGraph from "./RoadmapGraph";
 import { ExternalRoadmapGlyph, RoadmapCornerArt } from "./SkillPathArt";
 
 const PAGE_SIZE = 12;
@@ -68,9 +69,6 @@ const DarkPanel = ({ children, className }) => (
     )}
   >
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_6%,rgba(63,201,163,0.24),transparent_58%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_6%_100%,rgba(251,146,60,0.14),transparent_55%)]" />
       <RoadmapCornerArt className="absolute -bottom-12 -right-10 h-44 w-44 text-white/10" />
     </div>
     <div className="relative p-5 sm:p-6">{children}</div>
@@ -314,30 +312,77 @@ const SkillHubLinks = ({ courses = [], resources = [] }) => {
   );
 };
 
-const RoadmapCard = ({ item, onOpen }) => (
-  <button
-    type="button"
-    onClick={() => onOpen(item.slug)}
-    className="group relative flex flex-col overflow-hidden rounded-[12px] border border-line bg-forest-deep p-4 text-left text-text-on-dark shadow-[var(--shadow-card)] transition-colors hover:border-white/25"
-  >
-    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_6%,rgba(63,201,163,0.2),transparent_58%)]" />
-      {item.thumbnailUrl && (
-        <img
-          src={item.thumbnailUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={(event) => {
-            event.currentTarget.style.display = "none";
-          }}
-          className="absolute inset-0 h-full w-full object-cover object-top opacity-35 saturate-[0.85] transition-opacity duration-300 group-hover:opacity-50"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#08241c] via-[#08241c]/85 to-[#08241c]/40" />
-      <RoadmapCornerArt className="absolute -bottom-12 -right-9 h-32 w-32 text-white/10" />
-    </div>
+/** Two-letter monogram from the roadmap title, for the card badge. */
+const roadmapInitials = (title = "") => {
+  const words = title
+    .replace(/roadmap/gi, " ")
+    .split(/[\s/-]+/)
+    .filter(Boolean);
+  if (words.length === 0) return "R";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+};
+
+const RoadmapCard = ({ item, onOpen }) => {
+  const cardRef = useRef(null);
+  const [visible, setVisible] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || visible || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  // The card shows the real roadmap graph as its background. The graph loads
+  // only when the card comes near the screen and is cached after that.
+  const previewQuery = useQuery({
+    queryKey: ["roadmaps", "external", "preview", item.slug],
+    queryFn: () => resolveExternalRoadmap({ slug: item.slug }),
+    enabled: visible,
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+  });
+  const graph = previewQuery.data?.data?.roadmap?.graph;
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      onClick={() => onOpen(item.slug)}
+      className="group relative flex flex-col overflow-hidden rounded-[12px] border border-line bg-forest-deep p-4 text-left text-text-on-dark shadow-[var(--shadow-card)] transition-colors hover:border-white/25"
+    >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {graph ? (
+          <div className="absolute inset-0 opacity-70 saturate-[0.9] transition-opacity duration-300 group-hover:opacity-95">
+            <RoadmapPreviewGraph graph={graph} />
+          </div>
+        ) : (
+          <div className="absolute right-4 top-1/2 flex h-24 w-24 -translate-y-1/2 rotate-6 items-center justify-center rounded-[22px] border border-white/10 bg-white/[0.06] transition-colors duration-300 group-hover:border-primary/40 group-hover:bg-primary/15">
+            <span className="font-display text-[40px] font-bold leading-none tracking-[-0.05em] text-white/25 transition-colors duration-300 group-hover:text-primary-light/45">
+              {roadmapInitials(item.shortTitle || item.title)}
+            </span>
+            <ExternalRoadmapGlyph
+              size={13}
+              className="absolute right-2.5 top-2.5 text-primary-light/60"
+            />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#08241c] via-[#08241c]/85 to-[#08241c]/45" />
+      </div>
 
     <div className="relative flex items-start justify-between gap-2">
       <GlassPill>
@@ -359,11 +404,12 @@ const RoadmapCard = ({ item, onOpen }) => (
       {item.description || `Roadmap for ${item.title}.`}
     </p>
 
-    <span className="relative mt-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-primary-light">
-      View steps <span aria-hidden="true">→</span>
-    </span>
-  </button>
-);
+      <span className="relative mt-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-primary-light">
+        View steps <span aria-hidden="true">→</span>
+      </span>
+    </button>
+  );
+};
 
 export const ExternalRoadmapsPanel = () => {
   const [searchParams, setSearchParams] = useSearchParams();

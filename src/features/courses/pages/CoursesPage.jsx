@@ -23,7 +23,7 @@ import VoiceSearchButton from "@/components/ui/VoiceSearchButton";
 import useVoiceSearch from "@/hooks/useVoiceSearch";
 
 import useCourses from "../hooks/useCourses";
-import { LeafMark, ShelfArt, StarIcon } from "../components/CourseDiscoverArt";
+import { LeafMark, StarIcon } from "../components/CourseDiscoverArt";
 
 const LEVELS = ["All levels", "Beginner", "Intermediate", "Advanced"];
 
@@ -158,35 +158,31 @@ export const CoursesPage = () => {
 
   return (
     <div className="pb-4">
-      {/* Discover header — forest banner with shelf art and search */}
-      <PageBanner
-        art={
-          <ShelfArt className="pointer-events-none absolute -right-4 -top-8 hidden h-64 w-64 text-white/10 md:block" />
-        }
-      >
+      {/* Page masthead with search */}
+      <PageBanner>
 
         <div className="relative">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0 max-w-2xl">
               <nav
                 aria-label="Breadcrumb"
-                className="flex items-center gap-1.5 text-[12px] text-text-on-dark-muted"
+                className="flex items-center gap-1.5 text-[12px] text-text-muted"
               >
                 <Link
                   to="/dashboard"
-                  className="transition-colors hover:text-white"
+                  className="transition-colors hover:text-primary-strong"
                 >
                   Dashboard
                 </Link>
                 <span aria-hidden="true">/</span>
-                <span className="font-medium text-text-on-dark-secondary">Library</span>
+                <span className="font-medium text-text-secondary">Library</span>
               </nav>
 
-              <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-[30px]">
+              <h1 className="mt-1.5 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-text-primary sm:text-[36px]">
                 Discover courses
               </h1>
 
-              <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.6] text-text-on-dark-secondary">
+              <p className="mt-2.5 max-w-[62ch] text-[15px] leading-[1.65] text-text-secondary">
                 Structured tracks with sections, lessons and quizzes. Find a
                 topic, meet the instructor, and start learning at your pace.
               </p>
@@ -209,7 +205,7 @@ export const CoursesPage = () => {
                 size={16}
                 strokeWidth={2}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-on-dark-muted"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
               />
               <label className="sr-only" htmlFor="course-search">
                 Search courses
@@ -228,7 +224,7 @@ export const CoursesPage = () => {
                     : "Search by title, topic, tag or instructor"
                 }
                 maxLength={100}
-                className="h-10 w-full rounded-[10px] border border-white/15 bg-white/10 pl-9 pr-20 text-[13.5px] text-white placeholder:text-text-on-dark-muted backdrop-blur focus:border-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light/25"
+                className="h-10 w-full rounded-[10px] border border-line bg-surface pl-9 pr-20 text-[13.5px] text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
 
               <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
@@ -236,14 +232,14 @@ export const CoursesPage = () => {
                   listening={voice.listening}
                   supported={voice.supported}
                   onClick={voice.toggle}
-                  className="h-7 w-7 text-text-on-dark-secondary hover:bg-white/15 hover:text-white"
+                  className="h-7 w-7"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label="Clear search"
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-text-on-dark-secondary transition-colors hover:bg-white/15 hover:text-white"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-sage hover:text-text-primary"
                   >
                     <X size={13} aria-hidden="true" />
                   </button>
@@ -253,7 +249,7 @@ export const CoursesPage = () => {
 
             <Link
               to="/search"
-              className="inline-flex w-fit items-center gap-1 text-[13px] font-medium text-primary-light hover:underline"
+              className="inline-flex w-fit items-center gap-1 text-[13px] font-medium text-primary-strong hover:underline"
             >
               Semantic search
               <ArrowUpRight size={12} aria-hidden="true" />
@@ -263,16 +259,16 @@ export const CoursesPage = () => {
           {voice.listening ? (
             <p
               role="status"
-              className="mt-2 inline-flex items-center gap-2 text-[12.5px] font-medium text-primary-light"
+              className="mt-2 inline-flex items-center gap-2 text-[12.5px] font-medium text-primary-strong"
             >
               <span
                 aria-hidden="true"
-                className="h-2 w-2 animate-pulse rounded-full bg-primary-light"
+                className="h-2 w-2 animate-pulse rounded-full bg-primary"
               />
               Listening… speak the course name or topic.
             </p>
           ) : voice.error ? (
-            <p role="alert" className="mt-2 text-[12.5px] text-[#fca5a5]">
+            <p role="alert" className="mt-2 text-[12.5px] text-error">
               {voice.error}
             </p>
           ) : null}

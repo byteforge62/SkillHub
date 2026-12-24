@@ -63,7 +63,7 @@ export const AdminDashboardPage = () => {
           >
             {statCards.map(([label, key]) => (
               <Card key={key} className="transition-shadow hover:shadow-[var(--shadow-card)]">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+                <p className="text-[12px] font-semibold text-text-muted">
                   {label}
                 </p>
                 <p className="mt-2 font-display text-[28px] font-bold tracking-[-0.03em] text-text-primary">

@@ -58,7 +58,7 @@ export const Tabs = ({
               "relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[8px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
               sizeStyles[size] ?? sizeStyles.md,
               active
-                ? "bg-mint text-primary-strong shadow-[inset_0_0_0_1px_rgba(11,107,82,0.10)]"
+                ? "bg-primary text-on-primary"
                 : "text-text-secondary hover:bg-sage/70 hover:text-text-primary",
             )}
           >
@@ -69,7 +69,7 @@ export const Tabs = ({
               <span
                 className={cn(
                   "text-[11px] font-semibold tabular-nums",
-                  active ? "text-primary-strong" : "text-text-muted",
+                  active ? "text-on-primary" : "text-text-muted",
                 )}
               >
                 {item.count}

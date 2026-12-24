@@ -45,8 +45,6 @@ const CommunityCard = ({ community }) => {
       className="group relative flex min-h-[178px] flex-col overflow-hidden rounded-[14px] border border-line bg-forest-deep p-4 text-text-on-dark shadow-[var(--shadow-card)] transition-colors hover:border-white/25"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_6%,rgba(63,201,163,0.22),transparent_58%)]" />
         <CommunityRingArt className="absolute -bottom-12 -right-10 h-40 w-40 text-white/10" />
       </div>
 
@@ -142,16 +140,13 @@ export const CommunitiesPage = () => {
       {/* Dark community header with conversation art and live chips */}
       <section className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.26),transparent_58%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_100%,rgba(251,146,60,0.16),transparent_55%)]" />
           <ConversationArt className="absolute -right-4 -top-10 hidden h-72 w-80 text-white/10 lg:block" />
           <CommunitySprigArt className="absolute -bottom-16 left-1/3 hidden h-48 w-48 text-white/[0.06] xl:block" />
         </div>
 
         <div className="relative flex flex-col gap-4 px-5 py-5 sm:px-7 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-text-on-dark-secondary">
               <CommunityLeaf
                 size={13}
                 className="shrink-0 text-primary-light"
@@ -330,12 +325,10 @@ export const CommunitiesPage = () => {
 
           <section className="relative overflow-hidden rounded-[12px] border border-line bg-forest-deep p-4 text-text-on-dark shadow-[var(--shadow-card)]">
             <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.22),transparent_58%)]" />
               <CommunitySprigArt className="absolute -bottom-12 -right-10 h-36 w-36 text-white/10" />
             </div>
 
-            <h2 className="relative flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+            <h2 className="relative flex items-center gap-1.5 text-[11px] font-semibold text-text-on-dark-secondary">
               <CommunityLeaf
                 size={13}
                 className="shrink-0 text-primary-light"

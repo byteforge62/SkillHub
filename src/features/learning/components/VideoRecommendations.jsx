@@ -137,7 +137,7 @@ const VideoRecommendations = ({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary-strong">
+          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-primary-strong">
             <Video size={12} aria-hidden="true" />
             Matched to this lesson
           </p>
@@ -169,7 +169,7 @@ const VideoRecommendations = ({
         <div className="mt-3 space-y-1.5 rounded-[10px] border border-line/70 bg-surface/60 p-2 sm:space-y-2 sm:p-2.5">
           {FILTER_GROUPS.map(({ key, label, Icon, options }) => (
             <div key={key} className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-text-muted">
                 <Icon size={11} aria-hidden="true" />
                 {label}
               </span>

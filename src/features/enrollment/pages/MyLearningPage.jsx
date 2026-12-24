@@ -22,11 +22,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import Tabs from "@/components/ui/Tabs";
 
 import { getMyEnrollments } from "../api/enrollmentApi";
-import {
-  BranchBloomArt,
-  CompletionRing,
-  LeafMark,
-} from "../components/LearningArt";
+import { CompletionRing, LeafMark } from "../components/LearningArt";
 
 const FILTERS = [
   { value: "all", label: "All" },
@@ -92,33 +88,29 @@ export const MyLearningPage = () => {
   return (
     <div className="pb-4">
       {/* Compact modern header — breadcrumb, title, actions and stat chips */}
-      <PageBanner
-        art={
-          <BranchBloomArt className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 text-white/10" />
-        }
-      >
+      <PageBanner>
 
         <div className="relative flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-[12px] text-text-on-dark-muted"
+              className="flex items-center gap-1.5 text-[12px] text-text-muted"
             >
               <Link
                 to="/dashboard"
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-primary-strong"
               >
                 Dashboard
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="font-medium text-text-on-dark-secondary">My learning</span>
+              <span className="font-medium text-text-secondary">My learning</span>
             </nav>
 
-            <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-[28px]">
+            <h1 className="mt-1.5 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-text-primary sm:text-[36px]">
               My learning
             </h1>
 
-            <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.6] text-text-on-dark-secondary">
+            <p className="mt-2.5 max-w-[62ch] text-[15px] leading-[1.65] text-text-secondary">
               Every course you have joined, with its thumbnail, description,
               next lesson and recorded progress.
             </p>
@@ -133,7 +125,7 @@ export const MyLearningPage = () => {
                 as={Link}
                 to="/dashboard"
                 size="sm"
-                variant="onDark"
+                variant="secondary"
               >
                 Dashboard
               </Button>
@@ -141,7 +133,7 @@ export const MyLearningPage = () => {
           </div>
         </div>
 
-        <dl className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5">
+        <dl className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
           {stats.map((stat) => (
             <BannerStat key={stat.label} label={stat.label} value={stat.value} />
           ))}

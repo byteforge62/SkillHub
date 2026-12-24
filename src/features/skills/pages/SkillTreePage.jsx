@@ -232,15 +232,12 @@ export const SkillTreePage = () => {
       {/* Dark skills header with path art */}
       <section className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.26),transparent_58%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_100%,rgba(251,146,60,0.16),transparent_55%)]" />
           <SkillPathMapArt className="absolute -right-6 -top-12 hidden h-80 w-96 text-white/10 lg:block" />
         </div>
 
         <div className="relative flex flex-col gap-4 px-5 py-5 sm:px-7 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-text-on-dark-secondary">
               <GitBranch
                 size={13}
                 aria-hidden="true"

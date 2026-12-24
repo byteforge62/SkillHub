@@ -85,7 +85,7 @@ const SceneNode = ({ data }) => {
             <NodeGlyph category={data.category} size={13} />
           </span>
           <span
-            className="truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
+            className="truncate text-[10px] font-semibold"
             style={{ color: meta.ink }}
           >
             {meta.label}
@@ -111,7 +111,7 @@ const SceneNode = ({ data }) => {
         className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[240px] -translate-x-1/2 rounded-[10px] border border-line bg-surface px-3 py-2 text-[11.5px] leading-5 text-text-secondary shadow-[var(--shadow-lg)] group-hover/node:block group-focus-within/node:block"
       >
         <span
-          className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em]"
+          className="mb-1 block text-[10px] font-semibold"
           style={{ color: meta.ink }}
         >
           {meta.label}
@@ -264,7 +264,7 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary-strong">
+          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-primary-strong">
             <Sparkles size={11} aria-hidden="true" />
             {visualModeLabel(normalized.visualMode)}
           </p>
@@ -442,7 +442,7 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
                       style={{ background: categoryMeta(focusNode.category).accent }}
                     />
                     <p
-                      className="text-[10.5px] font-semibold uppercase tracking-[0.14em]"
+                      className="text-[10.5px] font-semibold"
                       style={{ color: categoryMeta(focusNode.category).ink }}
                     >
                       {categoryMeta(focusNode.category).label}
@@ -485,7 +485,7 @@ const VisualLessonExplorer = ({ scene, compact = false, className }) => {
           {canPlay && !compact && (
             <div className="border-t border-border-subtle px-4 py-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                <p className="text-[10.5px] font-semibold text-text-muted">
                   Flow steps
                 </p>
                 <div className="flex items-center gap-0.5">

@@ -55,12 +55,11 @@ const formatTimestamp = (value) => {
 /** Shared dark-background layer for the room hero, post cards and rail. */
 const DarkBackdrop = ({ art = "ring", tone = "emerald" }) => (
   <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-    <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
     <div
       className={
         tone === "amber"
-          ? "absolute inset-0 bg-[radial-gradient(circle_at_90%_4%,rgba(251,146,60,0.28),transparent_58%)]"
-          : "absolute inset-0 bg-[radial-gradient(circle_at_90%_4%,rgba(63,201,163,0.22),transparent_58%)]"
+          ? "hidden"
+          : "hidden"
       }
     />
     {art === "orbit" ? (
@@ -244,9 +243,6 @@ export const CommunityDetailPage = () => {
       {/* Dark room header with conversation art and join action */}
       <section className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.26),transparent_58%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_100%,rgba(251,146,60,0.16),transparent_55%)]" />
           <ConversationArt className="absolute -right-4 -top-10 hidden h-72 w-80 text-white/10 lg:block" />
         </div>
 
@@ -659,12 +655,10 @@ export const CommunityDetailPage = () => {
         <aside className="lg:sticky lg:top-4">
           <section className="relative overflow-hidden rounded-[12px] border border-line bg-forest-deep p-4 text-text-on-dark shadow-[var(--shadow-card)]">
             <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.2),transparent_58%)]" />
               <CommunitySprigArt className="absolute -bottom-14 -right-12 h-40 w-40 text-white/10" />
             </div>
 
-            <h2 className="relative flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+            <h2 className="relative flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-text-on-dark-secondary">
               <CommunityLeaf
                 size={14}
                 className="shrink-0 text-primary-light"

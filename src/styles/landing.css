@@ -10,12 +10,12 @@
    ============================================================ */
 
 .landing-shell {
-  --font-editorial: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
-  --landing-paper: #fbfaf5;
-  --landing-ink: #10231b;
-  --landing-hair: #e2ddcc;
-  --landing-hair-soft: #ece8db;
-  --landing-green: #0b6b52;
+  --font-editorial: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --landing-paper: #fbfbf8;
+  --landing-ink: #121a16;
+  --landing-hair: #d9ddd4;
+  --landing-hair-soft: #e8eae4;
+  --landing-green: #0b5a43;
   background: var(--color-canvas);
   color: var(--color-text-primary);
 }
@@ -55,9 +55,9 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(245, 243, 236, 0.55) 0%,
-    rgba(245, 243, 236, 0.72) 55%,
-    rgba(245, 243, 236, 0.92) 100%
+    rgba(241, 242, 238, 0.55) 0%,
+    rgba(241, 242, 238, 0.72) 55%,
+    rgba(241, 242, 238, 0.92) 100%
   );
 }
 
@@ -71,15 +71,15 @@
     background:
       linear-gradient(
         95deg,
-        rgba(245, 243, 236, 0.06) 0%,
-        rgba(245, 243, 236, 0.3) 32%,
-        rgba(245, 243, 236, 0.86) 57%,
-        #f5f3ec 71%
+        rgba(241, 242, 238, 0.06) 0%,
+        rgba(241, 242, 238, 0.3) 32%,
+        rgba(241, 242, 238, 0.86) 57%,
+        #f1f2ee 71%
       ),
       linear-gradient(
         180deg,
-        rgba(245, 243, 236, 0) 74%,
-        rgba(245, 243, 236, 0.92) 100%
+        rgba(241, 242, 238, 0) 74%,
+        rgba(241, 242, 238, 0.92) 100%
       );
   }
 }
@@ -194,7 +194,7 @@
   display: block;
   border: 1px solid var(--landing-hair);
   border-radius: 14px;
-  background: #fffdf8;
+  background: #ffffff;
   padding: 1rem 1.05rem;
   box-shadow:
     0 18px 38px rgba(16, 35, 27, 0.16),

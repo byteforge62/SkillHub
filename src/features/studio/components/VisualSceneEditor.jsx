@@ -55,7 +55,7 @@ const Section = ({ title, meta, action, defaultOpen = true, children }) => {
           ) : (
             <ChevronRight size={13} className="shrink-0 text-text-muted" aria-hidden="true" />
           )}
-          <span className="truncate text-[11.5px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+          <span className="truncate text-[11.5px] font-semibold text-text-muted">
             {title}
           </span>
           {meta && (
@@ -583,7 +583,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
 
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+            <p className="text-[12px] font-semibold text-text-muted">
               Node library
             </p>
             <span className="text-[11px] tabular-nums text-text-muted">
@@ -819,7 +819,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                         <span className="block truncate text-[12px] font-semibold text-text-primary">
                           {node.label || "Untitled node"}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                        <span className="mt-0.5 block truncate text-[10px] text-text-muted">
                           {meta?.label || node.category}
                         </span>
                       </span>
@@ -830,7 +830,7 @@ const VisualSceneEditor = ({ value, onChange }) => {
                           className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[220px] -translate-x-1/2 whitespace-normal rounded-[10px] border border-line bg-surface px-3 py-2 text-[11.5px] font-normal leading-5 text-text-secondary shadow-[var(--shadow-lg)] group-hover/node:block group-focus-visible/node:block"
                         >
                           <span
-                            className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em]"
+                            className="mb-1 block text-[10px] font-semibold"
                             style={{ color: meta?.ink || "#153f32" }}
                           >
                             {meta?.label || node.category}

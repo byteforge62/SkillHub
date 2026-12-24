@@ -1,154 +1,150 @@
 @theme {
   /* ============================================================
-     SKILLHUB — EMERALD INK ON WARM STOCK
-     One palette for the whole product. Surface tokens are what
-     components reference, so a change here lands everywhere.
+     SKILLHUB — PINE INK ON CHALK PAPER
+
+     A technical field-manual palette: cool chalk paper, white
+     sheets, deep pine ink for brand and dark bands, and one
+     reserved warm signal for warnings. Surfaces reference these
+     tokens, so one change lands everywhere.
      ============================================================ */
 
-  /* Typography — two families only */
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system,
+  /* Typography — Space Grotesk for display, Inter for text, JetBrains
+     Mono only for code and real data */
+  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  /* Brand — emerald (fills, active states, progress) */
-  --color-primary: #16a880;
-  --color-primary-hover: #14a37c;
-  --color-primary-pressed: #0f8b69;
-  /* Text-safe shade of the same hue for links and small labels on light surfaces */
-  --color-primary-strong: #0b6b52;
+  /* Brand — deep pine (fills, active states, progress) */
+  --color-primary: #17795a;
+  --color-primary-hover: #126a4e;
+  --color-primary-pressed: #0d5840;
+  /* Text-safe shade for links and small labels on light surfaces */
+  --color-primary-strong: #0b5a43;
   /* Ink for content sitting on a brand fill */
-  --color-on-primary: #04231a;
-  --color-primary-light: #3fc9a3;
-  --color-primary-soft: #e3f5ee;
-  --color-primary-muted: #c4e9db;
+  --color-on-primary: #ffffff;
+  --color-primary-light: #7ad3b1;
+  --color-primary-soft: #e2efe8;
+  --color-primary-muted: #c3ded0;
 
-  /* Forest — editorial bands, dark surfaces, quiet authority */
-  --color-forest: #153f32;
-  --color-forest-hover: #10352b;
-  --color-charcoal: #121c17;
-  --color-slate-sage: #4e5d55;
-  --color-sage-100: #eaf3ed;
-  --color-sage-200: #dceee6;
-  --color-alabaster: #f5f3ec;
+  /* Forest — dark bands, footers, code surfaces */
+  --color-forest: #123a2c;
+  --color-forest-hover: #0e2a21;
+  --color-charcoal: #111713;
+  --color-slate-sage: #4b5750;
+  --color-sage-100: #e9ede6;
+  --color-sage-200: #dbe1d8;
+  --color-alabaster: #f1f2ee;
 
-  /* Soft mint — the brand's breath: hovers, active washes, tinted panels */
-  --color-mint: #dceee6;
-  --color-mint-soft: #eaf3ed;
+  /* Soft pine wash — hovers, active rows, tinted panels */
+  --color-mint: #dbe9e1;
+  --color-mint-soft: #e9f1ec;
 
-  /* Accent alias (legacy name, now forest) */
-  --color-accent: #153f32;
-  --color-accent-hover: #10352b;
-  --color-accent-light: #9dc0ac;
-  --color-accent-soft: #eaf3ed;
+  /* Accent alias (legacy name, now pine) */
+  --color-accent: #123a2c;
+  --color-accent-hover: #0e2a21;
+  --color-accent-light: #9dc2b1;
+  --color-accent-soft: #e9ede6;
 
-  /* Canvas & surfaces — warm stock, white leaves */
-  --color-canvas: #f5f3ec;
-  --color-background: #f5f3ec;
-  --color-background-deep: #e8e3d5;
-  --color-background-subtle: #efece2;
+  /* Canvas & surfaces — cool chalk paper, white sheets */
+  --color-canvas: #f1f2ee;
+  --color-background: #f1f2ee;
+  --color-background-deep: #dfe3da;
+  --color-background-subtle: #e9ebe5;
   --color-surface: #ffffff;
-  --color-surface-hover: #edf5f0;
-  --color-surface-embedded: #edf5f0;
+  --color-surface-hover: #eef2ec;
+  --color-surface-embedded: #eef2ec;
   --color-surface-raised: #ffffff;
   --color-surface-card: #ffffff;
   --color-surface-elevated: #ffffff;
-  --color-paper: #faf8f1;
-  --color-paper-soft: #f1ede3;
-  --color-paper-muted: #e5dfd0;
+  --color-paper: #f8f9f5;
+  --color-paper-soft: #eef0ea;
+  --color-paper-muted: #e2e5dd;
 
-  /* Dark surfaces — deep forest, used for contrast bands */
-  --color-surface-dark: #10352b;
-  --color-surface-dark-hover: #16412f;
-  --color-surface-dark-raised: #1c4a3a;
-  --color-surface-dark-card: #153f32;
+  /* Dark surfaces — flat deep pine */
+  --color-surface-dark: #0e2a21;
+  --color-surface-dark-hover: #123a2c;
+  --color-surface-dark-raised: #17483a;
+  --color-surface-dark-card: #123a2c;
 
   /* Ink */
-  --color-ink: #10231b;
-  --color-ink-soft: #4c5b53;
+  --color-ink: #121a16;
+  --color-ink-soft: #4b5750;
 
-  /* Borders — warm gray hairlines, never cold gray */
-  --color-border: #e3ded1;
-  --color-border-strong: #cfc8b7;
-  --color-border-subtle: #eeeade;
+  /* Borders — cool hairlines */
+  --color-border: #d9ddd4;
+  --color-border-strong: #b9c2b8;
+  --color-border-subtle: #e6e9e2;
   --color-border-dark: rgba(237, 243, 238, 0.16);
   --color-border-dark-strong: rgba(237, 243, 238, 0.28);
   --color-border-dark-subtle: rgba(237, 243, 238, 0.09);
-  --color-line: #e3ded1;
+  --color-line: #d9ddd4;
 
-  /* Text — green-black on warm white */
-  --color-text-primary: #12201a;
-  --color-text-secondary: #4f5e56;
-  --color-text-tertiary: #64736a;
-  --color-text-muted: #6f7e75;
+  /* Text — pine-black on chalk */
+  --color-text-primary: #121a16;
+  --color-text-secondary: #4b5750;
+  --color-text-tertiary: #59655e;
+  --color-text-muted: #65716a;
   --color-text-inverse: #ffffff;
-  --color-text-inverse-muted: #dcebe1;
+  --color-text-inverse-muted: #d7e5dc;
 
-  /* Text on forest surfaces */
-  --color-text-on-dark: #f2f7f3;
-  --color-text-on-dark-secondary: #c4dbcd;
-  --color-text-on-dark-muted: #96b3a2;
-  --color-text-on-dark-tertiary: #75917f;
+  /* Text on pine surfaces */
+  --color-text-on-dark: #f3f5f1;
+  --color-text-on-dark-secondary: #c5d2c9;
+  --color-text-on-dark-muted: #93a69a;
+  --color-text-on-dark-tertiary: #74877c;
 
-  /* Semantic states (warmed to sit inside the palette) */
-  --color-success: #1b7a4e;
-  --color-success-soft: #e6f4ed;
-  --color-warning: #9a5b09;
-  --color-warning-soft: #faf0d8;
-  --color-error: #c03a2b;
-  --color-error-soft: #fbeae6;
+  /* Semantic states */
+  --color-success: #16794a;
+  --color-success-soft: #e3f1e8;
+  --color-warning: #925c0c;
+  --color-warning-soft: #f7eedb;
+  --color-error: #b53a2c;
+  --color-error-soft: #f9e8e4;
 
-  /* Forest scale */
-  --color-forest-deep: #10352b;
-  --color-forest-deep-soft: #16392c;
-  --color-forest-mid: #1c4a3a;
-  --color-forest-soft: #2a6a52;
+  /* Pine scale */
+  --color-forest-deep: #0e2a21;
+  --color-forest-deep-soft: #123a2c;
+  --color-forest-mid: #17483a;
+  --color-forest-soft: #1d5542;
 
-  /* Sage / mint scale */
-  --color-sage: #eaf3ed;
-  --color-sage-soft: #e2efe7;
-  --color-sage-muted: #d3e4d9;
-  --color-sage-deep: #b7d2c4;
+  /* Sage scale */
+  --color-sage: #e9ede6;
+  --color-sage-soft: #e0e5dd;
+  --color-sage-muted: #d2d9cf;
+  --color-sage-deep: #b6c4b9;
 
   /* Editorial sections */
-  --color-editorial: #faf8f1;
-  --color-editorial-soft: #f2eee5;
-  --color-editorial-muted: #e9e3d5;
-  --color-warm-neutral: #faf8f1;
-  --color-warm-neutral-soft: #f2eee5;
+  --color-editorial: #f8f9f5;
+  --color-editorial-soft: #eef0ea;
+  --color-editorial-muted: #e3e6de;
+  --color-warm-neutral: #f8f9f5;
+  --color-warm-neutral-soft: #eef0ea;
 
-  /* Radius — a deliberate ladder: tags < controls < cards < dialogs < frames */
+  /* Radius — a tight ladder: tags < controls < cards < dialogs */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-3xl: 24px;
   --radius-full: 9999px;
 
-  /* Shadows — warm, low-contrast, one light source */
-  --shadow-xs: 0 1px 2px rgba(16, 35, 27, 0.05);
-  --shadow-sm: 0 1px 3px rgba(16, 35, 27, 0.06),
-    0 1px 2px rgba(16, 35, 27, 0.03);
-  --shadow-md: 0 6px 18px rgba(21, 63, 50, 0.06),
-    0 2px 6px rgba(21, 63, 50, 0.03);
-  --shadow-lg: 0 12px 32px rgba(21, 63, 50, 0.08),
-    0 4px 10px rgba(21, 63, 50, 0.04);
-  --shadow-xl: 0 24px 60px rgba(16, 35, 27, 0.14),
-    0 8px 18px rgba(16, 35, 27, 0.04);
-  --shadow-2xl: 0 32px 80px rgba(16, 35, 27, 0.16),
-    0 12px 28px rgba(16, 35, 27, 0.06);
-  --shadow-card: 0 1px 2px rgba(21, 63, 50, 0.04),
-    0 10px 26px rgba(21, 63, 50, 0.05);
-  --shadow-header: 0 6px 22px rgba(21, 63, 50, 0.06);
-  --shadow-hover: 0 2px 6px rgba(21, 63, 50, 0.05),
-    0 18px 42px rgba(21, 63, 50, 0.1);
-  --shadow-brand: 0 1px 2px rgba(11, 107, 82, 0.2),
-    0 8px 20px rgba(11, 107, 82, 0.16);
-  --shadow-glow: 0 0 0 1px rgba(21, 63, 50, 0.16),
-    0 14px 34px rgba(21, 63, 50, 0.14);
+  /* Shadows — crisp, close to the sheet, no coloured haze */
+  --shadow-xs: 0 1px 1px rgba(16, 26, 21, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 26, 21, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 26, 21, 0.07);
+  --shadow-lg: 0 10px 28px rgba(16, 26, 21, 0.1);
+  --shadow-xl: 0 20px 48px rgba(16, 26, 21, 0.14);
+  --shadow-2xl: 0 28px 64px rgba(16, 26, 21, 0.18);
+  --shadow-card: 0 1px 2px rgba(16, 26, 21, 0.05);
+  --shadow-header: 0 1px 0 rgba(16, 26, 21, 0.06);
+  --shadow-hover: 0 2px 4px rgba(16, 26, 21, 0.05),
+    0 10px 24px rgba(16, 26, 21, 0.08);
+  --shadow-brand: 0 1px 2px rgba(13, 88, 64, 0.24);
+  --shadow-glow: 0 1px 0 rgba(16, 26, 21, 0.08);
 
   /* Motion — quick, eased, never bouncy */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -171,8 +167,8 @@
 
 /* ============================================================
    LIGHT ONLY
-   SkillHub is a light product end to end: one warm stock canvas, one
-   green ink. There is no dark palette or per-page theme override — the
+   SkillHub is a light product end to end: one chalk canvas, one
+   pine ink. There is no dark palette or per-page override — the
    tokens above are the only appearance contract.
    ============================================================ */
 :root {

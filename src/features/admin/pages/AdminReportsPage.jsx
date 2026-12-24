@@ -40,20 +40,20 @@ export const AdminReportsPage = () => {
         title="Content reports"
         description="Review member reports and record their current status."
         action={
-          <label className="flex flex-col gap-1.5 text-[12px] font-medium text-text-on-dark-secondary">
+          <label className="flex flex-col gap-1.5 text-[12px] font-medium text-text-secondary">
             Filter by status
             <select
-              className="h-10 rounded-[10px] border border-white/15 bg-white/10 px-3 text-[13px] text-white backdrop-blur focus:border-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light/25"
+              className="h-10 rounded-[10px] border border-line bg-surface px-3 text-[13px] text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               value={statusFilter}
               onChange={(event) => {
                 setStatusFilter(event.target.value);
                 setPage(1);
               }}
             >
-              <option value="" className="bg-forest-deep">All reports</option>
-              <option value="open" className="bg-forest-deep">Open</option>
-              <option value="reviewing" className="bg-forest-deep">Reviewing</option>
-              <option value="closed" className="bg-forest-deep">Closed</option>
+              <option value="">All reports</option>
+              <option value="open">Open</option>
+              <option value="reviewing">Reviewing</option>
+              <option value="closed">Closed</option>
             </select>
           </label>
         }

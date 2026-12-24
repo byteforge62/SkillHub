@@ -183,16 +183,13 @@ export const ResourcesPage = () => {
       {/* Dark library header with shelf art and trust chips */}
       <section className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.26),transparent_58%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_100%,rgba(251,146,60,0.16),transparent_55%)]" />
           <LibraryShelfArt className="absolute -right-4 -top-8 hidden h-72 w-80 text-white/10 lg:block" />
           <LinkOrbitArt className="absolute -bottom-16 left-1/3 hidden h-48 w-48 text-white/[0.07] xl:block" />
         </div>
 
         <div className="relative flex flex-col gap-4 px-5 py-5 sm:px-7 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-text-on-dark-secondary">
               <ResourceLeaf size={13} className="shrink-0 text-primary-light" />
               Resource library
             </p>
@@ -478,8 +475,6 @@ export const ResourcesPage = () => {
                 className="pointer-events-none absolute inset-0"
                 aria-hidden="true"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,rgba(63,201,163,0.24),transparent_60%)]" />
                 <ResourceSprigArt className="absolute -bottom-12 -right-8 h-32 w-32 text-white/10" />
               </div>
 
@@ -547,14 +542,12 @@ export const ResourcesPage = () => {
           {/* Recently added — dark media list */}
           <section className="relative overflow-hidden rounded-[12px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
             <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_6%,rgba(63,201,163,0.2),transparent_58%)]" />
               <LinkOrbitArt className="absolute -bottom-14 -right-12 h-44 w-44 text-white/10" />
             </div>
 
             <div className="relative p-4">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                <h2 className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-text-on-dark-secondary">
                   <ResourceLeaf
                     size={14}
                     className="shrink-0 text-primary-light"

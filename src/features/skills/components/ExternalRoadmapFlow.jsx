@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { saveRoadmapProgress } from "../api/skillTreeApi";
 import { writeProgress } from "../roadmapProgressStorage";
 import useRoadmapProgress from "../useRoadmapProgress";
+import RoadmapGraph from "./RoadmapGraph";
 
 const legendKind = (legend) => {
   const value = String(legend || "").toLowerCase();
@@ -163,7 +164,7 @@ const FlowNode = ({ node, done, onToggle }) => {
               </span>
               <FlowBadge legend={node.legend} />
             </div>
-            <span className="mt-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+            <span className="mt-0.5 block text-[10.5px] font-semibold text-text-muted">
               Step {node.order}
             </span>
           </div>
@@ -234,6 +235,7 @@ const RoadmapFlowBoard = ({ roadmap, initialDone, canSync }) => {
     [roadmap.steps],
   );
   const [done, setDone] = useState(() => new Set(initialDone));
+  const [viewMode, setViewMode] = useState("graph");
 
   const { mutate: pushProgress } = useMutation({
     mutationFn: (stepIds) => saveRoadmapProgress(roadmap.slug, stepIds),
@@ -263,10 +265,37 @@ const RoadmapFlowBoard = ({ roadmap, initialDone, canSync }) => {
   return (
     <Card className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em]">
-          <Route size={15} aria-hidden="true" className="text-primary-strong" />
-          Roadmap flow
-        </h3>
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em]">
+            <Route size={15} aria-hidden="true" className="text-primary-strong" />
+            Roadmap flow
+          </h3>
+          <div
+            className="inline-flex items-center gap-0.5 rounded-full border border-line bg-background-subtle p-0.5"
+            role="group"
+            aria-label="Roadmap view"
+          >
+            {[
+              { value: "graph", label: "Graph" },
+              { value: "list", label: "List" },
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={viewMode === option.value}
+                onClick={() => setViewMode(option.value)}
+                className={cn(
+                  "rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors",
+                  viewMode === option.value
+                    ? "bg-primary text-on-primary"
+                    : "text-text-secondary hover:text-primary-strong",
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-[11.5px] text-text-muted">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
@@ -319,43 +348,49 @@ const RoadmapFlowBoard = ({ roadmap, initialDone, canSync }) => {
         </div>
       </div>
 
-      {/* Flow chart */}
-      <div className="mt-4 space-y-5">
-        {stages.map((stage) => (
-          <section key={stage.id}>
-            {stage.label && (
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary-strong">
-                  {stage.label}
-                </span>
-                <span aria-hidden="true" className="h-px flex-1 bg-line" />
-              </div>
-            )}
+      {/* Graph view, drawn with roadmap.sh positions, or the plain list */}
+      {viewMode === "graph" && roadmap.graph?.nodes?.length > 0 ? (
+        <div className="mt-4">
+          <RoadmapGraph graph={roadmap.graph} done={done} onToggle={toggle} />
+        </div>
+      ) : (
+        <div className="mt-4 space-y-5">
+          {stages.map((stage) => (
+            <section key={stage.id}>
+              {stage.label && (
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary-strong">
+                    {stage.label}
+                  </span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-line" />
+                </div>
+              )}
 
-            <ol className={cn("space-y-2", stage.label && "mt-3")}>
-              {stage.nodes.map((node, index) => (
-                <Fragment key={node.id}>
-                  {index > 0 && (
-                    <li aria-hidden="true" className="flex justify-center">
-                      <ArrowDown
-                        size={14}
-                        className="text-border-strong"
-                      />
-                    </li>
-                  )}
-                  <FlowNode node={node} done={done} onToggle={toggle} />
-                </Fragment>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
+              <ol className={cn("space-y-2", stage.label && "mt-3")}>
+                {stage.nodes.map((node, index) => (
+                  <Fragment key={node.id}>
+                    {index > 0 && (
+                      <li aria-hidden="true" className="flex justify-center">
+                        <ArrowDown
+                          size={14}
+                          className="text-border-strong"
+                        />
+                      </li>
+                    )}
+                    <FlowNode node={node} done={done} onToggle={toggle} />
+                  </Fragment>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      )}
 
       <p className="mt-4 text-[11.5px] leading-5 text-text-muted">
-        Click the circle on a step to mark it done. Your progress is saved in
-        this browser and on your account, so it follows you to other devices.
-        A subtopic sits under its topic when roadmap.sh links them. Other
-        subtopics show as their own steps.
+        Click a step to mark it done. Your progress is saved in this browser
+        and on your account, so it follows you to other devices. The graph
+        uses the same layout as roadmap.sh. Use the list view for a plain
+        reading order.
       </p>
     </Card>
   );

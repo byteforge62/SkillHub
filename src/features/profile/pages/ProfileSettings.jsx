@@ -196,9 +196,7 @@ export const ProfileSettings = () => {
           <span
             className={cn(
               "inline-flex items-center gap-1.5 text-[12px]",
-              isUpdating
-                ? "text-text-on-dark-muted"
-                : "text-primary-light",
+              isUpdating ? "text-text-muted" : "text-success",
             )}
             role="status"
           >

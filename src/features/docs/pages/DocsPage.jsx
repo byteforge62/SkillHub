@@ -146,7 +146,7 @@ const Block = ({ block }) => {
           <div className="min-w-0">
             <p
               className={cn(
-                "text-[12.5px] font-semibold uppercase tracking-[0.04em]",
+                "text-[12.5px] font-semibold",
                 style.title,
               )}
             >
@@ -313,7 +313,7 @@ const SidebarNav = ({
               type="button"
               onClick={() => onToggleCategory(category.id)}
               aria-expanded={open}
-              className="flex w-full items-center justify-between rounded-[6px] px-1 py-1 text-left text-[11.5px] font-semibold uppercase tracking-[0.07em] text-text-muted transition-colors hover:text-text-primary"
+              className="flex w-full items-center justify-between rounded-[6px] px-1 py-1 text-left text-[11.5px] font-semibold text-text-muted transition-colors hover:text-text-primary"
             >
               {category.title}
               <ChevronDown
@@ -555,7 +555,7 @@ export const DocsPage = () => {
                       to={`/docs/${previousPage.slug}`}
                       className="group rounded-[12px] border border-line bg-surface p-4 transition-colors hover:border-primary/60 hover:bg-mint-soft"
                     >
-                      <span className="flex items-center gap-1 text-[11.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                      <span className="flex items-center gap-1 text-[11.5px] font-medium text-text-muted">
                         <ChevronLeft size={12} aria-hidden="true" />
                         Previous
                       </span>
@@ -572,7 +572,7 @@ export const DocsPage = () => {
                       to={`/docs/${nextPage.slug}`}
                       className="group rounded-[12px] border border-line bg-surface p-4 transition-colors hover:border-primary/60 hover:bg-mint-soft sm:text-right"
                     >
-                      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-text-muted">
                         Next
                         <ChevronRight size={12} aria-hidden="true" />
                       </span>
@@ -606,7 +606,7 @@ export const DocsPage = () => {
 
         {page && headings.length > 0 && (
           <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-y-auto py-8 xl:block">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-text-muted">
+            <p className="text-[11.5px] font-semibold text-text-muted">
               On this page
             </p>
             <ul className="mt-3 space-y-0.5">

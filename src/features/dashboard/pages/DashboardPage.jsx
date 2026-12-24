@@ -265,8 +265,8 @@ export const DashboardPage = () => {
       </div>
 
       {/* Main cockpit — fills the rest of the screen, lists scroll inside */}
-      <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-12">
-        <div className="flex min-h-0 flex-col gap-3.5 lg:col-span-8">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 lg:grid-cols-12">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3.5 lg:col-span-8">
           {enrollmentsQuery.isLoading ||
           enrollmentsQuery.isError ||
           !spotlight ? (
@@ -338,7 +338,7 @@ export const DashboardPage = () => {
 
               <div className="relative flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                  <h2 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-text-on-dark-secondary">
                     <LeafGlyph size={14} className="shrink-0 text-primary-light" />
                     Continue learning
                   </h2>
@@ -442,7 +442,7 @@ export const DashboardPage = () => {
             </section>
           )}
 
-          <div className="grid min-h-0 flex-1 gap-3.5 md:grid-cols-2">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 md:grid-cols-2">
             <section className="relative flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
               <div className="absolute inset-0" aria-hidden="true">
                 {alsoCover ? (
@@ -455,12 +455,11 @@ export const DashboardPage = () => {
                 ) : (
                   <SprigArt className="absolute -bottom-12 -right-10 h-[240px] w-[240px] text-white/10" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
               </div>
 
               <div className="relative flex min-h-0 flex-1 flex-col p-4">
                 <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2">
-                  <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                  <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-text-on-dark-secondary">
                     <LeafGlyph
                       size={14}
                       className="shrink-0 text-primary-light"
@@ -603,12 +602,11 @@ export const DashboardPage = () => {
                 ) : (
                   <SprigArt className="absolute -bottom-12 -right-10 h-[240px] w-[240px] text-white/10" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
               </div>
 
               <div className="relative flex min-h-0 flex-1 flex-col p-4">
                 <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2">
-                  <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+                  <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-text-on-dark-secondary">
                     <LeafGlyph
                       size={14}
                       className="shrink-0 text-primary-light"
@@ -711,7 +709,7 @@ export const DashboardPage = () => {
           </div>
         </div>
 
-        <aside className="flex min-h-0 flex-col gap-3.5 lg:col-span-4">
+        <aside className="flex min-h-0 min-w-0 flex-col gap-3.5 lg:col-span-4">
           <WeeklyGoalBlock />
 
           <Panel
@@ -957,15 +955,13 @@ const WeeklyGoalBlock = () => {
   return (
     <section className="relative shrink-0 overflow-hidden rounded-[12px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_10%,rgba(251,146,60,0.3),transparent_58%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_100%,rgba(22,168,128,0.18),transparent_55%)]" />
         <SprigArt className="absolute -bottom-14 -right-12 h-[200px] w-[200px] text-white/10" />
       </div>
 
       <div className="relative px-4 py-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-text-on-dark-secondary">
+            <h2 className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-text-on-dark-secondary">
               <span
                 className="emoji-bob text-[14px] leading-none"
                 aria-hidden="true"
@@ -1005,7 +1001,7 @@ const WeeklyGoalBlock = () => {
 
         <div className="mt-3 border-t border-white/10 pt-2.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-on-dark-muted">
+            <p className="text-[11px] font-semibold text-text-on-dark-muted">
               This week
             </p>
             <p className="flex items-center gap-1 text-[11.5px] text-text-on-dark-secondary">

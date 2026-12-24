@@ -76,7 +76,9 @@ export const Sidebar = ({ open = false, onClose }) => {
     <aside
       className={cn(
         "app-sidebar fixed inset-y-0 left-0 z-50 w-[248px] border-r border-line bg-surface transition-transform duration-200 ease-out lg:translate-x-0",
-        open ? "translate-x-0" : "-translate-x-full",
+        open
+          ? "visible translate-x-0"
+          : "invisible -translate-x-full lg:visible lg:translate-x-0",
       )}
     >
       <button

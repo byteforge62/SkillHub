@@ -24,7 +24,7 @@ export const Card = ({
 }) => (
   <Component
     className={cn(
-      "relative rounded-[12px]",
+      "relative rounded-[14px]",
       padded && "p-5 sm:p-6",
       variantStyles[variant] ?? variantStyles.surface,
       className,

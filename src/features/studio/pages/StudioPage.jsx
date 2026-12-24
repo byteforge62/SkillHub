@@ -67,19 +67,19 @@ const readCourses = (payload) => {
 const StatCard = ({ icon: Icon, label, value, hint, tone = "primary" }) => {
   const tones = {
     primary: {
-      glow: "bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.26),transparent_62%)]",
+      glow: "hidden",
       icon: "text-primary-light",
     },
     sage: {
-      glow: "bg-[radial-gradient(circle_at_88%_8%,rgba(183,210,196,0.24),transparent_62%)]",
+      glow: "hidden",
       icon: "text-emerald-100",
     },
     warning: {
-      glow: "bg-[radial-gradient(circle_at_88%_8%,rgba(251,146,60,0.3),transparent_62%)]",
+      glow: "hidden",
       icon: "text-amber-200",
     },
     forest: {
-      glow: "bg-[radial-gradient(circle_at_88%_8%,rgba(22,168,128,0.36),transparent_62%)]",
+      glow: "hidden",
       icon: "text-white",
     },
   };
@@ -208,9 +208,6 @@ export const StudioPage = () => {
               className="h-full w-full scale-110 object-cover opacity-25 blur-xl"
             />
           ) : null}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_8%,rgba(63,201,163,0.26),transparent_58%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_100%,rgba(251,146,60,0.16),transparent_55%)]" />
           <StudioDeskArt className="absolute -right-6 -top-12 hidden h-80 w-80 text-white/10 lg:block" />
           <StudioPageLinesArt className="absolute inset-y-0 left-0 hidden h-full w-64 text-white/[0.07] lg:block" />
         </div>
@@ -357,8 +354,6 @@ export const StudioPage = () => {
           {courses.length === 0 ? (
             <section className="relative mt-5 overflow-hidden rounded-[14px] border border-line bg-forest-deep text-text-on-dark shadow-[var(--shadow-card)]">
               <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(63,201,163,0.24),transparent_58%)]" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_100%,rgba(251,146,60,0.14),transparent_55%)]" />
                 <StudioSprigArt className="absolute -bottom-16 -right-12 h-64 w-64 text-white/10" />
               </div>
 
@@ -415,7 +410,6 @@ export const StudioPage = () => {
                       className="pointer-events-none absolute inset-0"
                       aria-hidden="true"
                     >
-                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(63,201,163,0.22),transparent_60%)]" />
                       <StudioPageLinesArt className="absolute inset-x-4 top-6 h-28 w-[calc(100%-2rem)] text-white/[0.08]" />
                       <StudioArcArt className="absolute -bottom-10 -right-8 h-40 w-40 text-white/10" />
                     </div>
@@ -457,7 +451,6 @@ export const StudioPage = () => {
                             className="h-full w-full scale-110 object-cover opacity-20 blur-xl"
                           />
                         ) : null}
-                        <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
                         <StudioArcArt className="absolute -bottom-12 -right-10 h-44 w-44 text-white/10" />
                       </div>
 

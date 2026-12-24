@@ -361,7 +361,7 @@ const BlockFields = ({ block, onChange }) => {
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-[160px_minmax(0,1fr)]">
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Language</span>
+              <span className="text-[11.5px] font-semibold text-text-muted">Language</span>
               <select
                 className={cn(fieldClass, "mt-1.5")}
                 value={block.language}
@@ -404,7 +404,7 @@ const BlockFields = ({ block, onChange }) => {
       return (
         <div className="space-y-3">
           <label className="block">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Video URL</span>
+            <span className="text-[11.5px] font-semibold text-text-muted">Video URL</span>
             <input
               className={cn(fieldClass, "mt-1.5")}
               value={block.url}
@@ -415,7 +415,7 @@ const BlockFields = ({ block, onChange }) => {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <span className="text-[11.5px] font-semibold text-text-muted">
                 Start at (optional)
               </span>
               <input
@@ -429,7 +429,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <span className="text-[11.5px] font-semibold text-text-muted">
                 Stop at (optional)
               </span>
               <input
@@ -476,7 +476,7 @@ const BlockFields = ({ block, onChange }) => {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <span className="text-[11.5px] font-semibold text-text-muted">
                 Video title (optional)
               </span>
               <input
@@ -489,7 +489,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <span className="text-[11.5px] font-semibold text-text-muted">
                 Poster image URL (optional)
               </span>
               <input
@@ -530,7 +530,7 @@ const BlockFields = ({ block, onChange }) => {
       return (
         <div className="space-y-3">
           <label className="block">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Image URL</span>
+            <span className="text-[11.5px] font-semibold text-text-muted">Image URL</span>
             <input
               className={cn(fieldClass, "mt-1.5")}
               value={block.url}
@@ -541,7 +541,7 @@ const BlockFields = ({ block, onChange }) => {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <span className="text-[11.5px] font-semibold text-text-muted">
                 Alt text (required for accessibility)
               </span>
               <input
@@ -553,7 +553,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Caption</span>
+              <span className="text-[11.5px] font-semibold text-text-muted">Caption</span>
               <input
                 className={cn(fieldClass, "mt-1.5")}
                 value={block.caption}
@@ -574,7 +574,7 @@ const BlockFields = ({ block, onChange }) => {
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Kind</span>
+              <span className="text-[11.5px] font-semibold text-text-muted">Kind</span>
               <select
                 className={cn(fieldClass, "mt-1.5")}
                 value={block.variant}
@@ -589,7 +589,7 @@ const BlockFields = ({ block, onChange }) => {
             </label>
 
             <label className="block">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <span className="text-[11.5px] font-semibold text-text-muted">
                 Title (optional)
               </span>
               <input
@@ -822,7 +822,7 @@ const LessonAuthoringEditor = ({
 
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_150px]">
         <label className="block">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Lesson title</span>
+          <span className="text-[11.5px] font-semibold text-text-muted">Lesson title</span>
           <input
             className={cn(fieldClass, "mt-1.5")}
             value={title}
@@ -833,7 +833,7 @@ const LessonAuthoringEditor = ({
         </label>
 
         <label className="block">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Minutes</span>
+          <span className="text-[11.5px] font-semibold text-text-muted">Minutes</span>
           <input
             type="number"
             min={0}
@@ -844,7 +844,7 @@ const LessonAuthoringEditor = ({
         </label>
 
         <label className="block">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Free preview</span>
+          <span className="text-[11.5px] font-semibold text-text-muted">Free preview</span>
           <select
             className={cn(fieldClass, "mt-1.5")}
             value={isPreview ? "yes" : "no"}
@@ -857,7 +857,7 @@ const LessonAuthoringEditor = ({
       </div>
 
       <label className="mt-3 block">
-        <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">Summary</span>
+        <span className="text-[11.5px] font-semibold text-text-muted">Summary</span>
         <textarea
           className={cn(fieldClass, "mt-1.5 h-20 resize-y py-2.5")}
           value={description}
@@ -872,7 +872,7 @@ const LessonAuthoringEditor = ({
       <div className="grid gap-4">
         {/* Outline */}
         <div className="rounded-xl border border-line bg-surface p-2.5 shadow-[var(--shadow-xs)]">
-          <p className="px-1.5 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+          <p className="px-1.5 pb-2 pt-1 text-[11px] font-semibold text-text-muted">
             Lesson blocks
           </p>
 
@@ -952,7 +952,7 @@ const LessonAuthoringEditor = ({
         {/* Active block / preview */}
         <div className="min-w-0">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+            <p className="text-[11px] font-semibold text-text-muted">
               {showPreview ? "Learner preview" : "Editing block"}
             </p>
 

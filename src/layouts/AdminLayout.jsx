@@ -19,7 +19,7 @@ export const AdminLayout = () => {
               [
                 "rounded-[8px] px-3.5 py-2 text-[13px] font-medium transition-colors",
                 isActive
-                  ? "bg-mint font-semibold text-primary-strong shadow-[inset_0_0_0_1px_rgba(11,107,82,0.10)]"
+                  ? "bg-primary font-semibold text-on-primary"
                   : "text-text-secondary hover:bg-sage/70 hover:text-text-primary",
               ].join(" ")
             }

@@ -40,15 +40,6 @@ export const AuthLayout = () => (
         }}
         aria-hidden="true"
       />
-      <div
-        className="pointer-events-none absolute -right-[22%] top-[-12%] h-[560px] w-[560px] rounded-full border border-white/10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -right-[10%] top-[4%] h-[380px] w-[380px] rounded-full border border-white/[0.08]"
-        aria-hidden="true"
-      />
-
       <div className="relative z-10 flex items-center justify-between">
         <Link
           to="/"
@@ -76,7 +67,7 @@ export const AuthLayout = () => (
           Learn, build, grow
         </Badge>
 
-        <h1 className="mt-7 font-display text-[clamp(2.1rem,4vw,3.1rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-text-on-dark">
+        <h1 className="mt-7 font-display text-[clamp(2.1rem,4vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.04em] text-text-on-dark">
           A learning workspace
           <span className="block text-primary-light">
             that respects your time.
