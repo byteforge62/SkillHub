@@ -645,7 +645,7 @@ export const docCategories = [
               },
               {
                 title: "Pick a topic, a course or a catalogue card",
-                text: "Type any topic, for example React, Docker or system design, and click **Find roadmap**. Or pick a SkillHub course from the list to load its roadmap. You can also open a card from the roadmap.sh catalogue and filter the catalogue by roles, skills or best practices.",
+                text: "Type any topic, for example React, Docker or system design, and click **Find roadmap**. Or pick a SkillHub course from the list to load its roadmap. You can also open a card from the roadmap.sh catalogue and filter the catalogue by roles, skills or best practices. Each catalogue card shows the roadmap.sh preview image as a faint background, so a card is easy to spot at a glance.",
               },
               {
                 title: "Read the result",

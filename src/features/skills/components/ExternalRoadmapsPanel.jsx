@@ -323,6 +323,19 @@ const RoadmapCard = ({ item, onOpen }) => (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
       <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_6%,rgba(63,201,163,0.2),transparent_58%)]" />
+      {item.thumbnailUrl && (
+        <img
+          src={item.thumbnailUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+          className="absolute inset-0 h-full w-full object-cover object-top opacity-35 saturate-[0.85] transition-opacity duration-300 group-hover:opacity-50"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#08241c] via-[#08241c]/85 to-[#08241c]/40" />
       <RoadmapCornerArt className="absolute -bottom-12 -right-9 h-32 w-32 text-white/10" />
     </div>
 
