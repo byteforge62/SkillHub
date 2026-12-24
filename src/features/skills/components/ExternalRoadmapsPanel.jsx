@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Check,
@@ -23,10 +23,13 @@ import { cn } from "@/lib/cn";
 
 import {
   getExternalRoadmaps,
+  getRoadmapProgress,
   resolveExternalRoadmap,
+  saveRoadmapProgress,
 } from "../api/skillTreeApi";
 import {
   readProgress,
+  starterPathKey,
   writeProgress,
 } from "../roadmapProgressStorage";
 import ExternalRoadmapFlow from "./ExternalRoadmapFlow";
@@ -81,13 +84,18 @@ const GlassPill = ({ children }) => (
   </span>
 );
 
-/** Starter path steps with browser marks, saved next to roadmap marks. */
-const StarterSteps = ({ steps, storageKey }) => {
-  const [done, setDone] = useState(() => readProgress(storageKey));
+/** Starter path steps with marks saved in the browser and on the account. */
+const StarterStepsBoard = ({ steps, storageKey, initialDone }) => {
+  const [done, setDone] = useState(() => new Set(initialDone));
+
+  const { mutate: pushProgress } = useMutation({
+    mutationFn: (stepIds) => saveRoadmapProgress(storageKey, stepIds),
+  });
 
   const save = (next) => {
     setDone(next);
     writeProgress(storageKey, next);
+    pushProgress([...next]);
   };
 
   const toggle = (stepId) => {
@@ -194,6 +202,42 @@ const StarterSteps = ({ steps, storageKey }) => {
         })}
       </ol>
     </>
+  );
+};
+
+/** Waits for the account marks before the starter path shows its steps. */
+const StarterSteps = ({ steps, storageKey }) => {
+  const localDone = useMemo(() => readProgress(storageKey), [storageKey]);
+
+  const progressQuery = useQuery({
+    queryKey: ["roadmaps", "external", "progress", storageKey],
+    queryFn: () => getRoadmapProgress(storageKey),
+    retry: false,
+  });
+
+  if (progressQuery.isLoading) {
+    return (
+      <p
+        role="status"
+        className="mt-4 text-[12px] text-text-on-dark-secondary"
+      >
+        Loading your saved progress…
+      </p>
+    );
+  }
+
+  const remote = progressQuery.data?.data?.stepIds;
+  const initialDone = [
+    ...new Set([...localDone, ...(Array.isArray(remote) ? remote : [])]),
+  ];
+
+  return (
+    <StarterStepsBoard
+      key={storageKey}
+      steps={steps}
+      storageKey={storageKey}
+      initialDone={initialDone}
+    />
   );
 };
 
@@ -436,6 +480,7 @@ export const ExternalRoadmapsPanel = () => {
     ? [activeCourseOption, ...courses]
     : courses;
   const starterSteps = result?.starter?.steps ?? [];
+  const starterKey = starterPathKey(result?.query);
   const hasSkillHub =
     (result?.courses?.length ?? 0) > 0 || (result?.resources?.length ?? 0) > 0;
 
@@ -725,18 +770,17 @@ export const ExternalRoadmapsPanel = () => {
 
                   {starterSteps.length > 0 && (
                     <StarterSteps
-                      key={result.query}
+                      key={starterKey}
                       steps={starterSteps}
-                      storageKey={`starter:${String(result.query || "topic")
-                        .trim()
-                        .toLowerCase()}`}
+                      storageKey={starterKey}
                     />
                   )}
 
                   {starterSteps.length > 0 && (
                     <p className="mt-3 text-[11.5px] leading-5 text-text-on-dark-muted">
-                      Click the circle on a step to mark it done. Starter path
-                      marks stay in this browser.
+                      Click the circle on a step to mark it done. Your progress
+                      is saved in this browser and on your account, so it
+                      follows you to other devices.
                     </p>
                   )}
                 </DarkPanel>
