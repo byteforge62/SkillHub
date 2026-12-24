@@ -628,15 +628,29 @@ export const docCategories = [
           { type: "h2", text: "Skill paths" },
           {
             type: "p",
-            text: "The **Skill paths** page draws a map of published courses connected by shared tags and levels. Use it to see which courses are beginner friendly and which ones build on a topic you already started.",
+            text: "The **Skill paths** page has two tabs. **Course map** draws a map of published courses connected by shared tags and levels. Use it to see which courses are beginner friendly and which ones build on a topic you already started.",
+          },
+          {
+            type: "p",
+            text: "**External roadmaps** brings in the official roadmaps from roadmap.sh. Type any topic, or pick a course from the list. SkillHub finds the closest roadmap.sh roadmap and shows it as ordered steps: topics, subtopics and stage labels. Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. Matching SkillHub courses and shared resources sit below the steps, and a button opens the roadmap on roadmap.sh.",
+          },
+          {
+            type: "p",
+            text: "When roadmap.sh has no roadmap for a topic, the tab still answers with a **starter path**. It lists reading links from an open web search, plus any SkillHub courses and shared resources on the topic. You can also browse all roadmaps from roadmap.sh and filter them by type: roles, skills or best practices.",
           },
           {
             type: "screenshot",
             src: "/docs/skill-paths.png",
-            alt: "Skill paths page with courses grouped by shared tags and levels",
-            caption: "Skill paths are built from published courses only.",
+            alt: "Skill paths page on the External roadmaps tab with a roadmap from roadmap.sh and its ordered steps",
+            caption: "The External roadmaps tab turns any topic or course into ordered steps from roadmap.sh.",
             description:
-              "Capture the Skill paths page when at least five published courses share tags.",
+              "Open Skill paths, switch to External roadmaps, type React in the topic box and click Find roadmap. Capture the tabs, the topic box and the roadmap header with its steps.",
+            annotations: [
+              { label: "Two tabs: the SkillHub course map and External roadmaps", x: 34, y: 10 },
+              { label: "Type any topic or pick a SkillHub course", x: 40, y: 23 },
+              { label: "Roadmap.sh result with steps in learning order", x: 46, y: 48 },
+              { label: "Every step keeps its tag: Recommended, Alternative or Flexible order", x: 92, y: 79 },
+            ],
           },
           {
             type: "callout",
