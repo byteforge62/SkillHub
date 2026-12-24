@@ -53,7 +53,7 @@ export const docCategories = [
               "**Create courses.** The Creator studio lets you build sections, lessons, quizzes and visual diagrams, then publish when the checklist passes.",
               "**Practise with tools.** Seven developer tools run fully in your browser: JSON, JWT, Base64, URL, UUID, regex and Markdown.",
               "**Study together.** Join live study rooms with a shared note, RSVP to events, and discuss topics in communities.",
-              "**Find things fast.** Search courses and resources, follow skill paths, and share useful links in the resource library.",
+              "**Find things fast.** Search courses and resources, follow skill paths and external roadmaps, and share useful links in the resource library.",
             ],
           },
           { type: "h2", text: "Who it is for" },
@@ -562,7 +562,7 @@ export const docCategories = [
         description:
           "Find courses and resources, share links safely and plan your learning with skill paths.",
         keywords:
-          "search voice recent resource library share link duplicate tags skill path prerequisite map",
+          "search voice recent resource library share link duplicate tags skill path prerequisite map external roadmaps roadmap.sh flow chart subtopic mark done progress sync account browser starter path reset",
         blocks: [
           { type: "h2", text: "Search" },
           {
@@ -630,17 +630,109 @@ export const docCategories = [
             type: "p",
             text: "The **Skill paths** page has two tabs. **Course map** draws a map of published courses connected by shared tags and levels. Use it to see which courses are beginner friendly and which ones build on a topic you already started.",
           },
+          { type: "h2", text: "External roadmaps from roadmap.sh" },
           {
             type: "p",
-            text: "**External roadmaps** brings in the official roadmaps from roadmap.sh. Type any topic, or pick a course from the list. SkillHub finds the closest roadmap.sh roadmap and shows it as a flow chart: stage labels, topics and branches of subtopics. A subtopic sits under its topic when roadmap.sh links them. Other subtopics show as their own steps. Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. Click the circle on a step to mark it done, just like on roadmap.sh. A progress bar shows how many steps are done. The ticks are saved in your browser and on your account, so they follow you to other devices. When you open a roadmap, SkillHub loads your saved marks. **Reset progress** clears them in both places. Matching SkillHub courses and shared resources sit below the steps, and a button opens the roadmap on roadmap.sh.",
+            text: "**External roadmaps** brings the official roadmaps from roadmap.sh into SkillHub. You can browse the full list, filter it by type, or search for any topic. SkillHub matches your topic or course to the closest roadmap.sh roadmap and shows it as a flow chart. Matching SkillHub courses and shared resources sit below the chart, and a button opens the original roadmap on roadmap.sh.",
+          },
+          { type: "h3", text: "Find a roadmap" },
+          {
+            type: "steps",
+            items: [
+              {
+                title: "Open Skill paths",
+                text: "Click **Skill paths** in the Discover group of the sidebar, then open the **External roadmaps** tab. The **Course map** tab shows the SkillHub course graph instead.",
+              },
+              {
+                title: "Pick a topic, a course or a catalogue card",
+                text: "Type any topic, for example React, Docker or system design, and click **Find roadmap**. Or pick a SkillHub course from the list to load its roadmap. You can also open a card from the roadmap.sh catalogue and filter the catalogue by roles, skills or best practices.",
+              },
+              {
+                title: "Read the result",
+                text: "When roadmap.sh has a matching roadmap, SkillHub shows a header with the roadmap title, description, step count, topic count and update date, followed by the flow chart. When roadmap.sh has no match, you get a starter path instead.",
+              },
+            ],
           },
           {
-            type: "p",
-            text: "When roadmap.sh has no roadmap for a topic, the tab still answers with a **starter path**. It lists reading links from an open web search, plus any SkillHub courses and shared resources on the topic. You can click the circle on a starter step to mark it done, just like a roadmap step. Starter path marks are saved in your browser and on your account. If you are signed out, marks stay in your browser. You can also browse all roadmaps from roadmap.sh and filter them by type: roles, skills or best practices.",
-          },
-          {
-            type: "p",
+            type: "callout",
+            tone: "tip",
+            title: "Open a course from its page",
             text: "On a course page, click **View roadmap** in the course card. Skill paths opens on the **External roadmaps** tab with that course already picked, and the page loads the matching roadmap for it.",
+          },
+          { type: "h3", text: "How the flow chart is built" },
+          {
+            type: "p",
+            text: "The chart follows the roadmap.sh steps in drawing order. It groups the steps into stages with a label above each group, and draws an arrow between the cards in a stage.",
+          },
+          {
+            type: "list",
+            items: [
+              "**Topics** are cards with a check circle, the topic name and its step number.",
+              "**Subtopics** sit on a dashed branch under their topic when roadmap.sh links them clearly. SkillHub only attaches a subtopic to a topic when roadmap.sh has a direct link from the topic to the subtopic, or when a section box holds the subtopic and exactly one topic. SkillHub never guesses from drawing order.",
+              "If a subtopic has more than one possible parent, or no clear link, it shows as its own card in the flow. This keeps every subtopic visible without showing it under the wrong topic.",
+              "Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. The legend at the top of the card explains the colours.",
+            ],
+          },
+          { type: "h3", text: "Mark steps done and reset progress" },
+          {
+            type: "steps",
+            items: [
+              {
+                title: "Mark a step done",
+                text: "Click the circle on a topic card or a subtopic row. The circle fills with a check mark, the step title gets a line through it, and the card gets a green tint.",
+              },
+              {
+                title: "Read your progress",
+                text: "The summary above the chart shows **X of Y steps done**, the percentage and a progress bar. The count covers topics and subtopics only. Stage labels are not steps and cannot be marked.",
+              },
+              {
+                title: "Change a mark or reset",
+                text: "Click a checked circle again to clear that one step. Click **Reset progress** to clear every mark for that roadmap. Reset clears the marks in this browser and on your account.",
+              },
+            ],
+          },
+          {
+            type: "callout",
+            tone: "note",
+            title: "Marks work without an account",
+            text: "If you are signed out, marks still work and are saved in this browser only. When you sign in and open the same roadmap, SkillHub loads your account marks and combines them with the marks already in this browser. Every toggle and reset then saves to both places, so your progress follows you to other devices.",
+          },
+          { type: "h3", text: "Where your progress is saved" },
+          {
+            type: "table",
+            headers: ["Situation", "What happens"],
+            rows: [
+              ["Signed in", "The roadmap opens and SkillHub loads your saved marks from your account. It also reads the marks in this browser and shows the combined list."],
+              ["Signed in, mark or reset a step", "SkillHub saves the new list in this browser and sends the full list to your account. Other devices get it the next time the roadmap opens."],
+              ["Signed out", "SkillHub skips the account request. Marks are saved in this browser only, under the same browser storage used by all roadmap progress."],
+              ["Account request fails", "Your marks in this browser still show and still save locally. Reload later to sync with the account again."],
+              ["Two devices, same account", "Open the roadmap on the second device after you mark steps on the first. The saved marks load from the account."],
+            ],
+          },
+          {
+            type: "p",
+            text: "SkillHub needs one key per roadmap for the saved marks. A roadmap.sh roadmap uses its own slug, for example `react` or `frontend`. A starter path uses a key that starts with `starter:`, for example `starter:guitar` or `starter:machine-learning`. The colon is not allowed in roadmap.sh slugs, so a starter key can never clash with a roadmap key. The same key is used in browser storage and on the account.",
+          },
+          { type: "h3", text: "Starter path when roadmap.sh has no match" },
+          {
+            type: "p",
+            text: "When roadmap.sh has no roadmap for a topic, the tab still answers with a **starter path**. It builds a short reading list from an open web search and adds any SkillHub courses and shared resources on the topic.",
+          },
+          {
+            type: "list",
+            items: [
+              "Each starter step shows the page title, the site name and a short summary. Click the title to open the page in a new tab.",
+              "Click the circle on a starter step to mark it done. The circle fills with a check mark and the title gets a line through it.",
+              "The summary shows **X of Y steps done**, and **Reset progress** clears all marks for that starter path.",
+              "Starter path marks load from your account and save to your account and this browser, like roadmap.sh roadmap marks. If you are signed out, they stay in this browser only.",
+              "The starter key is built from the topic text, so `Machine Learning` and `machine learning` share the same marks. Small spelling differences make a different key, so type the topic the same way to see the same marks again.",
+            ],
+          },
+          {
+            type: "callout",
+            tone: "warning",
+            title: "Starter paths need a working search",
+            text: "A starter path comes from a live web search. If the search finds no reading links and no SkillHub content matches the topic, the page shows a clear empty message. Try a broader topic, for example React, Docker, Python or System design.",
           },
           {
             type: "screenshot",
@@ -1058,6 +1150,9 @@ export const docCategories = [
               ["A study room shows Reconnecting or Live sync off.", "Check your connection and reload the page. A room also closes after two hours or two minutes with no members."],
               ["Search returns nothing.", "Type at least two characters. Only published courses and shared resources are searchable."],
               ["Quiz results did not appear after submitting.", "Keep the page open and submit again; your answers are kept. If the quiz has no questions, the start button stays disabled."],
+              ["My roadmap marks did not appear on another device.", "Make sure you are signed in with the same account on both devices. Open the roadmap after the marks load. Signed-out marks stay in the browser on that device only."],
+              ["A roadmap subtopic is not under the topic I expected.", "SkillHub only puts a subtopic under a topic when roadmap.sh links them clearly. Other subtopics show as their own cards so they are never placed under the wrong topic."],
+              ["My starter path marks disappeared for a topic.", "Starter marks use a key built from the topic text. Open the topic with the same wording, for example the same spacing and spelling, to load the same marks. Sign in to keep them across devices."],
             ],
           },
           { type: "h2", text: "General questions" },
@@ -1070,6 +1165,11 @@ export const docCategories = [
           {
             type: "p",
             text: "Yes. Any signed-in learner can create a course in **Creator studio** and publish it. You control the courses you own.",
+          },
+          { type: "h3", text: "Do roadmap marks sync across devices?" },
+          {
+            type: "p",
+            text: "Yes. When you are signed in, roadmap.sh roadmap marks and starter path marks save on your account and in your browser. Open the same roadmap or starter path on another device with the same account and your marks load. When you are signed out, marks stay in this browser only.",
           },
           { type: "h3", text: "Can I use SkillHub on my phone?" },
           {
