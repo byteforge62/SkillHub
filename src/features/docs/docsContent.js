@@ -636,7 +636,7 @@ export const docCategories = [
           },
           {
             type: "p",
-            text: "When roadmap.sh has no roadmap for a topic, the tab still answers with a **starter path**. It lists reading links from an open web search, plus any SkillHub courses and shared resources on the topic. You can also browse all roadmaps from roadmap.sh and filter them by type: roles, skills or best practices.",
+            text: "When roadmap.sh has no roadmap for a topic, the tab still answers with a **starter path**. It lists reading links from an open web search, plus any SkillHub courses and shared resources on the topic. You can click the circle on a starter step to mark it done, just like a roadmap step. Starter path marks stay in your browser. You can also browse all roadmaps from roadmap.sh and filter them by type: roles, skills or best practices.",
           },
           {
             type: "p",

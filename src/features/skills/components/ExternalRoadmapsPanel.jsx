@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ExternalLink,
   GraduationCap,
@@ -24,6 +25,10 @@ import {
   getExternalRoadmaps,
   resolveExternalRoadmap,
 } from "../api/skillTreeApi";
+import {
+  readProgress,
+  writeProgress,
+} from "../roadmapProgressStorage";
 import ExternalRoadmapFlow from "./ExternalRoadmapFlow";
 import { ExternalRoadmapGlyph, RoadmapCornerArt } from "./SkillPathArt";
 
@@ -75,6 +80,122 @@ const GlassPill = ({ children }) => (
     {children}
   </span>
 );
+
+/** Starter path steps with browser marks, saved next to roadmap marks. */
+const StarterSteps = ({ steps, storageKey }) => {
+  const [done, setDone] = useState(() => readProgress(storageKey));
+
+  const save = (next) => {
+    setDone(next);
+    writeProgress(storageKey, next);
+  };
+
+  const toggle = (stepId) => {
+    const next = new Set(done);
+    if (next.has(stepId)) next.delete(stepId);
+    else next.add(stepId);
+    save(next);
+  };
+
+  const doneCount = steps.filter((step) =>
+    done.has(step.url || `step-${step.order}`),
+  ).length;
+
+  return (
+    <>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] text-text-on-dark-secondary">
+        <span>
+          {doneCount} of {steps.length} steps done
+        </span>
+        {doneCount > 0 && (
+          <button
+            type="button"
+            onClick={() => save(new Set())}
+            className="font-medium text-primary-light hover:underline"
+          >
+            Reset progress
+          </button>
+        )}
+      </div>
+
+      <ol className="mt-2 space-y-2.5">
+        {steps.map((step) => {
+          const stepId = step.url || `step-${step.order}`;
+          const isDone = done.has(stepId);
+
+          return (
+            <li
+              key={stepId}
+              className={cn(
+                "flex items-start gap-3 rounded-[10px] border px-3 py-2.5 backdrop-blur transition-colors",
+                isDone
+                  ? "border-primary/50 bg-primary/15"
+                  : "border-white/10 bg-white/5",
+              )}
+            >
+              <button
+                type="button"
+                aria-pressed={isDone}
+                aria-label={
+                  isDone
+                    ? `Mark ${step.title} as not done`
+                    : `Mark ${step.title} as done`
+                }
+                title={isDone ? "Done. Click to clear." : "Mark as done"}
+                onClick={() => toggle(stepId)}
+                className={cn(
+                  "mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light",
+                  isDone
+                    ? "border-primary bg-primary text-on-primary"
+                    : "border-white/25 bg-white/10 text-primary-light hover:border-primary-light",
+                )}
+              >
+                {isDone ? (
+                  <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-current"
+                  />
+                )}
+              </button>
+              <span className="min-w-0">
+                <a
+                  href={step.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    "inline-flex items-start gap-1.5 text-[13.5px] font-medium leading-5 hover:text-primary-light",
+                    isDone
+                      ? "text-text-on-dark-secondary line-through decoration-primary-light/60"
+                      : "text-white",
+                  )}
+                >
+                  {step.title}
+                  <ExternalLink
+                    size={11}
+                    aria-hidden="true"
+                    className="mt-1 shrink-0"
+                  />
+                </a>
+                {step.siteName && (
+                  <span className="ml-2 align-middle text-[11px] text-text-on-dark-muted">
+                    {step.siteName}
+                  </span>
+                )}
+                {step.snippet && (
+                  <span className="mt-1 block text-[12.5px] leading-5 text-text-on-dark-secondary">
+                    {step.snippet}
+                  </span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+};
 
 const SkillHubLinks = ({ courses = [], resources = [] }) => {
   if (courses.length === 0 && resources.length === 0) return null;
@@ -603,43 +724,20 @@ export const ExternalRoadmapsPanel = () => {
                   </p>
 
                   {starterSteps.length > 0 && (
-                    <ol className="mt-4 space-y-2.5">
-                      {starterSteps.map((step) => (
-                        <li
-                          key={step.order}
-                          className="flex items-start gap-3 rounded-[10px] border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur"
-                        >
-                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold tabular-nums text-primary-light">
-                            {step.order}
-                          </span>
-                          <span className="min-w-0">
-                            <a
-                              href={step.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-start gap-1.5 text-[13.5px] font-medium leading-5 text-white hover:text-primary-light"
-                            >
-                              {step.title}
-                              <ExternalLink
-                                size={11}
-                                aria-hidden="true"
-                                className="mt-1 shrink-0"
-                              />
-                            </a>
-                            {step.siteName && (
-                              <span className="ml-2 align-middle text-[11px] text-text-on-dark-muted">
-                                {step.siteName}
-                              </span>
-                            )}
-                            {step.snippet && (
-                              <span className="mt-1 block text-[12.5px] leading-5 text-text-on-dark-secondary">
-                                {step.snippet}
-                              </span>
-                            )}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
+                    <StarterSteps
+                      key={result.query}
+                      steps={starterSteps}
+                      storageKey={`starter:${String(result.query || "topic")
+                        .trim()
+                        .toLowerCase()}`}
+                    />
+                  )}
+
+                  {starterSteps.length > 0 && (
+                    <p className="mt-3 text-[11.5px] leading-5 text-text-on-dark-muted">
+                      Click the circle on a step to mark it done. Starter path
+                      marks stay in this browser.
+                    </p>
                   )}
                 </DarkPanel>
 

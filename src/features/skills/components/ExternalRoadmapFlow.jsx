@@ -11,8 +11,7 @@ import {
   getRoadmapProgress,
   saveRoadmapProgress,
 } from "../api/skillTreeApi";
-
-const STORAGE_KEY = "skillhub-roadmap-progress";
+import { readProgress, writeProgress } from "../roadmapProgressStorage";
 
 const legendKind = (legend) => {
   const value = String(legend || "").toLowerCase();
@@ -84,26 +83,6 @@ const buildFlow = (steps = []) => {
   });
 
   return stages.filter((item) => item.label || item.nodes.length > 0);
-};
-
-const readProgress = (slug) => {
-  try {
-    const all = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}");
-    const saved = all?.[slug];
-    return new Set(Array.isArray(saved) ? saved : []);
-  } catch {
-    return new Set();
-  }
-};
-
-const writeProgress = (slug, done) => {
-  try {
-    const all = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}");
-    all[slug] = [...done];
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-  } catch {
-    // Progress still works for this visit when storage is blocked.
-  }
 };
 
 const FlowBadge = ({ legend }) => {
