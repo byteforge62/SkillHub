@@ -639,6 +639,10 @@ export const docCategories = [
             text: "When roadmap.sh has no roadmap for a topic, the tab still answers with a **starter path**. It lists reading links from an open web search, plus any SkillHub courses and shared resources on the topic. You can also browse all roadmaps from roadmap.sh and filter them by type: roles, skills or best practices.",
           },
           {
+            type: "p",
+            text: "On a course page, click **View roadmap** in the course card. Skill paths opens on the **External roadmaps** tab with that course already picked, and the page loads the matching roadmap for it.",
+          },
+          {
             type: "screenshot",
             src: "/docs/skill-paths.png",
             alt: "Skill paths page on the External roadmaps tab with a roadmap from roadmap.sh and its ordered steps",

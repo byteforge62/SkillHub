@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Background, Controls, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -197,7 +197,27 @@ const CourseMapPanel = ({ treeQuery }) => {
 };
 
 export const SkillTreePage = () => {
-  const [tab, setTab] = useState("map");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTab] = useState(() =>
+    searchParams.get("tab") === "external" ? "external" : "map",
+  );
+
+  const changeTab = (nextTab) => {
+    setTab(nextTab);
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (nextTab === "external") {
+          params.set("tab", "external");
+        } else {
+          params.delete("tab");
+          params.delete("courseId");
+        }
+        return params;
+      },
+      { replace: true },
+    );
+  };
 
   const treeQuery = useQuery({
     queryKey: ["skills", "tree"],
@@ -259,7 +279,7 @@ export const SkillTreePage = () => {
         <Tabs
           items={VIEW_TABS}
           value={tab}
-          onChange={setTab}
+          onChange={changeTab}
           ariaLabel="Skill path views"
         />
         <span className="text-[12px] text-text-muted">

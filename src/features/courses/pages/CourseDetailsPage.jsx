@@ -7,6 +7,7 @@ import {
   Languages,
   Layers,
   RefreshCw,
+  Route,
   Sparkles,
   UserRound,
 } from "lucide-react";
@@ -334,6 +335,17 @@ export const CourseDetailsPage = () => {
                   "Enrolment failed. Please try again."}
               </p>
             )}
+
+            <Button
+              as={Link}
+              to={`/skills?tab=external&courseId=${encodeURIComponent(courseId)}`}
+              fullWidth
+              variant="secondary"
+              iconLeft={Route}
+              className="mt-2.5"
+            >
+              View roadmap
+            </Button>
 
             <p className="mt-3 text-[12.5px] leading-5 text-text-muted">
               Includes all sections, lessons and quizzes in this course.

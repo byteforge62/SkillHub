@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -340,11 +340,16 @@ const RoadmapCard = ({ item, onOpen }) => (
 );
 
 export const ExternalRoadmapsPanel = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [topic, setTopic] = useState("");
   const [formError, setFormError] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const [active, setActive] = useState(null);
+  // A courseId in the URL (from a course page) opens that course's roadmap.
+  const [active, setActive] = useState(() => {
+    const courseId = searchParams.get("courseId");
+    return courseId ? { courseId } : null;
+  });
   const [showAllSteps, setShowAllSteps] = useState(false);
 
   const catalogueQuery = useQuery({
@@ -380,9 +385,25 @@ export const ExternalRoadmapsPanel = () => {
     [catalogue, typeFilter],
   );
 
+  const syncCourseParam = (next) => {
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next?.courseId) {
+          params.set("courseId", next.courseId);
+        } else {
+          params.delete("courseId");
+        }
+        return params;
+      },
+      { replace: true },
+    );
+  };
+
   const openRoadmap = (next) => {
     setShowAllSteps(false);
     setActive(next);
+    syncCourseParam(next);
   };
 
   const clearFormError = () => setFormError("");
@@ -417,10 +438,26 @@ export const ExternalRoadmapsPanel = () => {
   const backToBrowse = () => {
     setShowAllSteps(false);
     setActive(null);
+    syncCourseParam(null);
   };
 
   const result = resolveQuery.data?.data;
   const roadmap = result?.roadmap ?? null;
+
+  // The picker must show the picked course even when it is not in the first
+  // page of courses loaded for the list.
+  const activeCourseId = active?.courseId ? String(active.courseId) : "";
+  const activeCourseOption =
+    activeCourseId &&
+    !courses.some((course) => String(course._id) === activeCourseId)
+      ? {
+          _id: activeCourseId,
+          title: result?.course?.title || "Selected course",
+        }
+      : null;
+  const pickerCourses = activeCourseOption
+    ? [activeCourseOption, ...courses]
+    : courses;
   const starterSteps = result?.starter?.steps ?? [];
   const hasSkillHub =
     (result?.courses?.length ?? 0) > 0 || (result?.resources?.length ?? 0) > 0;
@@ -496,7 +533,7 @@ export const ExternalRoadmapsPanel = () => {
             </label>
             <select
               id="roadmap-course"
-              value=""
+              value={activeCourseId}
               onChange={handleCoursePick}
               disabled={coursesQuery.isLoading}
               className="mt-1.5 h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-[13px] text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-background-subtle"
@@ -506,8 +543,8 @@ export const ExternalRoadmapsPanel = () => {
                   ? "Loading courses…"
                   : "Choose a SkillHub course…"}
               </option>
-              {courses.map((course) => (
-                <option key={course._id} value={course._id}>
+              {pickerCourses.map((course) => (
+                <option key={course._id} value={String(course._id)}>
                   {course.title}
                 </option>
               ))}
