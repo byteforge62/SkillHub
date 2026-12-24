@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
+import Skeleton from "@/components/ui/Skeleton";
 import { getAdminOverview } from "../api/adminApi";
 
 const statCards = [
@@ -26,22 +28,16 @@ export const AdminDashboardPage = () => {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <header>
-        <p className="text-[12.5px] font-mediumr text-primary-strong">
-          Administration
-        </p>
-        <h1 className="mt-2 text-[26px] font-bold tracking-[-0.03em]">
-          Platform overview
-        </h1>
-      </header>
+      <PageHeader
+        eyebrow="Administration"
+        title="Platform overview"
+        description="Users, courses, enrollments, communities and the latest reports across SkillHub."
+      />
 
       {isLoading ? (
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
           {[0, 1, 2, 3, 4, 5].map((item) => (
-            <div
-              key={item}
-              className="h-28 animate-pulse rounded-xl bg-surface-hover"
-            />
+            <Skeleton key={item} className="h-28 rounded-[14px]" />
           ))}
           <span className="sr-only">Loading platform overview...</span>
         </div>
@@ -66,9 +62,11 @@ export const AdminDashboardPage = () => {
             aria-label="Platform statistics"
           >
             {statCards.map(([label, key]) => (
-              <Card key={key}>
-                <p className="text-[13px] leading-6 text-text-muted">{label}</p>
-                <p className="mt-2 text-2xl font-semibold">
+              <Card key={key} className="transition-shadow hover:shadow-[var(--shadow-card)]">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-text-muted">
+                  {label}
+                </p>
+                <p className="mt-2 font-display text-[28px] font-bold tracking-[-0.03em] text-text-primary">
                   {(overview.stats?.[key] ?? 0).toLocaleString()}
                 </p>
               </Card>

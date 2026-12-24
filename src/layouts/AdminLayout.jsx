@@ -4,7 +4,7 @@ export const AdminLayout = () => {
   return (
     <div className="mx-auto max-w-7xl px-6 py-6">
       <nav
-        className="mb-7 flex flex-wrap gap-2 border-b border-[color:var(--color-line)] pb-4"
+        className="mb-7 inline-flex flex-wrap items-center gap-0.5 rounded-[10px] border border-line bg-surface p-0.5"
         aria-label="Admin navigation"
       >
         {[
@@ -17,10 +17,10 @@ export const AdminLayout = () => {
             end={item.end}
             className={({ isActive }) =>
               [
-                "rounded-2xl px-4 py-2 text-sm font-medium transition-colors",
+                "rounded-[8px] px-3.5 py-2 text-[13px] font-medium transition-colors",
                 isActive
-                  ? "bg-primary text-white"
-                  : "text-text-secondary hover:bg-surface-hover hover:text-text-primary",
+                  ? "bg-mint font-semibold text-primary-strong shadow-[inset_0_0_0_1px_rgba(11,107,82,0.10)]"
+                  : "text-text-secondary hover:bg-sage/70 hover:text-text-primary",
               ].join(" ")
             }
           >

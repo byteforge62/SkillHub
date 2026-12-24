@@ -67,7 +67,7 @@ export const ProfileOverview = ({ user }) => {
 
       <div className="editorial-split mt-7">
         <div className="min-w-0 space-y-5">
-          <section className="rounded-[24px] border border-line bg-surface px-6 py-6">
+          <section className="rounded-[16px] border border-line bg-surface px-6 py-6 shadow-[var(--shadow-card)]">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <Avatar
                 src={user?.avatar}

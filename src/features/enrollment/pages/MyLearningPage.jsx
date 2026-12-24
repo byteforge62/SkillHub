@@ -16,6 +16,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import CourseThumbnail from "@/components/ui/CourseThumbnail";
 import EmptyState from "@/components/ui/EmptyState";
+import PageBanner, { BannerStat } from "@/components/ui/PageBanner";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Skeleton from "@/components/ui/Skeleton";
 import Tabs from "@/components/ui/Tabs";
@@ -91,30 +92,33 @@ export const MyLearningPage = () => {
   return (
     <div className="pb-4">
       {/* Compact modern header — breadcrumb, title, actions and stat chips */}
-      <section className="sage-mesh relative overflow-hidden rounded-[16px] border border-line px-5 py-5 sm:px-6 sm:py-6">
-        <BranchBloomArt className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 text-primary/10" />
+      <PageBanner
+        art={
+          <BranchBloomArt className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 text-white/10" />
+        }
+      >
 
         <div className="relative flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-[12px] text-text-muted"
+              className="flex items-center gap-1.5 text-[12px] text-text-on-dark-muted"
             >
               <Link
                 to="/dashboard"
-                className="transition-colors hover:text-primary-strong"
+                className="transition-colors hover:text-white"
               >
                 Dashboard
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="font-medium text-text-secondary">My learning</span>
+              <span className="font-medium text-text-on-dark-secondary">My learning</span>
             </nav>
 
-            <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-text-primary sm:text-[28px]">
+            <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-[28px]">
               My learning
             </h1>
 
-            <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.6] text-text-secondary">
+            <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.6] text-text-on-dark-secondary">
               Every course you have joined, with its thumbnail, description,
               next lesson and recorded progress.
             </p>
@@ -129,7 +133,7 @@ export const MyLearningPage = () => {
                 as={Link}
                 to="/dashboard"
                 size="sm"
-                variant="secondary"
+                variant="onDark"
               >
                 Dashboard
               </Button>
@@ -137,20 +141,12 @@ export const MyLearningPage = () => {
           </div>
         </div>
 
-        <dl className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
+        <dl className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5">
           {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="inline-flex items-baseline gap-2 rounded-[8px] border border-line bg-surface/80 px-2.5 py-1.5 text-[12px] text-text-muted"
-            >
-              <dt>{stat.label}</dt>
-              <dd className="font-semibold tabular-nums text-text-primary">
-                {stat.value}
-              </dd>
-            </div>
+            <BannerStat key={stat.label} label={stat.label} value={stat.value} />
           ))}
         </dl>
-      </section>
+      </PageBanner>
 
       <div className="mt-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">

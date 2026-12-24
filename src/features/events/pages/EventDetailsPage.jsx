@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Clock, MapPin, RefreshCw, Users } from "lucide-react";
 
 import { AvatarStack } from "@/components/ui/Avatar";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
@@ -86,52 +85,63 @@ export const EventDetailsPage = () => {
 
   return (
     <div>
-      <header className="border-b border-line pb-6">
-        <Link
-          to="/events"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-muted transition-colors hover:text-primary-strong"
-        >
-          ← All events
-        </Link>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-sage px-2 py-1 text-[12px] font-medium text-primary-strong">
-            <EventGlyph category={eventCategory.value} size={12} />
-            {eventCategory.label}
-          </span>
-
-          <Badge variant="sage" size="sm" icon={CalendarDays}>
-            {formatEventDate(event.date)}
-          </Badge>
-
-          {event.location && (
-            <Badge variant="outline" size="sm" icon={MapPin}>
-              {event.location}
-            </Badge>
-          )}
-
-          {event.duration ? (
-            <Badge variant="outline" size="sm" icon={Clock}>
-              {event.duration} min
-            </Badge>
-          ) : null}
+      <header className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep px-5 py-5 text-text-on-dark shadow-[var(--shadow-card)] sm:px-7 sm:py-6">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute inset-0 bg-gradient-to-br from-[#08241c]/95 via-[#0b3025]/90 to-[#08241c]/80" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_6%,rgba(63,201,163,0.22),transparent_58%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_6%_100%,rgba(251,146,60,0.12),transparent_55%)]" />
         </div>
 
-        <h1 className="mt-4 max-w-3xl text-[clamp(1.6rem,3vw,2rem)] font-semibold leading-[1.2] tracking-[-0.02em]">
-          {event.title}
-        </h1>
+        <div className="relative">
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-on-dark-secondary transition-colors hover:text-white"
+          >
+            ← All events
+          </Link>
 
-        <p className="mt-2 text-[13px] text-text-secondary">
-          {timeOf(event.date)}
-          {event.host?.fullname ? ` · hosted by ${event.host.fullname}` : ""}
-          {event.attendeeCount > 0
-            ? ` · ${event.attendeeCount} registered`
-            : ""}
-        </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-text-on-dark backdrop-blur">
+              <EventGlyph category={eventCategory.value} size={12} />
+              {eventCategory.label}
+            </span>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-text-on-dark backdrop-blur">
+              <CalendarDays size={12} aria-hidden="true" className="text-primary-light" />
+              {formatEventDate(event.date)}
+            </span>
+
+            {event.location && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-text-on-dark backdrop-blur">
+                <MapPin size={12} aria-hidden="true" className="text-primary-light" />
+                {event.location}
+              </span>
+            )}
+
+            {event.duration ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-text-on-dark backdrop-blur">
+                <Clock size={12} aria-hidden="true" className="text-primary-light" />
+                {event.duration} min
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-4 max-w-3xl font-display text-[clamp(1.6rem,3vw,2rem)] font-bold leading-[1.15] tracking-[-0.03em] text-white">
+            {event.title}
+          </h1>
+
+          <p className="mt-2 text-[13px] text-text-on-dark-secondary">
+            {timeOf(event.date)}
+            {event.host?.fullname ? ` · hosted by ${event.host.fullname}` : ""}
+            {event.attendeeCount > 0
+              ? ` · ${event.attendeeCount} registered`
+              : ""}
+          </p>
+        </div>
       </header>
 
       <div className="editorial-split mt-8">
-        <article className="min-w-0 rounded-[24px] border border-line bg-surface px-6 py-6">
+        <article className="min-w-0 rounded-[16px] border border-line bg-surface px-6 py-6 shadow-[var(--shadow-card)]">
           <h2 className="section-title">About this event</h2>
 
           <p className="mt-3 whitespace-pre-line text-[14px] leading-[1.7] text-text-secondary">

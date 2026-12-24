@@ -14,9 +14,9 @@ import {
   Terminal,
 } from "lucide-react";
 
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
+import { GlassPill } from "@/components/ui/PageBanner";
 
 import toolRegistry from "../toolRegistry";
 
@@ -61,9 +61,10 @@ export const ToolsPage = () => {
         title="Learn it, then take it apart"
         description="Small instruments that run in the browser. Nothing is uploaded — useful when you want to check a token, a pattern or a payload while you study."
         action={
-          <Badge variant="outline" size="md" icon={KeyRound}>
+          <GlassPill>
+            <KeyRound size={12} aria-hidden="true" className="text-primary-light" />
             {toolRegistry.length} tools · nothing uploaded
-          </Badge>
+          </GlassPill>
         }
       />
 
