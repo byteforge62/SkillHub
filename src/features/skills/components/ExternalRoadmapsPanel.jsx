@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ChevronDown,
-  ChevronUp,
   ExternalLink,
   GraduationCap,
   Link2,
@@ -25,9 +24,9 @@ import {
   getExternalRoadmaps,
   resolveExternalRoadmap,
 } from "../api/skillTreeApi";
+import ExternalRoadmapFlow from "./ExternalRoadmapFlow";
 import { ExternalRoadmapGlyph, RoadmapCornerArt } from "./SkillPathArt";
 
-const STEPS_PREVIEW = 18;
 const PAGE_SIZE = 12;
 const SOURCE_URL = "https://roadmap.sh";
 
@@ -40,32 +39,6 @@ const TYPE_FILTERS = [
 
 const messageOf = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
-
-const legendKind = (legend) => {
-  const value = String(legend || "").toLowerCase();
-
-  if (value.startsWith("personal recommendation")) return "recommended";
-  if (value.startsWith("alternative")) return "alternative";
-  if (value.startsWith("order not strict")) return "flexible";
-  return "other";
-};
-
-const LEGEND_STYLES = {
-  recommended: { label: "Recommended", className: "bg-sage text-primary-strong" },
-  alternative: { label: "Alternative", className: "bg-warning-soft text-warning" },
-  flexible: { label: "Flexible order", className: "border border-line bg-surface text-text-muted" },
-  other: { label: "", className: "border border-line bg-surface text-text-muted" },
-};
-
-const legendBadge = (legend) => {
-  const kind = legendKind(legend);
-  const style = LEGEND_STYLES[kind];
-
-  return {
-    label: kind === "other" ? legend : style.label,
-    className: style.className,
-  };
-};
 
 const formatUpdated = (value) => {
   if (!value) return null;
@@ -102,120 +75,6 @@ const GlassPill = ({ children }) => (
     {children}
   </span>
 );
-
-const StepLegend = () => (
-  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-text-muted">
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
-      Recommended
-    </span>
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-warning" />
-      Alternative
-    </span>
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-border-strong" />
-      Flexible order
-    </span>
-  </div>
-);
-
-const StepsCard = ({ roadmap, showAll, onToggle }) => {
-  const steps = showAll ? roadmap.steps : roadmap.steps.slice(0, STEPS_PREVIEW);
-  const remaining = roadmap.steps.length - steps.length;
-
-  return (
-    <Card className="mt-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em]">
-          <Route size={15} aria-hidden="true" className="text-primary-strong" />
-          Roadmap steps
-        </h3>
-        <StepLegend />
-      </div>
-
-      <ol className="mt-3 space-y-1">
-        {steps.map((step) => {
-          if (step.kind === "stage") {
-            return (
-              <li
-                key={step.id}
-                className="flex items-center gap-2 pb-1 pt-3 first:pt-0"
-              >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary-strong">
-                  {step.label}
-                </span>
-                <span aria-hidden="true" className="h-px flex-1 bg-line" />
-              </li>
-            );
-          }
-
-          const isTopic = step.kind === "topic";
-          const legend = step.legend ? legendBadge(step.legend) : null;
-
-          return (
-            <li
-              key={step.id}
-              className={cn(
-                "flex items-start gap-2.5 rounded-[8px] px-2 py-1.5",
-                isTopic ? "bg-background-subtle" : "ml-3",
-              )}
-            >
-              <span
-                className={cn(
-                  "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold tabular-nums",
-                  isTopic
-                    ? "bg-primary text-on-primary"
-                    : "border border-line bg-surface text-text-muted",
-                )}
-              >
-                {step.order}
-              </span>
-              <span
-                className={cn(
-                  "min-w-0 flex-1 text-[13px] leading-5",
-                  isTopic
-                    ? "font-semibold text-text-primary"
-                    : "text-text-secondary",
-                )}
-              >
-                {step.label}
-              </span>
-              {legend && (
-                <span
-                  className={cn(
-                    "mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-medium",
-                    legend.className,
-                  )}
-                >
-                  {legend.label}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
-      {(remaining > 0 || (showAll && roadmap.steps.length > STEPS_PREVIEW)) && (
-        <div className="mt-3 border-t border-border-subtle pt-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            iconLeft={showAll ? ChevronUp : ChevronDown}
-            onClick={onToggle}
-          >
-            {showAll ? "Show fewer steps" : `Show all ${roadmap.steps.length} steps`}
-          </Button>
-        </div>
-      )}
-
-      <p className="mt-3 text-[11.5px] leading-5 text-text-muted">
-        Steps follow the drawing order of the roadmap on roadmap.sh. Topics are
-        bold; the smaller steps sit under the topic they belong to.
-      </p>
-    </Card>
-  );
-};
 
 const SkillHubLinks = ({ courses = [], resources = [] }) => {
   if (courses.length === 0 && resources.length === 0) return null;
@@ -350,7 +209,6 @@ export const ExternalRoadmapsPanel = () => {
     const courseId = searchParams.get("courseId");
     return courseId ? { courseId } : null;
   });
-  const [showAllSteps, setShowAllSteps] = useState(false);
 
   const catalogueQuery = useQuery({
     queryKey: ["roadmaps", "external", "catalogue"],
@@ -401,7 +259,6 @@ export const ExternalRoadmapsPanel = () => {
   };
 
   const openRoadmap = (next) => {
-    setShowAllSteps(false);
     setActive(next);
     syncCourseParam(next);
   };
@@ -436,7 +293,6 @@ export const ExternalRoadmapsPanel = () => {
   };
 
   const backToBrowse = () => {
-    setShowAllSteps(false);
     setActive(null);
     syncCourseParam(null);
   };
@@ -688,11 +544,7 @@ export const ExternalRoadmapsPanel = () => {
                 </p>
               )}
 
-              <StepsCard
-                roadmap={roadmap}
-                showAll={showAllSteps}
-                onToggle={() => setShowAllSteps((current) => !current)}
-              />
+              <ExternalRoadmapFlow key={roadmap.slug} roadmap={roadmap} />
 
               {moreRoadmaps.length > 0 && (
                 <div className="mt-4">
@@ -829,8 +681,9 @@ export const ExternalRoadmapsPanel = () => {
                 Browse roadmaps from roadmap.sh
               </h2>
               <p className="mt-1 text-[12.5px] leading-5 text-text-muted">
-                Official roadmaps, each shown as ordered steps. Pick one to see
-                its topics and the SkillHub content on the same path.
+                Official roadmaps, each shown as a flow chart. Pick one to see
+                its topics, mark your progress, and find SkillHub content on the
+                same path.
               </p>
             </div>
             <a

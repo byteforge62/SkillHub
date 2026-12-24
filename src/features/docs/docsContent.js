@@ -632,7 +632,7 @@ export const docCategories = [
           },
           {
             type: "p",
-            text: "**External roadmaps** brings in the official roadmaps from roadmap.sh. Type any topic, or pick a course from the list. SkillHub finds the closest roadmap.sh roadmap and shows it as ordered steps: topics, subtopics and stage labels. Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. Matching SkillHub courses and shared resources sit below the steps, and a button opens the roadmap on roadmap.sh.",
+            text: "**External roadmaps** brings in the official roadmaps from roadmap.sh. Type any topic, or pick a course from the list. SkillHub finds the closest roadmap.sh roadmap and shows it as a flow chart: stage labels, topics and branches of subtopics. Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. Click the circle on a step to mark it done, just like on roadmap.sh. A progress bar shows how many steps are done. The ticks are saved in your browser for that roadmap, and **Reset progress** clears them. Matching SkillHub courses and shared resources sit below the steps, and a button opens the roadmap on roadmap.sh.",
           },
           {
             type: "p",
@@ -645,14 +645,14 @@ export const docCategories = [
           {
             type: "screenshot",
             src: "/docs/skill-paths.png",
-            alt: "Skill paths page on the External roadmaps tab with a roadmap from roadmap.sh and its ordered steps",
-            caption: "The External roadmaps tab turns any topic or course into ordered steps from roadmap.sh.",
+            alt: "Skill paths page on the External roadmaps tab with a roadmap from roadmap.sh shown as a flow chart with progress marks",
+            caption: "The External roadmaps tab turns any topic or course into a flow chart from roadmap.sh.",
             description:
-              "Open Skill paths, switch to External roadmaps, type React in the topic box and click Find roadmap. Capture the tabs, the topic box and the roadmap header with its steps.",
+              "Open Skill paths, switch to External roadmaps, type React in the topic box and click Find roadmap. Mark two steps as done. Capture the tabs, the topic box and the roadmap header with its flow chart and progress bar.",
             annotations: [
               { label: "Two tabs: the SkillHub course map and External roadmaps", x: 34, y: 10 },
               { label: "Type any topic or pick a SkillHub course", x: 40, y: 23 },
-              { label: "Roadmap.sh result with steps in learning order", x: 46, y: 48 },
+              { label: "Roadmap.sh result as a flow chart with a progress bar", x: 46, y: 48 },
               { label: "Every step keeps its tag: Recommended, Alternative or Flexible order", x: 92, y: 79 },
             ],
           },
