@@ -19,6 +19,7 @@ import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import { getCourses } from "@/features/courses/api/courseApi";
+import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import { cn } from "@/lib/cn";
 
 import {
@@ -85,7 +86,7 @@ const GlassPill = ({ children }) => (
 );
 
 /** Starter path steps with marks saved in the browser and on the account. */
-const StarterStepsBoard = ({ steps, storageKey, initialDone }) => {
+const StarterStepsBoard = ({ steps, storageKey, initialDone, canSync }) => {
   const [done, setDone] = useState(() => new Set(initialDone));
 
   const { mutate: pushProgress } = useMutation({
@@ -95,7 +96,7 @@ const StarterStepsBoard = ({ steps, storageKey, initialDone }) => {
   const save = (next) => {
     setDone(next);
     writeProgress(storageKey, next);
-    pushProgress([...next]);
+    if (canSync) pushProgress([...next]);
   };
 
   const toggle = (stepId) => {
@@ -207,15 +208,19 @@ const StarterStepsBoard = ({ steps, storageKey, initialDone }) => {
 
 /** Waits for the account marks before the starter path shows its steps. */
 const StarterSteps = ({ steps, storageKey }) => {
+  const { data: user, isLoading: authLoading } = useCurrentUser();
+  const signedIn = Boolean(user);
   const localDone = useMemo(() => readProgress(storageKey), [storageKey]);
 
+  // Guests use browser marks only; no account request is sent for them.
   const progressQuery = useQuery({
     queryKey: ["roadmaps", "external", "progress", storageKey],
     queryFn: () => getRoadmapProgress(storageKey),
+    enabled: signedIn,
     retry: false,
   });
 
-  if (progressQuery.isLoading) {
+  if (authLoading || (signedIn && progressQuery.isLoading)) {
     return (
       <p
         role="status"
@@ -237,6 +242,7 @@ const StarterSteps = ({ steps, storageKey }) => {
       steps={steps}
       storageKey={storageKey}
       initialDone={initialDone}
+      canSync={signedIn}
     />
   );
 };

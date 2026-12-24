@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
+import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 
 import {
   getRoadmapProgress,
@@ -226,7 +227,7 @@ const FlowNode = ({ node, done, onToggle }) => {
 };
 
 /** Flow chart and marks for one roadmap, with its saved progress. */
-const RoadmapFlowBoard = ({ roadmap, initialDone }) => {
+const RoadmapFlowBoard = ({ roadmap, initialDone, canSync }) => {
   const stages = useMemo(() => buildFlow(roadmap.steps), [roadmap.steps]);
   const checkable = useMemo(
     () =>
@@ -244,7 +245,7 @@ const RoadmapFlowBoard = ({ roadmap, initialDone }) => {
   const persist = (next) => {
     setDone(next);
     writeProgress(roadmap.slug, next);
-    pushProgress([...next]);
+    if (canSync) pushProgress([...next]);
   };
 
   const toggle = (stepId) => {
@@ -369,17 +370,21 @@ const RoadmapFlowBoard = ({ roadmap, initialDone }) => {
  * the signed-in account, so they follow the learner across devices.
  */
 const ExternalRoadmapFlow = ({ roadmap }) => {
+  const { data: user, isLoading: authLoading } = useCurrentUser();
+  const signedIn = Boolean(user);
   const localDone = useMemo(() => readProgress(roadmap.slug), [roadmap.slug]);
 
+  // Guests use browser marks only; no account request is sent for them.
   const progressQuery = useQuery({
     queryKey: ["roadmaps", "external", "progress", roadmap.slug],
     queryFn: () => getRoadmapProgress(roadmap.slug),
+    enabled: signedIn,
     retry: false,
   });
 
   // Wait for the account marks before the flow starts, so the first paint
   // already shows the saved progress.
-  if (progressQuery.isLoading) {
+  if (authLoading || (signedIn && progressQuery.isLoading)) {
     return (
       <Card className="mt-4" role="status">
         <div className="flex items-center gap-2">
@@ -403,6 +408,7 @@ const ExternalRoadmapFlow = ({ roadmap }) => {
       key={roadmap.slug}
       roadmap={roadmap}
       initialDone={initialDone}
+      canSync={signedIn}
     />
   );
 };
