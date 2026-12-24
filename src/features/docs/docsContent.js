@@ -989,7 +989,7 @@ export const docCategories = [
               "Two people on the same Wi-Fi share an address, but the device signature keeps their sessions separate.",
               "A browser update on the same computer keeps the same signature, so you are not locked out after an update.",
               "If you sign in on a new device while another session is active, the new device is blocked until the old session ends.",
-              "To free the account yourself, open **Settings → Account** and click **Log out other device**. You can then sign in on the new device.",
+              "To free the account yourself, open **Settings → Account** and click **Log out other device**. Every other session ends at once, and this device stays signed in. You can then sign in on the new device.",
               "Sessions also end after a period of inactivity.",
             ],
           },
