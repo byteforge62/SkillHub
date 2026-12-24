@@ -695,14 +695,14 @@ export const docCategories = [
             type: "callout",
             tone: "note",
             title: "Marks work without an account",
-            text: "If you are signed out, marks still work and are saved in this browser only. When you sign in and open the same roadmap, SkillHub loads your account marks and combines them with the marks already in this browser. Every toggle and reset then saves to both places, so your progress follows you to other devices.",
+            text: "If you are signed out, marks still work and are saved in this browser only. When you sign in and open the same roadmap, SkillHub loads your account marks and combines them with the marks already in this browser. It also copies the marks from this browser to your account, so your first sign-in never hides your guest marks. Every toggle and reset then saves to both places, so your progress follows you to other devices.",
           },
           { type: "h3", text: "Where your progress is saved" },
           {
             type: "table",
             headers: ["Situation", "What happens"],
             rows: [
-              ["Signed in", "The roadmap opens and SkillHub loads your saved marks from your account. It also reads the marks in this browser and shows the combined list."],
+              ["Signed in", "The roadmap opens and SkillHub loads your saved marks from your account. It also reads the marks in this browser and shows the combined list. Any browser marks that are not on the account are copied to the account on this first load."],
               ["Signed in, mark or reset a step", "SkillHub saves the new list in this browser and sends the full list to your account. Other devices get it the next time the roadmap opens."],
               ["Signed out", "SkillHub skips the account request. Marks are saved in this browser only, under the same browser storage used by all roadmap progress."],
               ["Account request fails", "Your marks in this browser still show and still save locally. Reload later to sync with the account again."],
@@ -724,7 +724,7 @@ export const docCategories = [
               "Each starter step shows the page title, the site name and a short summary. Click the title to open the page in a new tab.",
               "Click the circle on a starter step to mark it done. The circle fills with a check mark and the title gets a line through it.",
               "The summary shows **X of Y steps done**, and **Reset progress** clears all marks for that starter path.",
-              "Starter path marks load from your account and save to your account and this browser, like roadmap.sh roadmap marks. If you are signed out, they stay in this browser only.",
+              "Starter path marks load from your account and save to your account and this browser, like roadmap.sh roadmap marks. If you are signed out, they stay in this browser only. Guest marks in this browser are copied to the account when you first sign in and open the same starter path.",
               "The starter key is built from the topic text, so `Machine Learning` and `machine learning` share the same marks. Small spelling differences make a different key, so type the topic the same way to see the same marks again.",
             ],
           },
@@ -1169,7 +1169,7 @@ export const docCategories = [
           { type: "h3", text: "Do roadmap marks sync across devices?" },
           {
             type: "p",
-            text: "Yes. When you are signed in, roadmap.sh roadmap marks and starter path marks save on your account and in your browser. Open the same roadmap or starter path on another device with the same account and your marks load. When you are signed out, marks stay in this browser only.",
+            text: "Yes. When you are signed in, roadmap.sh roadmap marks and starter path marks save on your account and in your browser. Open the same roadmap or starter path on another device with the same account and your marks load. When you are signed out, marks stay in this browser only. If you mark steps while signed out and then sign in, those browser marks are copied to your account on first load.",
           },
           { type: "h3", text: "Can I use SkillHub on my phone?" },
           {

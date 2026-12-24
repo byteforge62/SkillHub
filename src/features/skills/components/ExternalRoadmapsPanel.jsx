@@ -19,20 +19,18 @@ import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import { getCourses } from "@/features/courses/api/courseApi";
-import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 import { cn } from "@/lib/cn";
 
 import {
   getExternalRoadmaps,
-  getRoadmapProgress,
   resolveExternalRoadmap,
   saveRoadmapProgress,
 } from "../api/skillTreeApi";
 import {
-  readProgress,
   starterPathKey,
   writeProgress,
 } from "../roadmapProgressStorage";
+import useRoadmapProgress from "../useRoadmapProgress";
 import ExternalRoadmapFlow from "./ExternalRoadmapFlow";
 import { ExternalRoadmapGlyph, RoadmapCornerArt } from "./SkillPathArt";
 
@@ -208,19 +206,9 @@ const StarterStepsBoard = ({ steps, storageKey, initialDone, canSync }) => {
 
 /** Waits for the account marks before the starter path shows its steps. */
 const StarterSteps = ({ steps, storageKey }) => {
-  const { data: user, isLoading: authLoading } = useCurrentUser();
-  const signedIn = Boolean(user);
-  const localDone = useMemo(() => readProgress(storageKey), [storageKey]);
+  const { ready, signedIn, initialDone } = useRoadmapProgress(storageKey);
 
-  // Guests use browser marks only; no account request is sent for them.
-  const progressQuery = useQuery({
-    queryKey: ["roadmaps", "external", "progress", storageKey],
-    queryFn: () => getRoadmapProgress(storageKey),
-    enabled: signedIn,
-    retry: false,
-  });
-
-  if (authLoading || (signedIn && progressQuery.isLoading)) {
+  if (!ready) {
     return (
       <p
         role="status"
@@ -231,14 +219,9 @@ const StarterSteps = ({ steps, storageKey }) => {
     );
   }
 
-  const remote = progressQuery.data?.data?.stepIds;
-  const initialDone = [
-    ...new Set([...localDone, ...(Array.isArray(remote) ? remote : [])]),
-  ];
-
   return (
     <StarterStepsBoard
-      key={storageKey}
+      key={`${storageKey}:${signedIn ? "account" : "guest"}`}
       steps={steps}
       storageKey={storageKey}
       initialDone={initialDone}

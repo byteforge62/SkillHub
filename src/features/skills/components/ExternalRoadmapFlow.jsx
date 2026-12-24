@@ -1,18 +1,15 @@
 import { Fragment, useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, Check, RotateCcw, Route } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
-import useCurrentUser from "@/features/auth/hooks/useCurrentUser";
 
-import {
-  getRoadmapProgress,
-  saveRoadmapProgress,
-} from "../api/skillTreeApi";
-import { readProgress, writeProgress } from "../roadmapProgressStorage";
+import { saveRoadmapProgress } from "../api/skillTreeApi";
+import { writeProgress } from "../roadmapProgressStorage";
+import useRoadmapProgress from "../useRoadmapProgress";
 
 const legendKind = (legend) => {
   const value = String(legend || "").toLowerCase();
@@ -370,21 +367,11 @@ const RoadmapFlowBoard = ({ roadmap, initialDone, canSync }) => {
  * the signed-in account, so they follow the learner across devices.
  */
 const ExternalRoadmapFlow = ({ roadmap }) => {
-  const { data: user, isLoading: authLoading } = useCurrentUser();
-  const signedIn = Boolean(user);
-  const localDone = useMemo(() => readProgress(roadmap.slug), [roadmap.slug]);
-
-  // Guests use browser marks only; no account request is sent for them.
-  const progressQuery = useQuery({
-    queryKey: ["roadmaps", "external", "progress", roadmap.slug],
-    queryFn: () => getRoadmapProgress(roadmap.slug),
-    enabled: signedIn,
-    retry: false,
-  });
+  const { ready, signedIn, initialDone } = useRoadmapProgress(roadmap.slug);
 
   // Wait for the account marks before the flow starts, so the first paint
-  // already shows the saved progress.
-  if (authLoading || (signedIn && progressQuery.isLoading)) {
+  // already shows the saved progress and any copied guest marks.
+  if (!ready) {
     return (
       <Card className="mt-4" role="status">
         <div className="flex items-center gap-2">
@@ -398,14 +385,9 @@ const ExternalRoadmapFlow = ({ roadmap }) => {
     );
   }
 
-  const remote = progressQuery.data?.data?.stepIds;
-  const initialDone = [
-    ...new Set([...localDone, ...(Array.isArray(remote) ? remote : [])]),
-  ];
-
   return (
     <RoadmapFlowBoard
-      key={roadmap.slug}
+      key={`${roadmap.slug}:${signedIn ? "account" : "guest"}`}
       roadmap={roadmap}
       initialDone={initialDone}
       canSync={signedIn}
