@@ -632,7 +632,7 @@ export const docCategories = [
           },
           {
             type: "p",
-            text: "**External roadmaps** brings in the official roadmaps from roadmap.sh. Type any topic, or pick a course from the list. SkillHub finds the closest roadmap.sh roadmap and shows it as a flow chart: stage labels, topics and branches of subtopics. Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. Click the circle on a step to mark it done, just like on roadmap.sh. A progress bar shows how many steps are done. The ticks are saved in your browser for that roadmap, and **Reset progress** clears them. Matching SkillHub courses and shared resources sit below the steps, and a button opens the roadmap on roadmap.sh.",
+            text: "**External roadmaps** brings in the official roadmaps from roadmap.sh. Type any topic, or pick a course from the list. SkillHub finds the closest roadmap.sh roadmap and shows it as a flow chart: stage labels, topics and branches of subtopics. A subtopic sits under its topic when roadmap.sh links them. Other subtopics show as their own steps. Each step keeps its roadmap.sh tag: **Recommended**, **Alternative** or **Flexible order**. Click the circle on a step to mark it done, just like on roadmap.sh. A progress bar shows how many steps are done. The ticks are saved in your browser for that roadmap, and **Reset progress** clears them. Matching SkillHub courses and shared resources sit below the steps, and a button opens the roadmap on roadmap.sh.",
           },
           {
             type: "p",

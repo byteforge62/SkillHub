@@ -37,14 +37,20 @@ const legendBadge = (legend) => {
 };
 
 /**
- * The server returns steps in drawing order: stage labels, topics and their
- * subtopics. A subtopic that follows a topic belongs under it, so the flow
- * shows topics as cards with their subtopics on a branch below.
+ * The server returns steps in drawing order and sets parentId only when a
+ * subtopic is clearly linked to a topic. Linked subtopics sit on a branch
+ * under their topic. Other subtopics stay as their own cards in the flow.
  */
 const buildFlow = (steps = []) => {
+  const nodesById = new Map();
+
+  steps.forEach((step) => {
+    if (step.kind === "stage") return;
+    nodesById.set(step.id, { ...step, children: [] });
+  });
+
   const stages = [];
   let stage = { id: "start", label: null, nodes: [] };
-  let currentTopic = null;
 
   stages.push(stage);
 
@@ -52,23 +58,22 @@ const buildFlow = (steps = []) => {
     if (step.kind === "stage") {
       stage = { id: step.id, label: step.label, nodes: [] };
       stages.push(stage);
-      currentTopic = null;
       return;
     }
 
-    if (step.kind === "topic") {
-      currentTopic = { ...step, children: [] };
-      stage.nodes.push(currentTopic);
-      return;
+    const node = nodesById.get(step.id);
+    if (!node) return;
+
+    if (step.kind === "subtopic" && step.parentId) {
+      const parent = nodesById.get(step.parentId);
+
+      if (parent && parent.kind === "topic") {
+        parent.children.push(node);
+        return;
+      }
     }
 
-    if (!currentTopic) {
-      currentTopic = { ...step, children: [] };
-      stage.nodes.push(currentTopic);
-      return;
-    }
-
-    currentTopic.children.push(step);
+    stage.nodes.push(node);
   });
 
   return stages.filter((item) => item.label || item.nodes.length > 0);
@@ -361,7 +366,8 @@ const ExternalRoadmapFlow = ({ roadmap }) => {
 
       <p className="mt-4 text-[11.5px] leading-5 text-text-muted">
         Click the circle on a step to mark it done. Your progress is saved in
-        this browser for this roadmap.
+        this browser for this roadmap. A subtopic sits under its topic when
+        roadmap.sh links them. Other subtopics show as their own steps.
       </p>
     </Card>
   );
