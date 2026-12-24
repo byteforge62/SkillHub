@@ -1,9 +1,16 @@
 import { Fragment, useMemo, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowDown, Check, RotateCcw, Route } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import Skeleton from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
+
+import {
+  getRoadmapProgress,
+  saveRoadmapProgress,
+} from "../api/skillTreeApi";
 
 const STORAGE_KEY = "skillhub-roadmap-progress";
 
@@ -239,11 +246,8 @@ const FlowNode = ({ node, done, onToggle }) => {
   );
 };
 
-/**
- * Flow-chart view of one roadmap.sh roadmap. Every topic and subtopic can be
- * marked as done, like on roadmap.sh. The marks stay in this browser.
- */
-const ExternalRoadmapFlow = ({ roadmap }) => {
+/** Flow chart and marks for one roadmap, with its saved progress. */
+const RoadmapFlowBoard = ({ roadmap, initialDone }) => {
   const stages = useMemo(() => buildFlow(roadmap.steps), [roadmap.steps]);
   const checkable = useMemo(
     () =>
@@ -252,21 +256,27 @@ const ExternalRoadmapFlow = ({ roadmap }) => {
       ),
     [roadmap.steps],
   );
-  const [done, setDone] = useState(() => readProgress(roadmap.slug));
+  const [done, setDone] = useState(() => new Set(initialDone));
+
+  const { mutate: pushProgress } = useMutation({
+    mutationFn: (stepIds) => saveRoadmapProgress(roadmap.slug, stepIds),
+  });
+
+  const persist = (next) => {
+    setDone(next);
+    writeProgress(roadmap.slug, next);
+    pushProgress([...next]);
+  };
 
   const toggle = (stepId) => {
-    setDone((current) => {
-      const next = new Set(current);
-      if (next.has(stepId)) next.delete(stepId);
-      else next.add(stepId);
-      writeProgress(roadmap.slug, next);
-      return next;
-    });
+    const next = new Set(done);
+    if (next.has(stepId)) next.delete(stepId);
+    else next.add(stepId);
+    persist(next);
   };
 
   const reset = () => {
-    setDone(new Set());
-    writeProgress(roadmap.slug, new Set());
+    persist(new Set());
   };
 
   const doneCount = checkable.filter((step) => done.has(step.id)).length;
@@ -366,10 +376,55 @@ const ExternalRoadmapFlow = ({ roadmap }) => {
 
       <p className="mt-4 text-[11.5px] leading-5 text-text-muted">
         Click the circle on a step to mark it done. Your progress is saved in
-        this browser for this roadmap. A subtopic sits under its topic when
-        roadmap.sh links them. Other subtopics show as their own steps.
+        this browser and on your account, so it follows you to other devices.
+        A subtopic sits under its topic when roadmap.sh links them. Other
+        subtopics show as their own steps.
       </p>
     </Card>
+  );
+};
+
+/**
+ * Flow-chart view of one roadmap.sh roadmap. Every topic and subtopic can be
+ * marked as done, like on roadmap.sh. Marks are saved in this browser and on
+ * the signed-in account, so they follow the learner across devices.
+ */
+const ExternalRoadmapFlow = ({ roadmap }) => {
+  const localDone = useMemo(() => readProgress(roadmap.slug), [roadmap.slug]);
+
+  const progressQuery = useQuery({
+    queryKey: ["roadmaps", "external", "progress", roadmap.slug],
+    queryFn: () => getRoadmapProgress(roadmap.slug),
+    retry: false,
+  });
+
+  // Wait for the account marks before the flow starts, so the first paint
+  // already shows the saved progress.
+  if (progressQuery.isLoading) {
+    return (
+      <Card className="mt-4" role="status">
+        <div className="flex items-center gap-2">
+          <Route size={15} aria-hidden="true" className="text-primary-strong" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+        <Skeleton className="mt-3 h-14 rounded-[10px]" />
+        <Skeleton className="mt-3 h-24 rounded-[12px]" />
+        <span className="sr-only">Loading your roadmap progress…</span>
+      </Card>
+    );
+  }
+
+  const remote = progressQuery.data?.data?.stepIds;
+  const initialDone = [
+    ...new Set([...localDone, ...(Array.isArray(remote) ? remote : [])]),
+  ];
+
+  return (
+    <RoadmapFlowBoard
+      key={roadmap.slug}
+      roadmap={roadmap}
+      initialDone={initialDone}
+    />
   );
 };
 

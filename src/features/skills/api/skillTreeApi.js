@@ -28,3 +28,20 @@ export const resolveExternalRoadmap = async ({ q, courseId, slug } = {}) => {
   });
   return response.data;
 };
+
+/** Completed steps for one external roadmap, saved on the user account. */
+export const getRoadmapProgress = async (slug) => {
+  const response = await apiClient.get(
+    `/roadmaps/external/progress/${encodeURIComponent(slug)}`,
+  );
+  return response.data;
+};
+
+/** Replaces the completed steps for one external roadmap on the account. */
+export const saveRoadmapProgress = async (slug, stepIds) => {
+  const response = await apiClient.put(
+    `/roadmaps/external/progress/${encodeURIComponent(slug)}`,
+    { stepIds },
+  );
+  return response.data;
+};
